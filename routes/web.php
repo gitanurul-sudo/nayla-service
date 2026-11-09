@@ -134,3 +134,5 @@ Route::view('/teknisi/riwayat', 'teknisi.riwayat')
 
 Route::view('/teknisi/diagnosis', 'teknisi.diagnosis')
     ->name('teknisi.diagnosis');
+
+Route::view('/admin/konsultasi', 'admin.konsultasi');

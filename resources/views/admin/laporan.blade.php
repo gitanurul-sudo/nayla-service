@@ -45,7 +45,12 @@
                     <span>Pesanan</span>
                     <span class="nav-count">5</span>
                 </a>
-
+                
+                <a href="{{ url('/admin/konsultasi') }}" class="nav-item">
+                    <i data-lucide="message-square" class="nav-icon"></i>
+                    <span>Konsultasi</span>
+                </a>
+                
                 <a href="{{ route('admin.update-status') }}" class="nav-item">
                     <i data-lucide="refresh-cw" class="nav-icon"></i>
                     <span>Update Status</span>
