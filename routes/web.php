@@ -11,8 +11,6 @@
 | - auth.php    : portal login staff (satu pintu untuk Admin dan Teknisi)
 | - admin.php   : halaman Admin
 | - teknisi.php : halaman Teknisi
-|
-| Autentikasi dan middleware role ditambahkan pada Fase 1.2.
 */
 
 require __DIR__.'/web/public.php';

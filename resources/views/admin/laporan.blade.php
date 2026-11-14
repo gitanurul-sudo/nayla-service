@@ -72,12 +72,14 @@
         </div>
 
         <div class="sidebar-footer">
-            <span class="admin-avatar">NA</span>
+            <span class="admin-avatar">{{ auth()->user()->initials() }}</span>
 
             <div class="admin-identity">
-                <strong>Nayla Admin</strong>
+                <strong>{{ auth()->user()->name }}</strong>
                 <span>Administrator</span>
             </div>
+
+            @include('partials.staff-logout')
         </div>
     </aside>
 
@@ -104,7 +106,7 @@
 
             </div>
 
-            <span class="profile-avatar">NA</span>
+            <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
         </header>
 
         <main class="reports-page">

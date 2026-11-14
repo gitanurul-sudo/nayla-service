@@ -28,12 +28,12 @@
                 <a href="{{ route('admin.laporan') }}" class="nav-item"><i data-lucide="chart-no-axes-column" class="nav-icon"></i><span>Laporan</span></a>
             </nav>
         </div>
-        <div class="sidebar-footer"><span class="admin-avatar">NA</span><div class="admin-identity"><strong>Nayla Admin</strong><span>Administrator</span></div></div>
+        <div class="sidebar-footer"><span class="admin-avatar">{{ auth()->user()->initials() }}</span><div class="admin-identity"><strong>{{ auth()->user()->name }}</strong><span>Administrator</span></div>@include('partials.staff-logout')</div>
     </aside>
     <div class="main-area">
         <header class="topbar">
             <div class="topbar-left"><button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button><div><p class="top-date" id="currentTopDate"></p><h1>Konsultasi</h1></div></div>
-            <span class="profile-avatar">NA</span>
+            <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
         </header>
         <main class="consult-page">
             <section class="consult-intro">

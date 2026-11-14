@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | TEKNISI
 |--------------------------------------------------------------------------
-| Middleware auth + role teknisi ditambahkan pada Fase 1.2.
+| Hanya akun role teknisi. auth.session mengakhiri session lama
+| jika password akun diganti (misalnya rotasi password akun Teknisi).
 */
 
-Route::prefix('teknisi')->name('teknisi.')->group(function () {
+Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 'role:teknisi'])->group(function () {
 
     Route::get('/dashboard', [TechnicianDashboardController::class, 'index'])
         ->name('dashboard');

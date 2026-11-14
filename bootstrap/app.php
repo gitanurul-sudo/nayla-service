@@ -1,8 +1,13 @@
 <?php
 
+use App\Modules\Authentication\Middleware\EnsureUserHasRole;
+use App\Modules\Authentication\StaffHome;
+use App\Modules\Users\Console\CreateStaffUserCommand;
+use App\Modules\Users\Console\ResetStaffPasswordCommand;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -10,8 +15,18 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([
+        CreateStaffUserCommand::class,
+        ResetStaffPasswordCommand::class,
+    ])
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->alias([
+            'role' => EnsureUserHasRole::class,
+        ]);
+
+        // Guest yang membuka halaman staf diarahkan ke portal login (bawaan: route 'login').
+        // Staf yang sudah login dan membuka /login diarahkan ke dashboard sesuai role.
+        $middleware->redirectUsersTo(fn (Request $request) => StaffHome::url($request->user()));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

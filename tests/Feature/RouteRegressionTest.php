@@ -2,48 +2,64 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Users\Models\User;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Menjamin pemisahan route (Fase 1.1) tidak mengubah URL, method,
- * nama route, maupun view yang ditampilkan. Tidak memakai database.
+ * Menjamin URL, method, nama route, dan view yang ditampilkan tetap sama
+ * sejak pemisahan route (Fase 1.1). Sejak Fase 1.2 halaman staf dibuka
+ * sebagai pengguna dengan role yang sesuai. Tidak memakai database
+ * (user dibuat dengan make(), tidak disimpan).
  */
 class RouteRegressionTest extends TestCase
 {
     /**
-     * @return array<string, array{string, string, string}>
+     * [nama route, URI, view, role yang membuka halaman (null = guest)]
+     *
+     * @return array<string, array{string, string, string, ?string}>
      */
     public static function pages(): array
     {
         return [
-            'customer.home' => ['customer.home', '/beranda', 'customer.home'],
-            'customer.dashboard' => ['customer.dashboard', '/customer/dashboard', 'customer.home'],
-            'customer.konsultasi.sukses' => ['customer.konsultasi.sukses', '/customer/konsultasi/sukses', 'customer.konsultasi-sukses'],
-            'login' => ['login', '/login', 'auth.login'],
-            'register' => ['register', '/register', 'auth.register'],
-            'admin.dashboard' => ['admin.dashboard', '/admin/dashboard', 'admin.dashboard'],
-            'admin.pesanan' => ['admin.pesanan', '/admin/pesanan', 'admin.pesanan'],
-            'admin.pelanggan' => ['admin.pelanggan', '/admin/pelanggan', 'admin.pelanggan'],
-            'admin.laporan' => ['admin.laporan', '/admin/laporan', 'admin.laporan'],
-            'admin.update-status' => ['admin.update-status', '/admin/update-status', 'admin.update-status'],
-            'admin.konsultasi' => ['admin.konsultasi', '/admin/konsultasi', 'admin.konsultasi'],
-            'teknisi.dashboard' => ['teknisi.dashboard', '/teknisi/dashboard', 'teknisi.dashboard'],
-            'teknisi.antrean' => ['teknisi.antrean', '/teknisi/antrean', 'teknisi.antrean'],
-            'teknisi.riwayat' => ['teknisi.riwayat', '/teknisi/riwayat', 'teknisi.riwayat'],
-            'teknisi.diagnosis' => ['teknisi.diagnosis', '/teknisi/diagnosis', 'teknisi.diagnosis'],
+            'customer.home' => ['customer.home', '/beranda', 'customer.home', null],
+            'customer.dashboard' => ['customer.dashboard', '/customer/dashboard', 'customer.home', null],
+            'customer.konsultasi.sukses' => ['customer.konsultasi.sukses', '/customer/konsultasi/sukses', 'customer.konsultasi-sukses', null],
+            'login' => ['login', '/login', 'auth.login', null],
+            'admin.dashboard' => ['admin.dashboard', '/admin/dashboard', 'admin.dashboard', 'admin'],
+            'admin.pesanan' => ['admin.pesanan', '/admin/pesanan', 'admin.pesanan', 'admin'],
+            'admin.pelanggan' => ['admin.pelanggan', '/admin/pelanggan', 'admin.pelanggan', 'admin'],
+            'admin.laporan' => ['admin.laporan', '/admin/laporan', 'admin.laporan', 'admin'],
+            'admin.update-status' => ['admin.update-status', '/admin/update-status', 'admin.update-status', 'admin'],
+            'admin.konsultasi' => ['admin.konsultasi', '/admin/konsultasi', 'admin.konsultasi', 'admin'],
+            'teknisi.dashboard' => ['teknisi.dashboard', '/teknisi/dashboard', 'teknisi.dashboard', 'teknisi'],
+            'teknisi.antrean' => ['teknisi.antrean', '/teknisi/antrean', 'teknisi.antrean', 'teknisi'],
+            'teknisi.riwayat' => ['teknisi.riwayat', '/teknisi/riwayat', 'teknisi.riwayat', 'teknisi'],
+            'teknisi.diagnosis' => ['teknisi.diagnosis', '/teknisi/diagnosis', 'teknisi.diagnosis', 'teknisi'],
         ];
     }
 
     #[DataProvider('pages')]
-    public function test_page_keeps_url_name_and_view(string $name, string $uri, string $view): void
+    public function test_page_keeps_url_name_and_view(string $name, string $uri, string $view, ?string $role): void
     {
         $this->assertTrue(Route::has($name), "Route {$name} hilang.");
         $this->assertSame($uri, route($name, absolute: false));
         $this->assertSame(['GET', 'HEAD'], Route::getRoutes()->getByName($name)->methods());
 
+        if ($role !== null) {
+            $this->actingAs(User::factory()->{$role}()->make());
+        }
+
         $this->get($uri)->assertOk()->assertViewIs($view);
+    }
+
+    public function test_register_url_and_name_are_kept_but_redirect_to_login(): void
+    {
+        $this->assertSame('/register', route('register', absolute: false));
+        $this->assertSame(['GET', 'HEAD'], Route::getRoutes()->getByName('register')->methods());
+
+        $this->get('/register')->assertStatus(302)->assertRedirect('/login');
     }
 
     public function test_homepage_shows_customer_home_instead_of_pilih_akses(): void

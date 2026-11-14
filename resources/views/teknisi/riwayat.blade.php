@@ -187,11 +187,12 @@
         </nav>
 
         <div class="tech-sidebar-footer">
-            <div class="tech-user-avatar">RA</div>
+            <div class="tech-user-avatar">{{ auth()->user()->initials() }}</div>
             <div class="tech-user-info">
-                <strong>Teknisi</strong>
+                <strong>{{ auth()->user()->name }}</strong>
                 <span>Technician</span>
             </div>
+            @include('partials.staff-logout')
         </div>
     </aside>
 
@@ -221,7 +222,7 @@
                     <span class="tech-duty-dot"></span>
                     Sedang bertugas
                 </span>
-                <div class="tech-topbar-avatar">RA</div>
+                <div class="tech-topbar-avatar">{{ auth()->user()->initials() }}</div>
             </div>
 
         </header>

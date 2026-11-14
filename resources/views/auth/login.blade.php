@@ -67,14 +67,17 @@
                     Pendaftaran berhasil. Silakan masuk ke akun Anda.
                 </div>
 
-                <div id="loginError" class="auth-alert error" hidden></div>
+                <div id="loginError" class="auth-alert error" @unless ($errors->any()) hidden @endunless>{{ $errors->first() }}</div>
 
-                <form id="loginForm" novalidate>
+                <form id="loginForm" method="POST" action="{{ route('login.attempt') }}" novalidate>
+                    @csrf
+
                     <div class="form-group">
                         <label for="loginEmail">Alamat Email</label>
                         <div class="input-wrap">
                             <i data-lucide="mail"></i>
-                            <input type="email" id="loginEmail"
+                            <input type="email" id="loginEmail" name="email"
+                                   value="{{ old('email') }}"
                                    placeholder="nama@email.com"
                                    autocomplete="email" required>
                         </div>
@@ -84,7 +87,7 @@
                         <label for="loginPassword">Password</label>
                         <div class="input-wrap">
                             <i data-lucide="lock"></i>
-                            <input type="password" id="loginPassword"
+                            <input type="password" id="loginPassword" name="password"
                                    placeholder="Masukkan password"
                                    autocomplete="current-password" required>
                             <button type="button" class="password-toggle"
@@ -92,19 +95,6 @@
                                     aria-label="Tampilkan password">
                                 <i data-lucide="eye"></i>
                             </button>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="loginRole">Masuk sebagai</label>
-                        <div class="input-wrap select-wrap">
-                            <i data-lucide="users-round"></i>
-                            <select id="loginRole" required>
-                                <option value="">Pilih role akun</option>
-                                <option value="admin">Admin</option>
-                                <option value="teknisi">Teknisi</option>
-                            </select>
-                            <i data-lucide="chevron-down" class="select-arrow"></i>
                         </div>
                     </div>
 
@@ -121,16 +111,11 @@
                     </button>
                 </form>
 
-                <p class="auth-switch">
-                    Belum memiliki akun staf?
-                    <a href="{{ route('register') }}">Daftar Sekarang</a>
-                </p>
-
                 <div class="auth-divider"><span>ATAU</span></div>
 
                 <a href="{{ url('/') }}" class="customer-link">
                     <i data-lucide="house"></i>
-                    Kembali ke Pilihan Akses
+                    Kembali ke Beranda
                 </a>
             </div>
         </section>
@@ -163,60 +148,43 @@
         });
 
         const remembered = localStorage.getItem('nayla-remember-email');
-        if (remembered) {
+        if (remembered && !$('loginEmail').value) {
             $('loginEmail').value = remembered;
             $('rememberMe').checked = true;
         }
 
         const params = new URLSearchParams(window.location.search);
-        const chosenRole = params.get('role');
-
-        if (['admin', 'teknisi'].includes(chosenRole)) {
-            $('loginRole').value = chosenRole;
-        }
 
         $('registerNotice').hidden = params.get('registered') !== '1';
 
+        // Validasi ringan di browser; autentikasi dan role diperiksa di server.
         $('loginForm').addEventListener('submit', event => {
-            event.preventDefault();
-
             const email = $('loginEmail').value.trim();
             const password = $('loginPassword').value;
-            const role = $('loginRole').value;
             const error = $('loginError');
 
             error.hidden = true;
 
-            if (!email || !password || !role) {
-                error.textContent = 'Lengkapi email, password, dan pilihan role.';
+            if (!email || !password) {
+                event.preventDefault();
+                error.textContent = 'Lengkapi email dan password.';
                 error.hidden = false;
                 return;
             }
 
             if (!$('loginEmail').checkValidity()) {
+                event.preventDefault();
                 error.textContent = 'Format alamat email tidak valid.';
                 error.hidden = false;
                 return;
             }
 
+            // "Ingat email saya" hanya menyimpan email (bukan password) di browser ini.
             if ($('rememberMe').checked) {
                 localStorage.setItem('nayla-remember-email', email);
             } else {
                 localStorage.removeItem('nayla-remember-email');
             }
-
-            // Hanya untuk navigasi antarmuka; bukan autentikasi server.
-            sessionStorage.setItem(
-                'nayla-staff-preview',
-                JSON.stringify({ email, role })
-            );
-
-            const adminUrl = @json(route('admin.dashboard'));
-            const teknisiUrl = @json(route('teknisi.dashboard'));
-
-            window.location.href = role === 'admin'
-                ? adminUrl
-                : teknisiUrl;
         });
     });
     </script>

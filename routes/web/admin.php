@@ -12,10 +12,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | ADMIN
 |--------------------------------------------------------------------------
-| Middleware auth + role admin ditambahkan pada Fase 1.2.
+| Hanya akun role admin. auth.session mengakhiri session lama
+| jika password akun diganti.
 */
 
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'role:admin'])->group(function () {
 
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])
         ->name('dashboard');
