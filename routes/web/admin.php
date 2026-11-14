@@ -1,0 +1,39 @@
+<?php
+
+use App\Modules\Consultations\Controllers\AdminConsultationController;
+use App\Modules\Customers\Controllers\CustomerController;
+use App\Modules\Orders\Controllers\OrderController;
+use App\Modules\Orders\Controllers\OrderStatusController;
+use App\Modules\Reports\Controllers\AdminDashboardController;
+use App\Modules\Reports\Controllers\ReportController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN
+|--------------------------------------------------------------------------
+| Middleware auth + role admin ditambahkan pada Fase 1.2.
+*/
+
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('dashboard');
+
+    Route::get('/pesanan', [OrderController::class, 'index'])
+        ->name('pesanan');
+
+    Route::get('/pelanggan', [CustomerController::class, 'index'])
+        ->name('pelanggan');
+
+    Route::get('/laporan', [ReportController::class, 'index'])
+        ->name('laporan');
+
+    // Halaman Update Status Admin
+    Route::get('/update-status', [OrderStatusController::class, 'index'])
+        ->name('update-status');
+
+    // Sebelumnya tanpa nama; nama ditambahkan, URL tetap sama.
+    Route::get('/konsultasi', [AdminConsultationController::class, 'index'])
+        ->name('konsultasi');
+});
