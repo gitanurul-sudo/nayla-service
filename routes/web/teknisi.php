@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Hanya akun role teknisi. auth.session mengakhiri session lama
 | jika password akun diganti (misalnya rotasi password akun Teknisi).
+| staff.branch menolak akun tanpa cabang valid dan aktif (ADR-001 §7.3 A).
 */
 
-Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 'role:teknisi'])->group(function () {
+Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 'role:teknisi', 'staff.branch'])->group(function () {
 
     Route::get('/dashboard', [TechnicianDashboardController::class, 'index'])
         ->name('dashboard');

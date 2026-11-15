@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
+use App\Support\Branches\Branch;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -39,7 +40,23 @@ class UserFactory extends Factory
             // Default role dengan hak paling sempit.
             'role' => Role::Teknisi,
             'is_active' => true,
+            // Kondisi V1 yang realistis: akun staf terhubung ke cabang NS01
+            // (dibuat oleh migration create_branches_table).
+            'branch_id' => fn () => Branch::query()->where('code', 'NS01')->value('id'),
         ];
+    }
+
+    public function forBranch(Branch|int $branch): static
+    {
+        return $this->state(fn () => ['branch_id' => $branch instanceof Branch ? $branch->id : $branch]);
+    }
+
+    /**
+     * Akun tanpa cabang (kondisi akun lama sebelum Migration C) — harus ditolak.
+     */
+    public function withoutBranch(): static
+    {
+        return $this->state(fn () => ['branch_id' => null]);
     }
 
     public function admin(): static

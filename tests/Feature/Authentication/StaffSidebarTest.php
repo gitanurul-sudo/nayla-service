@@ -3,15 +3,19 @@
 namespace Tests\Feature\Authentication;
 
 use App\Modules\Users\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
  * Sidebar staf: tombol Logout (POST + CSRF) dan identitas akun yang login.
- * Tidak memakai database (user dibuat dengan make()).
+ * User dibuat dengan make() (tidak disimpan), tetapi database tetap dipakai
+ * karena middleware cabang staf memverifikasi cabang NS01 yang nyata.
  */
 class StaffSidebarTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * @return array<string, array{string, string}>
      */

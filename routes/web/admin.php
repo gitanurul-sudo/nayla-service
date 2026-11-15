@@ -13,10 +13,11 @@ use Illuminate\Support\Facades\Route;
 | ADMIN
 |--------------------------------------------------------------------------
 | Hanya akun role admin. auth.session mengakhiri session lama
-| jika password akun diganti.
+| jika password akun diganti. staff.branch menolak akun tanpa cabang
+| valid dan aktif (ADR-001 §7.3 A).
 */
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'role:admin'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'role:admin', 'staff.branch'])->group(function () {
 
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])
         ->name('dashboard');

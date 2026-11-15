@@ -76,6 +76,8 @@ class ModuleDependencyTest extends TestCase
         'payments' => 'Payments',
         'order_publications' => 'Tracking',
         'audit_logs' => 'Support',
+        // Fondasi cabang (ADR-001 §7, OD-01): hanya app/Support yang mengakses langsung.
+        'branches' => 'Support',
     ];
 
     private static function appPath(string $path = ''): string

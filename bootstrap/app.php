@@ -4,6 +4,7 @@ use App\Modules\Authentication\Middleware\EnsureUserHasRole;
 use App\Modules\Authentication\StaffHome;
 use App\Modules\Users\Console\CreateStaffUserCommand;
 use App\Modules\Users\Console\ResetStaffPasswordCommand;
+use App\Support\Branches\Middleware\EnsureStaffBranch;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            // Cabang staf (ADR-001 §7.3 A); dipasang setelah auth, auth.session, role:*.
+            'staff.branch' => EnsureStaffBranch::class,
         ]);
 
         // Guest yang membuka halaman staf diarahkan ke portal login (bawaan: route 'login').

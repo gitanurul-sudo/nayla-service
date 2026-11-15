@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Modules\Users\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -10,11 +12,14 @@ use Tests\TestCase;
 /**
  * Menjamin URL, method, nama route, dan view yang ditampilkan tetap sama
  * sejak pemisahan route (Fase 1.1). Sejak Fase 1.2 halaman staf dibuka
- * sebagai pengguna dengan role yang sesuai. Tidak memakai database
- * (user dibuat dengan make(), tidak disimpan).
+ * sebagai pengguna dengan role yang sesuai; sejak Fase 2.1 pengguna tersebut
+ * terhubung ke cabang NS01 yang nyata di database test (user dibuat dengan
+ * make(), tidak disimpan).
  */
 class RouteRegressionTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * [nama route, URI, view, role yang membuka halaman (null = guest)]
      *
@@ -111,7 +116,7 @@ class RouteRegressionTest extends TestCase
 
         // Tiga redirect section lain tetap seperti baseline (Route::redirect = semua method).
         foreach (['customer.layanan', 'customer.lokasi', 'customer.status'] as $name) {
-            $this->assertSame(\Illuminate\Routing\Router::$verbs, $routes->getByName($name)->methods(), $name);
+            $this->assertSame(Router::$verbs, $routes->getByName($name)->methods(), $name);
         }
     }
 

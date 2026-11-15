@@ -4,6 +4,8 @@ namespace App\Modules\Users\Console;
 
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
+use App\Support\Branches\Exceptions\ProvisioningBranchUnavailable;
+use App\Support\Branches\ProvisioningBranchResolver;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -14,23 +16,38 @@ use Illuminate\Validation\Rule;
  *
  * Password diketik secara tersembunyi dua kali, langsung di-hash oleh model,
  * dan tidak pernah dicetak atau dicatat ke log.
+ *
+ * Cabang akun (ADR-001 §7.3 C) ditentukan SEBELUM password diminta dan sebelum
+ * akun dibuat: --branch=KODE harus ditemukan dan aktif; tanpa opsi dipakai
+ * satu-satunya cabang aktif. Akun tidak pernah dibuat tanpa branch_id valid.
  */
 class CreateStaffUserCommand extends Command
 {
     protected $signature = 'nayla:staff-create
         {--role= : admin atau teknisi}
         {--name= : Nama yang ditampilkan}
-        {--email= : Email untuk login}';
+        {--email= : Email untuk login}
+        {--branch= : Kode cabang (mis. NS01); tanpa opsi = satu-satunya cabang aktif}';
 
     protected $description = 'Membuat akun staf (Admin atau Teknisi)';
 
-    public function handle(): int
+    public function handle(ProvisioningBranchResolver $branches): int
     {
         $roles = array_map(fn (Role $role) => $role->value, Role::cases());
         $role = Role::tryFrom((string) ($this->option('role') ?: $this->choice('Role akun', $roles)));
 
         if ($role === null) {
             $this->error('Role harus salah satu dari: '.implode(', ', $roles).'.');
+
+            return self::FAILURE;
+        }
+
+        $code = $this->option('branch');
+
+        try {
+            $branch = $branches->resolve($code === null ? null : trim((string) $code));
+        } catch (ProvisioningBranchUnavailable $e) {
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }
@@ -67,9 +84,9 @@ class CreateStaffUserCommand extends Command
         }
 
         $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
-        $user->forceFill(['role' => $role, 'is_active' => true])->save();
+        $user->forceFill(['role' => $role, 'is_active' => true, 'branch_id' => $branch->id])->save();
 
-        $this->info("Akun {$role->label()} dibuat: {$email}");
+        $this->info("Akun {$role->label()} dibuat: {$email} (cabang {$branch->code})");
 
         return self::SUCCESS;
     }

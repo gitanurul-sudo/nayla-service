@@ -3,8 +3,11 @@
 namespace App\Modules\Users\Models;
 
 use App\Modules\Users\Enums\Role;
+use App\Support\Branches\Branch;
+use App\Support\Branches\Contracts\HasStaffBranch;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -14,17 +17,22 @@ use Illuminate\Notifications\Notifiable;
  * multi-cabang (docs/architecture/ADR-001-multi-cabang.md).
  * Pelanggan tidak memiliki akun dan tidak disimpan di tabel ini.
  *
+ * Akun Admin/Teknisi wajib terhubung ke cabang aktif melalui branch_id
+ * (ADR-001 §7.3 A). Kolom nullable di database hanya untuk Owner kelak.
+ *
  * @property Role $role
  * @property bool $is_active
+ * @property int|null $branch_id
  */
-class User extends Authenticatable
+class User extends Authenticatable implements HasStaffBranch
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
      * Kolom yang boleh diisi massal.
-     * role dan is_active sengaja TIDAK termasuk agar tidak bisa diubah lewat input form.
+     * role, is_active, dan branch_id sengaja TIDAK termasuk agar tidak bisa diubah
+     * lewat input form (cabang tidak pernah diambil dari input — ADR-001 §4.2).
      *
      * @var list<string>
      */
@@ -52,7 +60,23 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'is_active' => 'boolean',
+            'branch_id' => 'integer',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    public function staffBranchId(): ?int
+    {
+        $branchId = $this->getAttribute('branch_id');
+
+        return $branchId === null ? null : (int) $branchId;
     }
 
     public function hasRole(Role ...$roles): bool
