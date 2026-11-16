@@ -330,7 +330,8 @@ route/controller · status.
   tabel & model `branches`; resolver `StaffBranchContext` (+ middleware cabang staf) dan
   `PublicBranchContext` yang dipisahkan (aturan: §2 di atas, ADR-001 §7.3); scope query cabang
   terpusat (konteks staf); audit log; controller file privat berotorisasi; pembuat tautan
-  WhatsApp. Normalisasi nomor WA direncanakan di Customers (PHASE-3.2-ORDERS-SPEC.md §4.1, [R]);
+  WhatsApp. Normalisasi nomor WA ada di Customers, bukan Support: IMPLEMENTED 3.2.1 (`d7250e6`,
+  `Customers/Support/WhatsAppNumber`; lihat §3.3);
   tempat kunci/helper enkripsi rahasia akses perangkat = TS-2 (OPEN).
 - **Entitas:** `branches` (V1: satu baris `NS01` / `Nayla Service – Cabang ITC` / aktif,
   disisipkan oleh migration — OD-34 FINAL, ADR-001 §7.2), `audit_logs` (`branch_id` nullable).

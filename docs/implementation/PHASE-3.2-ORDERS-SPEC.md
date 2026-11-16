@@ -4,7 +4,8 @@
   (G11a, PRIO-1a, audit tanpa nilai, G1b, TS-2, ID kanonik), **menunggu review pemilik proyek**.
 - **Status implementasi:** 3.2.1 **IMPLEMENTED** (normalisasi WhatsApp, H3/H3a, migration data `+62`);
   3.2.2–3.2.8 belum diimplementasikan.
-- **Kondisi kode:** commit `dbfab56` (Fase 3.1 Customers selesai). Semua controller Orders,
+- **Kondisi kode:** commit `dbfab56` (Customers Fase 3.1) dan `d7250e6` (normalisasi WhatsApp Fase
+  3.2.1 sudah diimplementasikan). Semua controller Orders,
   Repairs, Diagnosis masih stub yang mengembalikan view dummy.
 - **Sumber, urut prioritas:**
   1. keputusan terbaru pemilik proyek (16 November 2026);
