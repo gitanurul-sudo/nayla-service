@@ -63,7 +63,7 @@
                             <span class="customer-avatar">{{ $customer->initials() }}</span>
                             <div class="customer-person">
                                 <strong>{{ $customer->name }}</strong>
-                                <span>{{ $customer->phone }}</span>
+                                <span>{{ $customer->displayPhone() }}</span>
                             </div>
                         </div>
 

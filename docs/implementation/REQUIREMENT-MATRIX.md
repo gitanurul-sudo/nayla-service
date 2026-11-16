@@ -6,7 +6,8 @@
   `docs/implementation/PHASE-3.2-ORDERS-SPEC.md` (keputusan & scope change Fase 3.2), dan
   keputusan pemilik proyek Fase 0 s.d. 16 November 2026.
 - **Kondisi kode yang diaudit:** branch `refactor/modular-monolith`, dasar commit `08ce48b`
-  (Fase 1.2), diperbarui per commit `dbfab56` (fondasi cabang Fase 2.1, Customers Fase 3.1).
+  (Fase 1.2), diperbarui per commit `dbfab56` (fondasi cabang Fase 2.1, Customers Fase 3.1) dan
+  Fase 3.2.1 (normalisasi nomor WhatsApp pelanggan).
 - **Aturan:** ID dan istilah mengikuti SRS. Bagian SRS yang tidak memiliki ID ditulis sebagai
   nomor bagian (mis. `§6.3.4`). Tidak ada requirement baru yang dikarang; hal yang belum jelas
   dirujuk ke `OPEN-DECISIONS.md` (kode `OD-xx`).
@@ -30,12 +31,13 @@ Dokumen terkait: [MODULE-MAP.md](MODULE-MAP.md) · [PHASE-2-ROADMAP.md](PHASE-2-
 | **Backend** | `Ada` · `Parsial` · `Belum` · `—` |
 | **Database** | Nama tabel rencana (baseline 22 tabel SRS §8 + kebutuhan v0.6). `*` = nama/struktur belum final |
 | **Test** | ID kriteria penerimaan SRS (`AT-xx`, `§16.16 #n`) dan file test yang ada / direncanakan |
-| **Status** | `SELESAI` · `STATIS` (berfungsi tanpa data dinamis) · `FRONTEND SAJA` · `BELUM` · `DIGANTIKAN v0.6` · `TERBLOKIR OD-xx` (butuh keputusan sebelum implementasi) · `SPESIFIKASI 3.2.x` (keputusan FINAL dan spesifikasi sub-slice 3.2.x sudah ditulis di PHASE-3.2-ORDERS-SPEC.md; **kode belum diimplementasikan**, test belum ada) |
+| **Status** | `SELESAI` · `STATIS` (berfungsi tanpa data dinamis) · `FRONTEND SAJA` · `BELUM` · `DIGANTIKAN v0.6` · `TERBLOKIR OD-xx` (butuh keputusan sebelum implementasi) · `IMPLEMENTED 3.2.x` (kode + test sub-slice 3.2.x lulus dan di-commit) · `SPESIFIKASI 3.2.x` (keputusan FINAL dan spesifikasi sub-slice 3.2.x sudah ditulis di PHASE-3.2-ORDERS-SPEC.md; **kode belum diimplementasikan**, test belum ada) |
 
 Ringkasan kondisi saat ini: backend nyata ada untuk Authentication & Authorization (Fase 1.2),
-fondasi cabang (Fase 2.1), dan profil pelanggan global (Fase 3.1). Halaman Admin lain, Teknisi,
+fondasi cabang (Fase 2.1), profil pelanggan global (Fase 3.1), dan normalisasi nomor WhatsApp
+pelanggan + konfirmasi nomor bersama (Fase 3.2.1). Halaman Admin lain, Teknisi,
 dan tracking pelanggan masih memakai data dummy; form konsultasi publik memvalidasi input tetapi
-tidak menyimpan. Orders Fase 3.2 baru berupa spesifikasi.
+tidak menyimpan. Orders Fase 3.2 (3.2.2–3.2.8) baru berupa spesifikasi.
 
 ---
 
@@ -90,7 +92,7 @@ tidak menyimpan. Orders Fase 3.2 baru berupa spesifikasi.
 | FR-ADM-ORD-05 | Nomor ditulis ulang di nota fisik; cetak nota → V2 | Admin | — | — | — | — | — | DI LUAR SISTEM (V1) |
 | FR-ADM-ORD-06 | Semua Pesanan: cari Order ID/nama/WA/model; filter status, pembayaran, tanggal, merek, urutan | Admin | Orders | Dummy* (filter merek & urutan belum ada) | Belum | `orders` | rencana | SPESIFIKASI 3.2.5 — H1 (cabang sendiri); filter pembayaran menunggu Slice 6 |
 | FR-ADM-ORD-07 | Detail pesanan lengkap (penerimaan s.d. serah terima) | Admin | Orders | Belum (halaman detail tidak ada) | Belum | semua tabel order | rencana | SPESIFIKASI 3.2.5 — bagian penerimaan, foto, riwayat, koreksi (G12); bagian lain di slice terkait |
-| FR-ADM-ORD-08 | Pencocokan pelanggan lama via WA ternormalisasi; ambigu → konfirmasi Admin | Admin | Customers, Orders | Belum | Belum | `customers`, `orders` | AT-03 | SPESIFIKASI 3.2.1/3.2.4 — D9, G3 (hanya nomor HP Indonesia), N1–N4, H3, H3a (CR-3.2-3); G3a OPEN; AC-05, AC-06, AC-29, AC-36, AC-45 |
+| FR-ADM-ORD-08 | Pencocokan pelanggan lama via WA ternormalisasi; ambigu → konfirmasi Admin | Admin | Customers, Orders | Parsial (halaman Pelanggan: peringatan + konfirmasi; form pesanan belum) | Parsial (normalisasi + `CustomersByPhone` ada; form pesanan belum) | `customers`, `orders` | AT-03; `CustomerWhatsAppNumberTest`, `WhatsAppNumberTest`, `NormalizeCustomerPhonesMigrationTest` | IMPLEMENTED 3.2.1 — normalisasi `+62` D9, G3 (hanya nomor HP Indonesia), H3/H3a di halaman Pelanggan (CR-3.2-3); AC-05, AC-29 (bagian Pelanggan), AC-45 · SPESIFIKASI 3.2.4 — pencocokan di form pesanan (N1–N4; AC-06, AC-29 bagian form pesanan, AC-36); G3a OPEN |
 | FR-ADM-ORD-09 | Layanan saat penerimaan = kebutuhan awal; diagnosis bisa berbeda | Sistem | Orders, Diagnosis | — | Belum | `orders`, `diagnosis_versions` | rencana | SPESIFIKASI 3.2.4 — D12 (kebutuhan awal teks wajib, CR-3.2-5); AC-21 |
 
 ## 5. Admin — Konsultasi (SRS §5.3, §16.8)
@@ -135,7 +137,7 @@ tidak menyimpan. Orders Fase 3.2 baru berupa spesifikasi.
 | FR-ADM-CUS-05 | Filter Semua/Aktif/Repeat/Tidak Aktif | Admin | Customers | Dummy | Belum | — | rencana | BELUM |
 | FR-ADM-CUS-06 | Daftar: nama, WA, perangkat terakhir, total bayar bersih, status terbaru | Admin | Customers | Ada (nama, WA) | Parsial (3.1) | `customers`, `orders`, `payments` | `CustomerManagementTest` (nama, WA) | BELUM sebagian — nama & WA SELESAI (3.1); perangkat terakhir & status terbaru: Slice 8; total bayar bersih: Slice 6/8 |
 | FR-ADM-CUS-07 | Detail pelanggan + riwayat servis + total pembayaran | Admin | Customers, Orders | Ada (profil) | Parsial (3.1) | idem | `CustomerManagementTest` (profil) | BELUM sebagian — detail profil SELESAI (3.1); riwayat servis per cabang: SPESIFIKASI 3.2.5 (Orders, H1/H2; AC-22, AC-27, AC-28); total pembayaran: Slice 6/8 |
-| FR-ADM-CUS-08 | Cocokkan via WA ternormalisasi; tidak dipaksa unique | Sistem | Customers | — | Parsial (3.1: index bukan unique; normalisasi `+62` di 3.2.1) | `customers` (index, bukan unique) | AT-03 | SPESIFIKASI 3.2.1 — 3.1: index bukan unique (SELESAI); normalisasi `+62` D9, G3 FINAL (hanya nomor HP Indonesia) (CR-3.2-3); G3a OPEN; AC-05, AC-36 |
+| FR-ADM-CUS-08 | Cocokkan via WA ternormalisasi; tidak dipaksa unique | Sistem | Customers | — | Ada (index bukan unique; normalisasi `+62`; `CustomersByPhone`) | `customers` (index, bukan unique) | AT-03; `CustomerWhatsAppNumberTest`, `WhatsAppNumberTest`, `NormalizeCustomerPhonesMigrationTest` | IMPLEMENTED 3.2.1 — index bukan unique (3.1); normalisasi `+62` D9, G3 FINAL (hanya nomor HP Indonesia) (CR-3.2-3); migration data `+62`; AC-05, AC-36 (query kandidat persis); G3a OPEN |
 | FR-ADM-CUS-09 | Konsultasi tidak menambah Total Pelanggan; profil dibuat saat pesanan | Sistem | Customers | — | Belum | — | AT-01 | BELUM |
 
 ## 8. Admin — Laporan & Inventori (SRS §5.6, §14.4, §15, §16.9, §16.13)
@@ -287,7 +289,7 @@ tidak menyimpan. Orders Fase 3.2 baru berupa spesifikasi.
 |---|---|---|---|---|
 | AT-01 | Konsultasi tersimpan, tampil di Admin, tidak jadi pelanggan | Consultations | `ConsultationSubmissionTest`, `AdminConsultationTest` | BELUM |
 | AT-02 | Dua admin simpan bersamaan → nomor unik | Orders | `OrderNumberGeneratorTest` (concurrency) | SPESIFIKASI 3.2.3 — AC-01 |
-| AT-03 | Pelanggan lama terhubung via WA ternormalisasi; ambigu dikonfirmasi | Customers | `CustomerMatchingTest` | SPESIFIKASI 3.2.1/3.2.4 — AC-06, AC-29, AC-36, AC-45 |
+| AT-03 | Pelanggan lama terhubung via WA ternormalisasi; ambigu dikonfirmasi | Customers | `CustomerWhatsAppNumberTest`, `WhatsAppNumberTest`, `NormalizeCustomerPhonesMigrationTest`; rencana `CustomerMatchingTest` (3.2.4) | IMPLEMENTED 3.2.1 — normalisasi, AC-29 (halaman Pelanggan), AC-45 · SPESIFIKASI 3.2.4 — AC-06, AC-29 (form pesanan), AC-36 di form pesanan |
 | AT-04 | Teknisi tidak bisa membuka order yang tidak ditugaskan | Orders | `OrderPolicyTest` | SPESIFIKASI 3.2.7 — OD-22 FINAL; AC-16 |
 | AT-05 | Dua teknisi paralel | Orders | `OrderAssignmentTest` | BELUM — akun Teknisi bersama (OD-22 FINAL, D8); diuji sebagai penugasan per pesanan |
 | AT-06 | Satu teknisi buka beberapa order; draft tidak saling menimpa | Diagnosis | `DiagnosisDraftTest` | BELUM |

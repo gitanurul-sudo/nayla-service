@@ -26,7 +26,7 @@ class CustomerManagementTest extends TestCase
 
     public function test_admin_can_view_customer_list(): void
     {
-        Customer::factory()->create(['name' => 'Dinda Aulia', 'phone' => '081234568890']);
+        Customer::factory()->create(['name' => 'Dinda Aulia', 'phone' => '+6281234568890']);
 
         $this->actingAs($this->admin())
             ->get(route('admin.pelanggan'))
@@ -59,7 +59,7 @@ class CustomerManagementTest extends TestCase
             ->assertSessionHas('status');
 
         $this->assertSame('Rafi Maulana', $customer->name);
-        $this->assertSame('081398761122', $customer->phone);
+        $this->assertSame('+6281398761122', $customer->phone);
         $this->assertSame('Jl. Merdeka No. 1', $customer->address);
     }
 
@@ -95,7 +95,7 @@ class CustomerManagementTest extends TestCase
 
     public function test_admin_can_edit_customer(): void
     {
-        $customer = Customer::factory()->create(['name' => 'Nama Lama', 'phone' => '081111111111']);
+        $customer = Customer::factory()->create(['name' => 'Nama Lama', 'phone' => '+6281111111111']);
         $admin = $this->admin();
 
         $this->actingAs($admin)
@@ -111,7 +111,7 @@ class CustomerManagementTest extends TestCase
 
         $customer->refresh();
         $this->assertSame('Nama Baru', $customer->name);
-        $this->assertSame('082222222222', $customer->phone);
+        $this->assertSame('+6282222222222', $customer->phone);
         $this->assertSame('Alamat baru', $customer->address);
     }
 
@@ -129,8 +129,8 @@ class CustomerManagementTest extends TestCase
 
     public function test_search_by_phone_ignores_formatting(): void
     {
-        Customer::factory()->create(['name' => 'Arga Pratama', 'phone' => '081922334455']);
-        Customer::factory()->create(['name' => 'Budi Santoso', 'phone' => '087700001111']);
+        Customer::factory()->create(['name' => 'Arga Pratama', 'phone' => '+6281922334455']);
+        Customer::factory()->create(['name' => 'Budi Santoso', 'phone' => '+6287700001111']);
 
         $this->actingAs($this->admin())
             ->get(route('admin.pelanggan', ['q' => '0819-2233']))
@@ -213,9 +213,9 @@ class CustomerManagementTest extends TestCase
     public static function validPhones(): array
     {
         return [
-            'tepat 8 digit' => ['08123456', '08123456'],
-            'spasi' => ['0812 3456 7890', '081234567890'],
-            'tanda hubung' => ['0812-3456-7890', '081234567890'],
+            'tepat 8 digit' => ['08123456', '+628123456'],
+            'spasi' => ['0812 3456 7890', '+6281234567890'],
+            'tanda hubung' => ['0812-3456-7890', '+6281234567890'],
             'awalan + dengan spasi dan tanda hubung' => ['+62 812-3456-7890', '+6281234567890'],
         ];
     }
@@ -285,10 +285,12 @@ class CustomerManagementTest extends TestCase
             $this->actingAs($admin)->post(route('admin.pelanggan.store'), [
                 'name' => $name,
                 'phone' => '081200001111',
+                // Profil kedua wajib dikonfirmasi (H3, Fase 3.2.1).
+                'confirm_shared_phone' => '+6281200001111',
             ])->assertSessionHasNoErrors();
         }
 
-        $this->assertSame(2, Customer::query()->where('phone', '081200001111')->count());
+        $this->assertSame(2, Customer::query()->where('phone', '+6281200001111')->count());
     }
 
     public function test_customer_cannot_be_deleted_via_http(): void

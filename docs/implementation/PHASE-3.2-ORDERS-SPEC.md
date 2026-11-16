@@ -1,8 +1,9 @@
 # Spesifikasi Fase 3.2 — Penerimaan Pesanan, Penugasan, dan Antrean Teknisi
 
 - **Status dokumen:** draf konsolidasi keputusan (16 November 2026), revisi koreksi terbatas
-  (G11a, PRIO-1a, audit tanpa nilai, G1b, TS-2, ID kanonik), **menunggu review pemilik proyek**. Belum
-  ada implementasi kode, migration, atau test untuk Fase 3.2.
+  (G11a, PRIO-1a, audit tanpa nilai, G1b, TS-2, ID kanonik), **menunggu review pemilik proyek**.
+- **Status implementasi:** 3.2.1 **IMPLEMENTED** (normalisasi WhatsApp, H3/H3a, migration data `+62`);
+  3.2.2–3.2.8 belum diimplementasikan.
 - **Kondisi kode:** commit `dbfab56` (Fase 3.1 Customers selesai). Semua controller Orders,
   Repairs, Diagnosis masih stub yang mengembalikan view dummy.
 - **Sumber, urut prioritas:**
@@ -686,7 +687,7 @@ pemilik** sebelum slice berikutnya. Migration development hanya setelah persetuj
 | Slice | Isi | AC | Butuh sebelum mulai |
 |---|---|---|---|
 | **3.2.0** | Hanya dokumentasi (dokumen ini + sinkronisasi OPEN-DECISIONS, ADR, MODULE-MAP, REQUIREMENT-MATRIX) | — | — |
-| **3.2.1** | `WhatsAppNumber`, `CustomersByPhone`; konfirmasi H3 (tambah) dan H3a (edit) di Pelanggan 3.1; migration data `+62`; penyesuaian test 3.1 | 05, 23, 29 (3.1), 45 | — (G3 FINAL; G3a tidak memblokir) |
+| **3.2.1** — **IMPLEMENTED** | `WhatsAppNumber`, `CustomersByPhone`; konfirmasi H3 (tambah) dan H3a (edit) di Pelanggan 3.1; migration data `+62`; penyesuaian test 3.1 | 05, 23, 29 (3.1), 45 | — (G3 FINAL; G3a tidak memblokir) |
 | **3.2.2** | `service_categories` + CRUD; kerangka `OrdersServiceProvider` | 20 | T2 (disetujui, belum diimplementasikan), **T3** |
 | **3.2.3** | Skema: `order_number_sequences`, `orders`, `order_status_histories`, `order_assignments`, `order_photos`, `order_priority_changes`, `order_corrections`, `order_device_accesses`; enum, model, factory; `OrderNumberGenerator`; `DeviceAccessVault`; pendaftaran test arsitektur | 01, 02, 08, 19, 37, 54 | T1 (disetujui, belum diimplementasikan), **T5, G2, G6, G8, G1a, TS-1, TS-2** |
 | **3.2.4** | Form penerimaan: kandidat + ringkasan + 10 riwayat, profil baru + H3, `submission_token`, `OrderIntakeService` (foto + cleanup), input akses perangkat | 03, 06, 07, 09, 21, 25–27, 29–36, 39–43, 52 | (RP-1/RP-2 FINAL) |

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Customers\Models;
 
+use App\Modules\Customers\Support\WhatsAppNumber;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,18 +21,16 @@ class Customer extends Model
     protected $fillable = ['name', 'phone', 'address'];
 
     /**
-     * Simpan nomor telepon dalam bentuk angka saja (awalan + dipertahankan).
+     * Nomor WhatsApp dalam bentuk tampilan 08… (database menyimpan +62…, keputusan D9).
      */
-    public static function normalizePhone(string $phone): string
+    public function displayPhone(): string
     {
-        $phone = trim($phone);
-        $digits = preg_replace('/\D+/', '', $phone) ?? '';
-
-        return (str_starts_with($phone, '+') ? '+' : '').$digits;
+        return WhatsAppNumber::display((string) $this->phone);
     }
 
     /**
-     * Cari berdasarkan nama atau nomor telepon (nomor dicocokkan per digit).
+     * Cari berdasarkan nama atau nomor telepon. Nomor dicocokkan sebagian per digit;
+     * awalan 0 (bentuk tampilan 08…) dicocokkan ke bentuk database +62….
      *
      * @param  Builder<static>  $query
      * @return Builder<static>
@@ -45,7 +44,7 @@ class Customer extends Model
         }
 
         $like = '%'.addcslashes($keyword, '%_\\').'%';
-        $digits = preg_replace('/\D+/', '', $keyword) ?? '';
+        $digits = WhatsAppNumber::searchDigits($keyword);
 
         return $query->where(function (Builder $q) use ($like, $digits) {
             $q->where('name', 'like', $like);

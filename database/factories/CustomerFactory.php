@@ -21,7 +21,8 @@ class CustomerFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'phone' => '08'.fake()->numerify('##########'),
+            // Bentuk kanonik database (D9): +62 diikuti nomor nasional berawalan 8.
+            'phone' => '+628'.fake()->numerify('#########'),
             'address' => fake()->optional()->address(),
         ];
     }

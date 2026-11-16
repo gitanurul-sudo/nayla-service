@@ -555,6 +555,40 @@
     font-size: 12px;
 }
 
+/* Peringatan nomor WhatsApp sudah dipakai profil lain (H3/H3a). */
+.shared-phone-warning {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #e2725b;
+    border-radius: 8px;
+    background: rgba(226, 114, 91, .06);
+}
+
+.shared-phone-intro { color: #ddd9d4; font-size: 13px; }
+
+.shared-phone-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 18px;
+    color: #ddd9d4;
+    font-size: 13px;
+}
+
+.shared-phone-list a { color: #dda955; }
+.shared-phone-list span { margin-left: 8px; color: #85817d; }
+
+.shared-phone-confirm {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: #ddd9d4;
+    font-size: 13px;
+}
+
+.shared-phone-confirm input { margin-top: 2px; }
+
 .form-actions {
     display: flex;
     justify-content: flex-end;

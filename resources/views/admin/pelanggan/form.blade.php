@@ -13,7 +13,9 @@
         <p class="eyebrow">{{ $editing ? 'EDIT DATA' : 'PELANGGAN BARU' }}</p>
         <h2>{{ $editing ? 'Edit Pelanggan' : 'Tambah Pelanggan' }}</h2>
         <p class="customers-description">
-            Nomor telepon boleh sama dengan pelanggan lain (misalnya anggota keluarga).
+            Hanya nomor HP/seluler Indonesia berawalan 08, 62, atau +62 (contoh 0812 3456 7890); nomor
+            telepon tetap dan nomor luar negeri tidak diterima. Nomor boleh sama dengan pelanggan lain
+            (misalnya anggota keluarga), tetapi perlu dikonfirmasi.
         </p>
     </section>
 
@@ -41,12 +43,38 @@
                 <label for="phone">Nomor Telepon / WhatsApp <span aria-hidden="true">*</span></label>
                 <input type="tel" id="phone" name="phone" maxlength="20" required inputmode="tel"
                        placeholder="0812 3456 7890"
-                       value="{{ old('phone', $customer->phone) }}"
+                       value="{{ old('phone', $customer->exists ? $customer->displayPhone() : '') }}"
                        @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
                 @error('phone')
                     <p class="field-error" id="phone-error">{{ $message }}</p>
                 @enderror
             </div>
+
+            @error('confirm_shared_phone')
+                <div class="shared-phone-warning" role="alert">
+                    <p class="field-error" id="confirm-shared-phone-error">{{ $message }}</p>
+
+                    @if ($sharedPhoneMatches->isNotEmpty())
+                        <p class="shared-phone-intro">Profil yang memakai nomor ini:</p>
+                        <ul class="shared-phone-list">
+                            @foreach ($sharedPhoneMatches as $match)
+                                <li>
+                                    <a href="{{ route('admin.pelanggan.show', $match) }}" target="_blank" rel="noopener">{{ $match->name }}</a>
+                                    <span>{{ $match->displayPhone() }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    @if ($sharedPhone !== null)
+                        <label class="shared-phone-confirm">
+                            <input type="checkbox" name="confirm_shared_phone" value="{{ $sharedPhone }}"
+                                   aria-describedby="confirm-shared-phone-error">
+                            Saya sudah memastikan ini orang yang berbeda dan tetap menyimpan nomor ini.
+                        </label>
+                    @endif
+                </div>
+            @enderror
 
             <div class="form-field">
                 <label for="address">Alamat <span class="optional">(opsional)</span></label>

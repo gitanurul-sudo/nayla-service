@@ -25,7 +25,7 @@
             </div>
             <div>
                 <dt>Nomor Telepon</dt>
-                <dd>{{ $customer->phone }}</dd>
+                <dd>{{ $customer->displayPhone() }}</dd>
             </div>
             <div class="wide">
                 <dt>Alamat</dt>

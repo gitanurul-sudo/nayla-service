@@ -6,10 +6,11 @@
 - **Peta dependency** mengikuti `tests/Unit/Architecture/ModuleDependencyTest.php` (hasil audit
   Fase 1, dijaga otomatis oleh test).
 - **Kondisi kode:** audit dasar commit `08ce48b`, diperbarui per commit `dbfab56` (fondasi cabang
-  `f49bb3e`, Customers Fase 3.1 `dbfab56`). Rancangan Orders Fase 3.2 (belum diimplementasikan,
-  menunggu persetujuan): [PHASE-3.2-ORDERS-SPEC.md](PHASE-3.2-ORDERS-SPEC.md).
-- **Pembeda status:** "SELESAI" = kode + test sudah di-commit. "Rencana Fase 3.2" = spesifikasi
-  saja, belum ada kode.
+  `f49bb3e`, Customers Fase 3.1 `dbfab56`) dan Fase 3.2.1 (normalisasi nomor WhatsApp, IMPLEMENTED).
+  Rancangan Orders Fase 3.2.2–3.2.8 (belum diimplementasikan):
+  [PHASE-3.2-ORDERS-SPEC.md](PHASE-3.2-ORDERS-SPEC.md).
+- **Pembeda status:** "SELESAI" / "IMPLEMENTED" = kode + test sudah di-commit. "Rencana Fase 3.2" =
+  spesifikasi saja, belum ada kode.
 - Nama tabel memakai baseline 22 tabel (SRS §8). Tabel bertanda `*` adalah kebutuhan v0.6
   yang nama/strukturnya belum final.
 - Route dan controller berstatus **usulan** kecuali ditandai *ada*. URL dan nama route yang sudah
@@ -135,7 +136,7 @@ route/controller · status.
 - **Route:** belum ada UI pengelolaan akun (tidak diminta pada V1).
 - **Sisa:** OD-21 (nama teknisi opsional), `branch_id` saat multi-cabang (ADR-001 §5).
 
-### 3.3 Customers — **SELESAI (Fase 3.1)**
+### 3.3 Customers — **SELESAI (Fase 3.1) · IMPLEMENTED (Fase 3.2.1)**
 - **Tanggung jawab:** profil pelanggan servis, pencocokan WA ternormalisasi, statistik pelanggan.
 - **Aktor:** Admin.
 - **Requirement:** FR-ADM-CUS-01..09, FR-ADM-ORD-08, AT-03.
@@ -147,13 +148,14 @@ route/controller · status.
   (`admin.pelanggan.create`), `POST /admin/pelanggan` (`admin.pelanggan.store`),
   `GET /admin/pelanggan/{customer}` (`admin.pelanggan.show`), `GET /admin/pelanggan/{customer}/edit`
   (`admin.pelanggan.edit`), `PUT /admin/pelanggan/{customer}` (`admin.pelanggan.update`).
-- **Status Fase 3.1 (selesai, `dbfab56`):** CRUD profil global tanpa hapus; nomor disimpan
-  sebagai digit (+ awalan `+` bila ada), minimal 8 digit; pencarian nama/nomor.
-- **Rencana Fase 3.2 (belum diimplementasikan, slice 3.2.1):** WA kanonik `+62` + tampilan `08`
-  (D9) dan migration data nomor lama; konfirmasi "orang berbeda" bila nomor sudah dipakai profil
-  lain saat tambah (H3) dan saat nomor diubah (H3a); hanya nomor HP Indonesia (G3 FINAL: telepon
-  tetap, luar negeri, tanpa awalan ditolak); batas panjang = G3a (OPEN). Kelas usulan
-  [R]: `Customers/Support/WhatsAppNumber`, `Customers/Queries/CustomersByPhone`. Riwayat servis
+- **Status Fase 3.1 (selesai, `dbfab56`):** CRUD profil global tanpa hapus; pencarian nama/nomor.
+- **Status Fase 3.2.1 (IMPLEMENTED):** WA kanonik `+62` di database + tampilan `08` (D9); hanya
+  nomor HP Indonesia (G3 FINAL: telepon tetap, luar negeri, tanpa awalan ditolak); batas panjang
+  8–14 digit bentuk `08…` = G3a (OPEN); pencarian sebagian mendukung awalan `08`; konfirmasi
+  "orang berbeda" bila nomor sudah dipakai profil lain saat tambah (H3) dan saat nomor diubah
+  (H3a); migration data `2026_11_16_000001_normalize_customer_phones_to_plus62` (gagal-tertutup,
+  `down()` no-op). Kelas: `Customers/Support/WhatsAppNumber`, `Customers/Queries/CustomersByPhone`.
+  Pencocokan kandidat di form pesanan = 3.2.4 (belum). Riwayat servis
   **bukan** milik Customers: disediakan Orders; tautannya disuntikkan view composer milik Orders.
 - **Statistik FR-ADM-CUS-02..07:** belum (Slice 8).
 
@@ -354,7 +356,7 @@ route/controller · status.
 |---|---|---|---|---|---|
 | Authentication | Ada | Ada | `users`, `sessions` | Ada | SELESAI |
 | Users | — (CLI) | Ada (sebagian) | `users` | Ada | SELESAI SEBAGIAN |
-| Customers | Ada | Ada | `customers` | Ada | SELESAI Fase 3.1 |
+| Customers | Ada | Ada | `customers` | Ada | SELESAI Fase 3.1; IMPLEMENTED Fase 3.2.1 |
 | Consultations | Ada (form) + Dummy (admin) | Parsial (validasi) | Belum | Parsial | FRONTEND + VALIDASI |
 | Orders | Dummy (field kurang) | Belum | Belum | Belum | FRONTEND SAJA (spesifikasi 3.2 menunggu persetujuan) |
 | Diagnosis | Dummy | Belum | Belum | Belum | FRONTEND SAJA |
