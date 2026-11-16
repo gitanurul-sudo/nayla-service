@@ -35,7 +35,7 @@ class BranchRollbackSafetyTest extends TestCase
     {
         parent::setUp();
 
-        Artisan::call('migrate:fresh');
+        $this->migrateFreshFoundation();
 
         // Kondisi setelah migration di development: 1 Admin + 1 Teknisi tertaut ke NS01.
         $this->adminId = $this->insertUser('admin', $this->ns01Id());
@@ -133,7 +133,7 @@ class BranchRollbackSafetyTest extends TestCase
         $admin = $this->insertUser('admin');
         $teknisi = $this->insertUser('teknisi');
         $usersBefore = $this->snapshot('users');
-        $this->assertSame(0, Artisan::call('migrate'));
+        $this->assertSame(0, $this->migrateFoundation());
         $this->assertSame($this->ns01Id(), (int) DB::table('users')->where('id', $admin)->value('branch_id'));
         $this->assertSame($this->ns01Id(), (int) DB::table('users')->where('id', $teknisi)->value('branch_id'));
 

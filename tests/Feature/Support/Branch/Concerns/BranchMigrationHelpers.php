@@ -3,6 +3,7 @@
 namespace Tests\Feature\Support\Branch\Concerns;
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
@@ -24,6 +25,38 @@ trait BranchMigrationHelpers
 
     /** Hash bcrypt contoh; nilainya tidak penting, hanya harus tetap identik. */
     protected const SAMPLE_HASH = '$2y$04$abcdefghijklmnopqrstuuJ8m2W0sKQ0sQ0yHk2b1kR3l5yV4m3Ue';
+
+    /**
+     * Migration sampai dengan Migration C. Pengujian fondasi memakai daftar ini
+     * agar A/B/C tetap menjadi migration terakhir (asumsi --step), walaupun
+     * migration modul baru (mis. customers) ditambahkan setelahnya.
+     *
+     * @return list<string>
+     */
+    protected function foundationMigrationPaths(): array
+    {
+        $paths = [];
+
+        foreach (glob(database_path('migrations/*.php')) ?: [] as $file) {
+            if (strcmp(basename($file, '.php'), self::MIGRATION_C) <= 0) {
+                $paths[] = 'database/migrations/'.basename($file);
+            }
+        }
+
+        sort($paths);
+
+        return $paths;
+    }
+
+    protected function migrateFreshFoundation(): int
+    {
+        return Artisan::call('migrate:fresh', ['--path' => $this->foundationMigrationPaths()]);
+    }
+
+    protected function migrateFoundation(): int
+    {
+        return Artisan::call('migrate', ['--path' => $this->foundationMigrationPaths()]);
+    }
 
     protected function migration(string $name): Migration
     {

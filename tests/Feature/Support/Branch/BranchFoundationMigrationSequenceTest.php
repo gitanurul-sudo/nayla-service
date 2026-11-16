@@ -29,7 +29,7 @@ class BranchFoundationMigrationSequenceTest extends TestCase
     {
         parent::setUp();
 
-        Artisan::call('migrate:fresh');
+        $this->migrateFreshFoundation();
     }
 
     protected function tearDown(): void
@@ -49,7 +49,7 @@ class BranchFoundationMigrationSequenceTest extends TestCase
         $teknisi = $this->insertUser('teknisi');
         $before = $this->preservedAttributes();
 
-        $this->assertSame(0, Artisan::call('migrate'));
+        $this->assertSame(0, $this->migrateFoundation());
 
         // Migration B: struktur ada, data akun utuh.
         $this->assertTrue(Schema::hasColumn('users', 'branch_id'));
@@ -106,7 +106,7 @@ class BranchFoundationMigrationSequenceTest extends TestCase
 
         // Setelah kondisi diperbaiki (di luar migration), C dapat dijalankan ulang.
         DB::table('users')->where('id', $second)->delete();
-        $this->assertSame(0, Artisan::call('migrate'));
+        $this->assertSame(0, $this->migrateFoundation());
         $this->assertSame(2, DB::table('users')->where('branch_id', $this->ns01Id())->count());
     }
 
@@ -141,7 +141,7 @@ class BranchFoundationMigrationSequenceTest extends TestCase
         $this->assertFalse(Schema::hasTable('branches'));
         $this->assertFalse(Schema::hasColumn('users', 'branch_id'));
 
-        $this->assertSame(0, Artisan::call('migrate'));
+        $this->assertSame(0, $this->migrateFoundation());
 
         $this->assertTrue(Schema::hasTable('branches'));
         $this->assertTrue(Schema::hasColumn('users', 'branch_id'));
@@ -151,7 +151,7 @@ class BranchFoundationMigrationSequenceTest extends TestCase
     private function migrateExpectingFailure(): string
     {
         try {
-            $exit = Artisan::call('migrate');
+            $exit = $this->migrateFoundation();
         } catch (RuntimeException $e) {
             return $e->getMessage();
         } catch (Throwable $e) {

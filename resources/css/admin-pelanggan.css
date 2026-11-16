@@ -420,3 +420,185 @@
         align-items: flex-start;
     }
 }
+/* ====================================
+   MANAJEMEN PELANGGAN (data nyata)
+   ==================================== */
+
+.customers-heading-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.customer-back {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: #92918f;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.customer-back:hover { color: #dda955; }
+
+.customer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 45px;
+    padding: 0 18px;
+    border: 1px solid #393a3a;
+    border-radius: 8px;
+    background: #1d1e1e;
+    color: #ddd9d4;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.customer-btn svg { width: 16px; height: 16px; }
+.customer-btn:hover { border-color: #dda955; color: #f5f3f0; }
+.customer-btn.primary { background: #dda955; border-color: #dda955; color: #151616; }
+.customer-btn.primary:hover { background: #e6b86c; color: #151616; }
+.customer-btn.ghost { background: transparent; }
+.customer-btn.small { height: 34px; padding: 0 12px; font-size: 12px; }
+.customer-btn.disabled { opacity: .4; cursor: default; pointer-events: none; }
+
+.customer-row-simple {
+    grid-template-columns: minmax(220px, 1.2fr) minmax(200px, 1.5fr) auto;
+}
+
+.customer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.customer-pagination {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.customer-pagination .page-info { white-space: nowrap; }
+
+.customer-alert {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.customer-alert.success {
+    color: #47d198;
+    background: #193c2e;
+    border: 1px solid #23523f;
+}
+
+/* FORM */
+.customer-form-card,
+.customer-detail-card {
+    padding: 26px;
+    margin-bottom: 17px;
+}
+
+.customer-form {
+    display: grid;
+    gap: 20px;
+    max-width: 640px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-field label {
+    color: #ddd9d4;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-field label span { color: #dda955; }
+.form-field label .optional { color: #85817d; font-weight: 400; }
+
+.form-field input,
+.form-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #393a3a;
+    border-radius: 8px;
+    background: #111212;
+    color: #f5f3f0;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    border-color: #dda955;
+    box-shadow: 0 0 0 2px rgba(221, 169, 85, .08);
+}
+
+.form-field [aria-invalid="true"] { border-color: #e2725b; }
+
+.field-error {
+    color: #e2725b;
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* DETAIL */
+.customer-detail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.customer-detail .wide { grid-column: 1 / -1; }
+
+.customer-detail dt {
+    color: #85817d;
+    font-size: 11px;
+    letter-spacing: .3px;
+    margin-bottom: 6px;
+}
+
+.customer-detail dd {
+    color: #f4f1ec;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.customer-detail-card .field-label { display: block; margin-bottom: 10px; }
+
+@media (max-width: 1100px) {
+    .customer-row-simple { grid-template-columns: 1fr 1fr; }
+    .customer-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+@media (max-width: 640px) {
+    .customer-row-simple { grid-template-columns: 1fr; }
+    .customers-footer { flex-direction: column; align-items: flex-start; }
+    .customer-pagination { width: 100%; justify-content: space-between; }
+    .customer-detail { grid-template-columns: 1fr; }
+    .customer-form-card,
+    .customer-detail-card { padding: 18px; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .customer-btn,
+    .customers-heading-row .customer-btn { width: 100%; }
+}

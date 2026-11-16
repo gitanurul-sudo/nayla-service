@@ -25,8 +25,20 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/pesanan', [OrderController::class, 'index'])
         ->name('pesanan');
 
+    // Manajemen Pelanggan — data global lintas cabang, khusus Admin.
+    // Sengaja tanpa route hapus: riwayat servis harus tetap terjaga.
     Route::get('/pelanggan', [CustomerController::class, 'index'])
         ->name('pelanggan');
+    Route::get('/pelanggan/tambah', [CustomerController::class, 'create'])
+        ->name('pelanggan.create');
+    Route::post('/pelanggan', [CustomerController::class, 'store'])
+        ->name('pelanggan.store');
+    Route::get('/pelanggan/{customer}', [CustomerController::class, 'show'])
+        ->whereNumber('customer')->name('pelanggan.show');
+    Route::get('/pelanggan/{customer}/edit', [CustomerController::class, 'edit'])
+        ->whereNumber('customer')->name('pelanggan.edit');
+    Route::put('/pelanggan/{customer}', [CustomerController::class, 'update'])
+        ->whereNumber('customer')->name('pelanggan.update');
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');

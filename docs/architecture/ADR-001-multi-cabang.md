@@ -277,6 +277,22 @@ seluruh rollback ditolak; karena C di-rollback pertama (C → B → A), `users.b
 cabang tidak pernah terhapus sebagian. Foreign key `RESTRICT` yang masih merujuk `branches` juga
 membuat rollback A gagal dengan aman.
 
+**Rollback fondasi setelah Fase 3.1 (16 November 2026):** migration
+`2026_11_15_100001_create_customers_table` kini berada **setelah** Migration A, B, C. Akibatnya
+`php artisan migrate:rollback --step=N` tidak lagi menyentuh A/B/C lebih dulu — langkah pertama
+justru menjalankan `down()` customers dan **menghapus tabel `customers` beserta seluruh datanya**.
+Rollback fondasi cabang **dilarang** memakai `--step` saja. Target migration harus eksplisit:
+sebutkan file A/B/C dengan `--path` (urutan C → B → A) dan pastikan dulu bahwa yang akan
+di-rollback memang hanya A/B/C. Catatan: Laravel tetap memilih kandidat dari batch/step terakhir
+di tabel `migrations` lalu menyaringnya dengan `--path`, jadi `--path` saja tidak menjamin target
+tercapai bila customers berada di batch yang sama atau lebih baru. Prosedur wajib:
+`php artisan migrate:status` → `migrate:rollback ... --pretend` untuk melihat persis migration
+yang akan dijalankan → baru eksekusi → `migrate:status` lagi. Bila tabel `customers` sudah berisi
+data, keputusan menghapusnya harus diambil secara sadar dan terpisah. Pengujian fondasi
+(`tests/Feature/Support/Branch`) mengisolasi diri dengan `--path` sampai Migration C agar asumsi
+"A/B/C terakhir" tetap berlaku di lingkungan uji; kondisi ini **tidak** berlaku di database
+development/produksi. Setiap migration modul baru setelah C menambah risiko yang sama.
+
 Kasus uji wajib: Migration A = A1–A6, Migration C = C1–C13, provisioning CLI = P1–P7
 (daftar tunggal di `docs/implementation/PHASE-2-ROADMAP.md` §3, slice 2.1).
 
