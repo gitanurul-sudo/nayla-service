@@ -2,16 +2,23 @@
 
 - **Sumber requirement:** `SRS_Nayla_Service_v0.6_Konsolidasi_Final.docx` (13 November 2026).
   Teks diekstrak ulang dari file `.docx` pada 14 November 2026 dan diverifikasi identik.
-- **Pelengkap:** `docs/architecture/ADR-001-multi-cabang.md` (change request multi-cabang) dan
-  keputusan pemilik proyek selama Fase 0–1.2.
-- **Kondisi kode yang diaudit:** branch `refactor/modular-monolith`, commit `08ce48b`
-  (Fase 1.2 selesai).
+- **Pelengkap:** `docs/architecture/ADR-001-multi-cabang.md` (change request multi-cabang),
+  `docs/implementation/PHASE-3.2-ORDERS-SPEC.md` (keputusan & scope change Fase 3.2), dan
+  keputusan pemilik proyek Fase 0 s.d. 16 November 2026.
+- **Kondisi kode yang diaudit:** branch `refactor/modular-monolith`, dasar commit `08ce48b`
+  (Fase 1.2), diperbarui per commit `dbfab56` (fondasi cabang Fase 2.1, Customers Fase 3.1).
 - **Aturan:** ID dan istilah mengikuti SRS. Bagian SRS yang tidak memiliki ID ditulis sebagai
   nomor bagian (mis. `§6.3.4`). Tidak ada requirement baru yang dikarang; hal yang belum jelas
   dirujuk ke `OPEN-DECISIONS.md` (kode `OD-xx`).
 
 Dokumen terkait: [MODULE-MAP.md](MODULE-MAP.md) · [PHASE-2-ROADMAP.md](PHASE-2-ROADMAP.md) ·
-[OPEN-DECISIONS.md](OPEN-DECISIONS.md)
+[OPEN-DECISIONS.md](OPEN-DECISIONS.md) · [PHASE-3.2-ORDERS-SPEC.md](PHASE-3.2-ORDERS-SPEC.md)
+
+> **Pembaruan 16 November 2026:** baris requirement penerimaan pesanan diperbarui pada baris ID yang
+> sama (tidak ada baris baru). Status `SPESIFIKASI 3.2.x` berarti keputusan FINAL dan spesifikasi
+> sudah ditulis, **belum ada kode atau test**. Keputusan OPEN yang tersisa disebut di kolom Status.
+> Traceability lengkap (SRS → keputusan → AC → slice) dan daftar scope change (CR-3.2-x):
+> PHASE-3.2-ORDERS-SPEC.md §7.
 
 ---
 
@@ -23,11 +30,12 @@ Dokumen terkait: [MODULE-MAP.md](MODULE-MAP.md) · [PHASE-2-ROADMAP.md](PHASE-2-
 | **Backend** | `Ada` · `Parsial` · `Belum` · `—` |
 | **Database** | Nama tabel rencana (baseline 22 tabel SRS §8 + kebutuhan v0.6). `*` = nama/struktur belum final |
 | **Test** | ID kriteria penerimaan SRS (`AT-xx`, `§16.16 #n`) dan file test yang ada / direncanakan |
-| **Status** | `SELESAI` · `STATIS` (berfungsi tanpa data dinamis) · `FRONTEND SAJA` · `BELUM` · `DIGANTIKAN v0.6` · `TERBLOKIR OD-xx` (butuh keputusan sebelum implementasi) |
+| **Status** | `SELESAI` · `STATIS` (berfungsi tanpa data dinamis) · `FRONTEND SAJA` · `BELUM` · `DIGANTIKAN v0.6` · `TERBLOKIR OD-xx` (butuh keputusan sebelum implementasi) · `SPESIFIKASI 3.2.x` (keputusan FINAL dan spesifikasi sub-slice 3.2.x sudah ditulis di PHASE-3.2-ORDERS-SPEC.md; **kode belum diimplementasikan**, test belum ada) |
 
-Ringkasan kondisi saat ini: **hanya Authentication & Authorization (Fase 1.2) yang memiliki backend
-nyata.** Semua halaman Admin, Teknisi, dan tracking pelanggan masih memakai data dummy; form
-konsultasi publik memvalidasi input tetapi tidak menyimpan.
+Ringkasan kondisi saat ini: backend nyata ada untuk Authentication & Authorization (Fase 1.2),
+fondasi cabang (Fase 2.1), dan profil pelanggan global (Fase 3.1). Halaman Admin lain, Teknisi,
+dan tracking pelanggan masih memakai data dummy; form konsultasi publik memvalidasi input tetapi
+tidak menyimpan. Orders Fase 3.2 baru berupa spesifikasi.
 
 ---
 
@@ -75,15 +83,15 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-ADM-ORD-01 | Admin mencatat pesanan perangkat yang datang ke toko | Admin | Orders | Dummy* (modal 5 field) | Belum | `orders` | rencana `OrderIntakeTest` | BELUM |
-| FR-ADM-ORD-02 | Form: identitas, perangkat, layanan awal, keluhan, kelengkapan, kondisi fisik, **foto penerimaan wajib** | Admin | Orders | Dummy* (kelengkapan, kondisi, foto wajib belum ada) | Belum | `orders`, `order_photos` | AT-23 | TERBLOKIR OD-10 |
-| FR-ADM-ORD-03 | Akses perangkat: tidak perlu / dibuka pelanggan / PIN / password / pola + persetujuan; masked + ikon mata; pola digambar | Admin | Orders | Belum | Belum | `orders`* (kolom terenkripsi) | §16.16 #15 | TERBLOKIR OD-14 |
-| FR-ADM-ORD-04 | Nomor nota otomatis & unik (contoh `NS-YYMM-0001`) | Sistem | Orders | Dummy* (format `NS-241048`) | Belum | `order_number_sequences` | AT-02 | TERBLOKIR OD-03 |
+| FR-ADM-ORD-01 | Admin mencatat pesanan perangkat yang datang ke toko | Admin | Orders | Dummy* (modal 5 field) | Belum | `orders` | rencana `OrderIntakeTest` | SPESIFIKASI 3.2.4 — AC-09; PHASE-3.2-ORDERS-SPEC.md §2.1 |
+| FR-ADM-ORD-02 | Form: identitas, perangkat, layanan awal, keluhan, kelengkapan, kondisi fisik, **foto penerimaan wajib** | Admin | Orders | Dummy* (kelengkapan, kondisi, foto wajib belum ada) | Belum | `orders`, `order_photos` | AT-23 | SPESIFIKASI 3.2.4 — D2, D6/D12; G6 OPEN; AC-03, AC-21 |
+| FR-ADM-ORD-03 | Akses perangkat: tidak perlu / dibuka pelanggan / PIN / password / pola + persetujuan; masked + ikon mata; pola digambar | Admin | Orders | Belum | Belum | `order_device_accesses`* (usulan TS-2, terenkripsi) | §16.16 #15 | SPESIFIKASI 3.2.3–3.2.7 — G1 FINAL (terenkripsi pada pesanan, dihapus saat `selesai`/`dibatalkan`; dilihat hanya Admin cabang pesanan dan akun Teknisi dengan penugasan aktif pada pesanan itu, D5/AR-4); G1a, G1b, TS-1..3 OPEN; AC-08, AC-50..53, AC-57 |
+| FR-ADM-ORD-04 | Nomor nota otomatis & unik (contoh `NS-YYMM-0001`) | Sistem | Orders | Dummy* (format `NS-241048`) | Belum | `order_number_sequences` | AT-02 | SPESIFIKASI 3.2.3 — D1/G13 `NS01-YYMM-0001` (CR-3.2-1); G2 OPEN; AC-01, AC-02, AC-54 |
 | FR-ADM-ORD-05 | Nomor ditulis ulang di nota fisik; cetak nota → V2 | Admin | — | — | — | — | — | DI LUAR SISTEM (V1) |
-| FR-ADM-ORD-06 | Semua Pesanan: cari Order ID/nama/WA/model; filter status, pembayaran, tanggal, merek, urutan | Admin | Orders | Dummy* (filter merek & urutan belum ada) | Belum | `orders` | rencana | BELUM |
-| FR-ADM-ORD-07 | Detail pesanan lengkap (penerimaan s.d. serah terima) | Admin | Orders | Belum (halaman detail tidak ada) | Belum | semua tabel order | rencana | BELUM |
-| FR-ADM-ORD-08 | Pencocokan pelanggan lama via WA ternormalisasi; ambigu → konfirmasi Admin | Admin | Customers | Belum | Belum | `customers` | AT-03 | TERBLOKIR OD-02 |
-| FR-ADM-ORD-09 | Layanan saat penerimaan = kebutuhan awal; diagnosis bisa berbeda | Sistem | Orders, Diagnosis | — | Belum | `orders`, `diagnosis_versions` | rencana | BELUM |
+| FR-ADM-ORD-06 | Semua Pesanan: cari Order ID/nama/WA/model; filter status, pembayaran, tanggal, merek, urutan | Admin | Orders | Dummy* (filter merek & urutan belum ada) | Belum | `orders` | rencana | SPESIFIKASI 3.2.5 — H1 (cabang sendiri); filter pembayaran menunggu Slice 6 |
+| FR-ADM-ORD-07 | Detail pesanan lengkap (penerimaan s.d. serah terima) | Admin | Orders | Belum (halaman detail tidak ada) | Belum | semua tabel order | rencana | SPESIFIKASI 3.2.5 — bagian penerimaan, foto, riwayat, koreksi (G12); bagian lain di slice terkait |
+| FR-ADM-ORD-08 | Pencocokan pelanggan lama via WA ternormalisasi; ambigu → konfirmasi Admin | Admin | Customers, Orders | Belum | Belum | `customers`, `orders` | AT-03 | SPESIFIKASI 3.2.1/3.2.4 — D9, G3 (hanya nomor HP Indonesia), N1–N4, H3, H3a (CR-3.2-3); G3a OPEN; AC-05, AC-06, AC-29, AC-36, AC-45 |
+| FR-ADM-ORD-09 | Layanan saat penerimaan = kebutuhan awal; diagnosis bisa berbeda | Sistem | Orders, Diagnosis | — | Belum | `orders`, `diagnosis_versions` | rencana | SPESIFIKASI 3.2.4 — D12 (kebutuhan awal teks wajib, CR-3.2-5); AC-21 |
 
 ## 5. Admin — Konsultasi (SRS §5.3, §16.8)
 
@@ -109,8 +117,8 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | FR-ADM-STS-05 | Harga penawaran final pada `quotes.total_price`, fleksibel | Admin | Diagnosis | Dummy | Belum | `quotes` | AT-10 | BELUM |
 | FR-ADM-STS-06 | Publikasi diagnosis & penawaran; draft tidak tampil publik | Admin | Tracking | Dummy | Belum | `order_publications` | AT-08 | BELUM |
 | FR-ADM-STS-07 | Revisi harga/lingkup setelah disetujui → versi baru + persetujuan ulang | Admin | Diagnosis | Belum | Belum | `quotes`, `quote_decisions` | §16.5, §16.6 | BELUM |
-| FR-ADM-STS-08 | Transisi status hanya yang sah & tercatat | Admin | Orders | Dummy | Belum | `order_status_histories` | rencana `StatusTransitionTest` | BELUM |
-| FR-ADM-STS-09 | Penolakan → Dibatalkan; alasan & pengembalian dicatat | Admin | Orders, Diagnosis | Belum | Belum | `orders`, `device_handovers` | AT-12 | BELUM |
+| FR-ADM-STS-08 | Transisi status hanya yang sah & tercatat | Admin | Orders | Dummy | Belum | `order_status_histories` | rencana `StatusTransitionTest` | SPESIFIKASI 3.2.6 — transisi awal (§2.2 spesifikasi); sisanya Slice 3–6; AC-10, AC-11 |
+| FR-ADM-STS-09 | Penolakan → Dibatalkan; alasan & pengembalian dicatat | Admin | Orders, Diagnosis | Belum | Belum | `orders`, `device_handovers` | AT-12 | BELUM — batal sebelum perbaikan: SPESIFIKASI 3.2.6 (alasan wajib, G11a; AC-12); penolakan penawaran: Slice 3; O8 OPEN |
 | FR-ADM-STS-10 | Siap Diambil ≠ Selesai; pembayaran bisa belum/DP/lunas | Admin | Orders, Payments | Dummy | Belum | `orders`, `payments` | AT-15 | BELUM |
 | FR-ADM-STS-11 | Selesai hanya jika pembayaran bersih lunas + perangkat diserahkan | Sistem | Orders | Belum | Belum | `payments`, `device_handovers` | AT-15 | BELUM |
 | FR-ADM-STS-12 | Serah terima: waktu, petugas, penerima, kondisi/kelengkapan | Admin | Orders | Dummy | Belum | `device_handovers` | rencana | BELUM |
@@ -120,14 +128,14 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-ADM-CUS-01 | Satu profil → banyak pesanan | Sistem | Customers | — | Belum | `customers`, `orders` | rencana | BELUM |
+| FR-ADM-CUS-01 | Satu profil → banyak pesanan | Sistem | Customers | — | Parsial (profil 3.1) | `customers`, `orders` | rencana | SELESAI sebagian — profil global (Fase 3.1); relasi ke pesanan: SPESIFIKASI 3.2.3 |
 | FR-ADM-CUS-02 | Total Pelanggan = pelanggan unik | Admin | Customers | Dummy | Belum | `customers` | rencana `CustomerStatsTest` | BELUM |
 | FR-ADM-CUS-03 | Pelanggan Aktif = punya ≥1 pesanan belum tuntas | Admin | Customers | Dummy | Belum | `orders` | rencana | BELUM |
 | FR-ADM-CUS-04 | Repeat Order = ≥2 pesanan Selesai; batal tidak dihitung | Admin | Customers | Dummy | Belum | `orders` | rencana | BELUM |
 | FR-ADM-CUS-05 | Filter Semua/Aktif/Repeat/Tidak Aktif | Admin | Customers | Dummy | Belum | — | rencana | BELUM |
-| FR-ADM-CUS-06 | Daftar: nama, WA, perangkat terakhir, total bayar bersih, status terbaru | Admin | Customers | Dummy | Belum | `customers`, `orders`, `payments` | rencana | BELUM |
-| FR-ADM-CUS-07 | Detail pelanggan + riwayat servis + total pembayaran | Admin | Customers | Dummy | Belum | idem | rencana | BELUM |
-| FR-ADM-CUS-08 | Cocokkan via WA ternormalisasi; tidak dipaksa unique | Sistem | Customers | — | Belum | `customers` (index, bukan unique) | AT-03 | TERBLOKIR OD-02 |
+| FR-ADM-CUS-06 | Daftar: nama, WA, perangkat terakhir, total bayar bersih, status terbaru | Admin | Customers | Ada (nama, WA) | Parsial (3.1) | `customers`, `orders`, `payments` | `CustomerManagementTest` (nama, WA) | BELUM sebagian — nama & WA SELESAI (3.1); perangkat terakhir & status terbaru: Slice 8; total bayar bersih: Slice 6/8 |
+| FR-ADM-CUS-07 | Detail pelanggan + riwayat servis + total pembayaran | Admin | Customers, Orders | Ada (profil) | Parsial (3.1) | idem | `CustomerManagementTest` (profil) | BELUM sebagian — detail profil SELESAI (3.1); riwayat servis per cabang: SPESIFIKASI 3.2.5 (Orders, H1/H2; AC-22, AC-27, AC-28); total pembayaran: Slice 6/8 |
+| FR-ADM-CUS-08 | Cocokkan via WA ternormalisasi; tidak dipaksa unique | Sistem | Customers | — | Parsial (3.1: index bukan unique; normalisasi `+62` di 3.2.1) | `customers` (index, bukan unique) | AT-03 | SPESIFIKASI 3.2.1 — 3.1: index bukan unique (SELESAI); normalisasi `+62` D9, G3 FINAL (hanya nomor HP Indonesia) (CR-3.2-3); G3a OPEN; AC-05, AC-36 |
 | FR-ADM-CUS-09 | Konsultasi tidak menambah Total Pelanggan; profil dibuat saat pesanan | Sistem | Customers | — | Belum | — | AT-01 | BELUM |
 
 ## 8. Admin — Laporan & Inventori (SRS §5.6, §14.4, §15, §16.9, §16.13)
@@ -152,7 +160,7 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | FR-ADM-INV-09 | Harga modal ≠ biaya sparepart ke pelanggan | Sistem | Inventory, Diagnosis | — | Belum | `spare_parts.cost_price`, `quotes` | AT-31 | BELUM |
 | FR-ADM-INV-10 | Harga final per pesanan dinegosiasikan | Admin | Diagnosis | — | Belum | `quotes` | AT-10 | BELUM |
 | FR-ADM-INV-11 | Sparepart terpakai tidak dihapus, dinonaktifkan; import Excel → V2 | Admin | Inventory | Belum | Belum | `spare_parts.is_active`* | rencana | BELUM |
-| §14.4.1 (DEC-25) | Kategori Layanan & Kategori Sparepart terpisah, CRUD, nonaktifkan | Admin | Orders (layanan), Inventory (sparepart) | Belum | Belum | `service_categories`*, `spare_part_categories`* | rencana | TERBLOKIR OD-07, OD-15 |
+| §14.4.1 (DEC-25) | Kategori Layanan & Kategori Sparepart terpisah, CRUD, nonaktifkan | Admin | Orders (layanan), Inventory (sparepart) | Belum | Belum | `service_categories`*, `spare_part_categories`* | rencana | Kategori layanan: SPESIFIKASI 3.2.2 (D6, global, boleh kosong; AC-20). Kategori sparepart: TERBLOKIR OD-07, OD-15 (bagian OPEN) |
 | §14.4.2 (DEC-26, DEC-27) | Data master minimal; stok awal 0; identifikasi baterai/LCD/konektor/tombol | Admin | Inventory | Belum | Belum | `spare_parts` | AT-26 | BELUM |
 | §14.4.3 (DEC-28) | Stok masuk hanya Admin; harga modal terkini = pembelian terakhir; snapshot tidak berubah | Admin | Purchases, Inventory | Belum | Belum | `purchases`*, `purchase_items`*, `stock_movements` | AT-27, AT-36 | BELUM |
 | §14.4.4 (DEC-29) | Pemakaian Admin/Teknisi; bertahap; banyak item; tidak bisa minus; anti double submit | Admin, Teknisi | Repairs → Inventory | Belum | Belum | `stock_movements` | AT-28, AT-29, AT-30 | BELUM |
@@ -171,7 +179,7 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-TEK-DSH-01 | Dashboard personal berdasarkan akun login | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM (lihat OD-22) |
+| FR-TEK-DSH-01 | Dashboard personal berdasarkan akun login | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM — OD-22 FINAL: isolasi per role & cabang, bukan per individu (D5, D8); SPESIFIKASI 3.2.7 (kartu yang bisa dihitung) |
 | FR-TEK-DSH-02 | Empat card: Antrean Hari Ini, Perlu Diagnosis, Sedang Dikerjakan, Selesai Minggu Ini | Teknisi | Repairs | Dummy | Belum | `order_assignments`, `diagnoses` | rencana `TechnicianDashboardTest` | BELUM |
 | FR-TEK-DSH-03 | Selesai Minggu Ini = perbaikan teknis selesai, bukan pembayaran/penyerahan | Teknisi | Repairs | Dummy | Belum | kolom selesai teknis* | rencana | TERBLOKIR OD-29 |
 | FR-TEK-DSH-04 | Hapus card Rata-rata Diagnosis | Teknisi | Repairs | Dummy* (masih ada) | — | — | rencana | BELUM (perubahan frontend wajib) |
@@ -182,19 +190,19 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | FR-TEK-DSH-09 | Tombol Lanjutkan membuka diagnosis/pesanan yang benar (Order ID) | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM |
 | FR-TEK-DSH-10 | Simpan & lanjutkan beberapa pekerjaan | Teknisi | Diagnosis | Dummy (localStorage) | Belum | `diagnosis_versions` | AT-06 | BELUM |
 | FR-TEK-DSH-11 | Satu sumber diagnosis; harga final oleh Admin | Sistem | Diagnosis | — | Belum | `diagnoses` | AT-07, AT-10 | BELUM |
-| FR-TEK-DSH-12 | Prioritas & tugas tertunda dari DB, dibatasi sesuai akun | Teknisi | Repairs | Dummy | Belum | `order_assignments` | AT-04 | BELUM (lihat OD-22) |
-| FR-TEK-ANT-01 | Antrean tidak terkunci urutan; urutan = rekomendasi prioritas | Teknisi | Repairs | Dummy | Belum | `order_assignments` | AT-06 | BELUM |
-| FR-TEK-ANT-02 | Paralel antar teknisi pada pesanan berbeda | Teknisi | Orders | — | Belum | `order_assignments` | AT-05 | BELUM (V1: satu akun — OD-22) |
+| FR-TEK-DSH-12 | Prioritas & tugas tertunda dari DB, dibatasi sesuai akun | Teknisi | Repairs | Dummy | Belum | `orders.priority`, `order_assignments` | AT-04 | SPESIFIKASI 3.2.7 — prioritas dari `orders.priority`; dibatasi penugasan aktif cabang (OD-22 FINAL) |
+| FR-TEK-ANT-01 | Antrean tidak terkunci urutan; urutan = rekomendasi prioritas | Teknisi | Repairs | Dummy | Belum | `orders`, `order_assignments` | AT-06 | SPESIFIKASI 3.2.7 — urut prioritas lalu waktu dibuat; AC-15 |
+| FR-TEK-ANT-02 | Paralel antar teknisi pada pesanan berbeda | Teknisi | Orders | — | Belum | `order_assignments` | AT-05 | BELUM — V1 akun Teknisi bersama (OD-22 FINAL, D8); paralel antar individu tidak dibedakan sistem |
 | FR-TEK-ANT-03 | Buka beberapa pekerjaan tanpa menunggu | Teknisi | Repairs | Dummy | Belum | — | AT-06 | BELUM |
-| FR-TEK-ANT-04 | Admin ubah prioritas & penugasan ulang dengan histori | Admin | Orders | Belum | Belum | `order_assignments` | AT-22 | BELUM |
-| FR-TEK-ANT-05 | Satu teknisi utama per pesanan pada satu waktu | Sistem | Orders | — | Belum | `order_assignments` (satu aktif) | rencana | BELUM |
-| FR-TEK-ANT-06 | Status tugas diagnosis (6 nilai §7.2) | Teknisi | Diagnosis | Dummy* (label belum sesuai) | Belum | `diagnoses.task_status` | rencana | BELUM |
+| FR-TEK-ANT-04 | Admin ubah prioritas & penugasan ulang dengan histori | Admin | Orders | Belum | Belum | `orders.priority`, `order_priority_changes`*, `order_assignments` | AT-22 | SPESIFIKASI 3.2.6 — D13, PRIO-1 (CR-3.2-2); PRIO-1a OPEN (prioritas pada status terminal; menghalangi penyelesaian 3.2.6, bukan awal pengerjaan); AC-13, AC-37, AC-38 |
+| FR-TEK-ANT-05 | Satu teknisi utama per pesanan pada satu waktu | Sistem | Orders | — | Belum | `order_assignments` (satu aktif) | rencana | SPESIFIKASI 3.2.6 — ≤ 1 penugasan aktif via constraint; AC-13 |
+| FR-TEK-ANT-06 | Status tugas diagnosis (6 nilai §7.2) | Teknisi | Diagnosis | Dummy* (label belum sesuai) | Belum | `diagnoses.task_status` | rencana | BELUM — 6 status diagnosis FINAL (G11b); Slice 3 |
 | FR-TEK-ANT-07 | Tombol aksi mengikuti status (Buka/Lanjutkan/Perbaiki/Lihat Hasil) | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM |
-| FR-TEK-ANT-08 | Hapus Estimasi Selesai → jumlah Prioritas Tinggi | Teknisi | Repairs | Dummy* (masih "Estimasi Selesai") | Belum | `order_assignments.priority` | rencana | BELUM (perubahan frontend wajib) |
+| FR-TEK-ANT-08 | Hapus Estimasi Selesai → jumlah Prioritas Tinggi | Teknisi | Repairs | Dummy* (masih "Estimasi Selesai") | Belum | `orders.priority` (CR-3.2-2) | rencana | SPESIFIKASI 3.2.7 — `orders.priority` (CR-3.2-2); perubahan frontend wajib |
 | FR-TEK-ANT-09 | Draft per pesanan tidak saling menimpa | Teknisi | Diagnosis | Dummy (localStorage satu kunci) | Belum | `diagnosis_versions` | AT-06 | BELUM |
 | FR-TEK-ANT-10 | Akses pekerjaan Perbaikan setelah persetujuan tercatat | Teknisi | Repairs | Belum | Belum | `quote_decisions` | rencana | BELUM |
-| FR-TEK-ANT-11 | Status antrean/diagnosis terpisah dari status servis | Sistem | Diagnosis, Orders | — | Belum | — | rencana | BELUM |
-| FR-TEK-ANT-12 | Teknisi hanya melihat/mengubah pekerjaan yang ditugaskan; ditegakkan di backend | Teknisi | Repairs, Orders | — | Parsial (role middleware Fase 1.2) | `order_assignments` | AT-04 | BELUM (lihat OD-22) |
+| FR-TEK-ANT-11 | Status antrean/diagnosis terpisah dari status servis | Sistem | Diagnosis, Orders | — | Belum | — | rencana | BELUM — status diagnosis terpisah dari status pesanan FINAL (G11b); Slice 3 |
+| FR-TEK-ANT-12 | Teknisi hanya melihat/mengubah pekerjaan yang ditugaskan; ditegakkan di backend | Teknisi | Repairs, Orders | — | Parsial (role middleware Fase 1.2) | `order_assignments` | AT-04 | SPESIFIKASI 3.2.7 — OD-22 FINAL (penugasan aktif di cabang, D5); AC-15..17 |
 
 ## 10. Teknisi — Diagnosis Perangkat & Riwayat (SRS §6.3, §6.4, §16.7)
 
@@ -216,34 +224,34 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| §7.1 | Status servis: `baru_dicatat`, `dalam_pemeriksaan`, `menunggu_persetujuan`, `dalam_perbaikan`, `siap_diambil`, `selesai`, `dibatalkan` + transisi sah | Admin | Orders | Dummy* (label UI berbeda: "Pesanan Diterima", "Perlu Validasi", dll.) | Belum | `orders.service_status`, `order_status_histories` | rencana `StatusTransitionTest` | BELUM |
-| §7.2 | Status tugas diagnosis: `belum_dimulai` … `disetujui` | Teknisi, Admin | Diagnosis | Dummy* | Belum | `diagnoses.task_status` | rencana | BELUM |
+| §7.1 | Status servis: `baru_dicatat`, `dalam_pemeriksaan`, `menunggu_persetujuan`, `dalam_perbaikan`, `siap_diambil`, `selesai`, `dibatalkan` + transisi sah | Admin | Orders | Dummy* (label UI berbeda: "Pesanan Diterima", "Perlu Validasi", dll.) | Belum | `orders.service_status`, `order_status_histories` | rencana `StatusTransitionTest` | BELUM — transisi awal SPESIFIKASI 3.2.6 (D11, D14); `dalam_perbaikan → dibatalkan` (G11a) Slice 5/6 |
+| §7.2 | Status tugas diagnosis: `belum_dimulai` … `disetujui` | Teknisi, Admin | Diagnosis | Dummy* | Belum | `diagnoses.task_status` | rencana | BELUM — 6 status + aturan G11b FINAL; detail transisi di spesifikasi Slice 3 |
 | §7.3 | Dimensi dipisahkan: servis, diagnosis, penawaran, keputusan, pembayaran (dihitung), serah terima, publikasi | Sistem | Semua | — | Belum | lihat tabel terkait | rencana | BELUM |
 
 ## 12. Persetujuan, Mode Servis, Pembatalan, Garansi, Privasi (SRS §14, §16)
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| §16.4 | Mode servis Ditunggu/Ditinggal; workflow sama | Admin | Orders | Belum | Belum | `orders.service_mode`* | §16.16 #5 | BELUM |
+| §16.4 | Mode servis Ditunggu/Ditinggal; workflow sama | Admin | Orders | Belum | Belum | `orders.service_mode`* | §16.16 #5 | SPESIFIKASI 3.2.4 — N4; AC-33, AC-34 |
 | §16.5 (APPROVAL-01) | Keputusan pelanggan dicatat Admin: keputusan, metode, waktu, akun Admin, catatan; terikat versi penawaran | Admin | Diagnosis | Belum | Belum | `quote_decisions` (+metode, catatan) | AT-20, §16.16 #3, #4 | BELUM |
 | §16.5 | `quote_approval_tokens` tidak wajib V1 | — | — | — | — | tidak dibuat | — | DIGANTIKAN v0.6 |
-| §14.2.4 / DEC-18 | Nomor alternatif per pesanan tanpa menimpa nomor utama | Admin | Orders | Belum | Belum | `orders`* | AT-21 | TERBLOKIR OD-12 |
+| §14.2.4 / DEC-18 | Nomor alternatif per pesanan tanpa menimpa nomor utama | Admin | Orders | Belum | Belum | `orders.alt_phone` | AT-21 | SPESIFIKASI 3.2.4 — D4; G8 OPEN; AC-07 |
 | §16.6 | Kerusakan tambahan: lapor Admin → versi penawaran baru + persetujuan sebelum dikerjakan | Teknisi, Admin | Repairs, Diagnosis | Belum | Belum | `quotes` | rencana | TERBLOKIR OD-29 |
-| §14.2.5 (DEC-19) | Teknisi perbaikan boleh berbeda; histori penugasan (sebelumnya, baru, Admin, waktu, alasan) | Admin | Orders | Belum | Belum | `order_assignments` | AT-22 | BELUM |
-| §14.2.6 (DEC-20) | Foto per tahap: penerimaan wajib; diagnosis/proses/setelah opsional; internal saja; pengunggah & waktu | Admin, Teknisi | Orders | Belum | Belum | `order_photos` | AT-23, AT-24 | TERBLOKIR OD-10 |
-| §16.10 | Pembatalan setelah pengerjaan dimulai: pemeriksaan teknisi, keputusan Admin, refund manual tanpa rumus | Admin, Teknisi | Orders, Payments | Belum | Belum | `orders`, `payments` | §16.16 #14 | BELUM |
+| §14.2.5 (DEC-19) | Teknisi perbaikan boleh berbeda; histori penugasan (sebelumnya, baru, Admin, waktu, alasan) | Admin | Orders | Belum | Belum | `order_assignments` | AT-22 | SPESIFIKASI 3.2.6 — histori di `order_assignments`; akun Teknisi bersama tidak diganti saat orang berganti (G10); AC-13 |
+| §14.2.6 (DEC-20) | Foto per tahap: penerimaan wajib; diagnosis/proses/setelah opsional; internal saja; pengunggah & waktu | Admin, Teknisi | Orders | Belum | Belum | `order_photos` (+`is_initial`) | AT-23, AT-24 | Tahap penerimaan: SPESIFIKASI 3.2.4/3.2.5 (D2, G14; foto awal tidak dihapus/diganti; O5, G14a OPEN; AC-03, AC-04, AC-48, AC-49). Tahap lain: OPEN (OD-10) |
+| §16.10 | Pembatalan setelah pengerjaan dimulai: pemeriksaan teknisi, keputusan Admin, refund manual tanpa rumus | Admin, Teknisi | Orders, Payments | Belum | Belum | `orders`, `payments` | §16.16 #14 | BELUM — aturan kondisi sparepart FINAL (G11a: uji coba ≠ penggunaan permanen; pembatalan **berdasarkan kondisi sparepart** boleh bila utuh, layak digunakan kembali, dan dapat dikembalikan; ditolak bila rusak, digunakan permanen, tidak dapat dikembalikan, atau tidak dapat digunakan kembali); O6, O7 OPEN; AC-56; Slice 5/6 |
 | §14.3.6 (DEC-24) | Refund penuh DP jika menolak sebelum perbaikan; refund transaksi terpisah | Admin | Payments | Belum | Belum | `payments` | AT-14 | BELUM |
 | §14.3.1–§14.3.4 (DEC-21, DEC-22) | Masa garansi standar per komponen; LCD via dropdown; masa tersimpan per item | Admin, Teknisi | Warranties | Belum | Belum | garansi item* | rencana | TERBLOKIR OD-18 |
 | §14.3.5 (DEC-23), §16.11 | Klaim garansi: Order ID asal, item, pemeriksaan teknisi, keputusan Admin, gratis bagi pelanggan, biaya & stok tetap dicatat | Admin, Teknisi | Warranties | Belum | Belum | klaim garansi* | AT-25 | BELUM |
-| §14.2.1 / §16.12 (DEC-14) | Akses perangkat: persetujuan pelanggan, terenkripsi (dapat dibaca kembali), masked, akses dicatat tanpa nilai, tidak publik/log, dihapus setelah serah terima/pengembalian | Admin, Teknisi | Orders | Belum | Belum | `orders`* | §16.16 #15 | TERBLOKIR OD-14 |
+| §14.2.1 / §16.12 (DEC-14) | Akses perangkat: persetujuan pelanggan, terenkripsi (dapat dibaca kembali), masked, akses dicatat tanpa nilai, tidak publik/log, dihapus setelah serah terima/pengembalian | Admin, Teknisi | Orders | Belum | Belum | `order_device_accesses`* (usulan TS-2) | §16.16 #15 | SPESIFIKASI 3.2.3–3.2.7 — G1 FINAL: hapus saat `selesai`/`dibatalkan` (CR-3.2-4); dilihat hanya Admin cabang pesanan dan akun Teknisi dengan penugasan aktif (D5/AR-4); akses dicatat tanpa nilai di audit keamanan terpisah dari riwayat aktivitas (rancangan TS-3 OPEN; AC-57); penghapusan dari backup = TS-2 OPEN; G1a, G1b, TS-1 OPEN |
 
 ## 13. Integritas, Keuangan, Keamanan (SRS §9, §16.15) — Non-functional & business rules
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| §9.1 | Nomor nota unik: sequence per bulan + row lock | Sistem | Orders | — | Belum | `order_number_sequences` | AT-02 | TERBLOKIR OD-03 |
-| §9.1 | Penugasan ulang menutup assignment lama dalam satu transaksi; satu aktif | Sistem | Orders | — | Belum | `order_assignments` | AT-22 | BELUM |
-| §9.1 | Status hanya lewat StatusTransitionService + riwayat | Sistem | Orders | — | Belum | `order_status_histories` | rencana | BELUM |
+| §9.1 | Nomor nota unik: sequence per bulan + row lock | Sistem | Orders | — | Belum | `order_number_sequences` | AT-02 | SPESIFIKASI 3.2.3 — D1, G13; AC-01, AC-54 |
+| §9.1 | Penugasan ulang menutup assignment lama dalam satu transaksi; satu aktif | Sistem | Orders | — | Belum | `order_assignments` | AT-22 | SPESIFIKASI 3.2.6 — AC-13 |
+| §9.1 | Status hanya lewat StatusTransitionService + riwayat | Sistem | Orders | — | Belum | `order_status_histories` | rencana | SPESIFIKASI 3.2.6 — AC-09, AC-11 |
 | §9.1 | Dalam Perbaikan hanya setelah persetujuan versi relevan | Sistem | Orders, Diagnosis | — | Belum | — | rencana | BELUM |
 | §9.1 | Penawaran disetujui tidak diedit; perubahan = versi baru | Sistem | Diagnosis | — | Belum | `quotes` | rencana | BELUM |
 | §9.1 | Stok tidak negatif; mutasi dikunci + idempotency key | Sistem | Inventory | — | Belum | `stock_movements` | AT-13, AT-30 | BELUM |
@@ -252,10 +260,10 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | §9.2 | Total tagihan, pembayaran bersih, status bayar (Belum/DP-Sebagian/Sudah), modal terpakai, DECIMAL(12,2), DATETIME | Sistem | Payments, Reports | — | Belum | `payments`, `stock_movements` | AT-14, AT-15 | BELUM |
 | §9.3 | Login session + bcrypt; role di `users.role`, tidak dipilih di form; registrasi tertutup | Admin, Teknisi | Authentication, Users | Ada | Ada | `users` | `LoginTest`, `AuthenticationSecurityTest` | SELESAI (Fase 1.2) |
 | §9.3 | Middleware role | Admin, Teknisi | Authentication | — | Ada | — | `RoleAccessTest` | SELESAI (Fase 1.2) |
-| §9.3 | Policy per order/penugasan; teknisi tidak bisa membuka order lain via URL/ID | Teknisi | Orders | — | Belum | `order_assignments` | AT-04 | BELUM (lihat OD-22) |
+| §9.3 | Policy per order/penugasan; teknisi tidak bisa membuka order lain via URL/ID | Teknisi | Orders | — | Belum | `order_assignments` | AT-04 | SPESIFIKASI 3.2.6/3.2.7 — OD-22 FINAL; akses setelah penugasan berakhir = G1b OPEN; AC-16, AC-18, AC-51 |
 | §9.3 | Form publik: validasi, CSRF, **throttle**, tipe & ukuran file, penyimpanan privat | Pelanggan | Consultations | Ada | Parsial (validasi & CSRF ada; **throttle belum**; file belum disimpan) | — | rencana | BELUM |
 | §9.3 | Harga modal, catatan internal, akses perangkat tidak dikirim ke halaman publik | Sistem | Tracking | — | Belum | — | AT-10 | BELUM |
-| §9.3 / §16.15 | Audit log perubahan penting tanpa secret | Sistem | Support | — | Belum | `audit_logs` | rencana | BELUM |
+| §9.3 / §16.15 | Audit log perubahan penting tanpa secret | Sistem | Support | — | Belum | `audit_logs` | rencana | BELUM — audit akses nilai akses perangkat: TS-3 OPEN (PHASE-3.2-ORDERS-SPEC.md §2.6, AC-57) |
 | §16.15 | Semua halaman staf butuh autentikasi; otorisasi backend; rate limit login | Sistem | Authentication | — | Ada | — | `RoleAccessTest`, `LoginTest` | SELESAI (Fase 1.2) |
 | §16.15 | Produksi: HTTPS, `APP_DEBUG=false`, secret di luar Git, cookie aman | Sistem | Deployment | — | Belum | — | checklist deploy | BELUM (fase deployment) |
 | §16.15 | File via private storage + route/controller berotorisasi | Sistem | Support | — | Belum | — | rencana `PrivateFileAccessTest` | BELUM |
@@ -278,10 +286,10 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | ID | Skenario (ringkas) | Modul | Rencana test | Status |
 |---|---|---|---|---|
 | AT-01 | Konsultasi tersimpan, tampil di Admin, tidak jadi pelanggan | Consultations | `ConsultationSubmissionTest`, `AdminConsultationTest` | BELUM |
-| AT-02 | Dua admin simpan bersamaan → nomor unik | Orders | `OrderNumberGeneratorTest` (concurrency) | BELUM |
-| AT-03 | Pelanggan lama terhubung via WA ternormalisasi; ambigu dikonfirmasi | Customers | `CustomerMatchingTest` | BELUM |
-| AT-04 | Teknisi tidak bisa membuka order yang tidak ditugaskan | Orders | `OrderPolicyTest` | BELUM (OD-22) |
-| AT-05 | Dua teknisi paralel | Orders | `OrderAssignmentTest` | BELUM (OD-22) |
+| AT-02 | Dua admin simpan bersamaan → nomor unik | Orders | `OrderNumberGeneratorTest` (concurrency) | SPESIFIKASI 3.2.3 — AC-01 |
+| AT-03 | Pelanggan lama terhubung via WA ternormalisasi; ambigu dikonfirmasi | Customers | `CustomerMatchingTest` | SPESIFIKASI 3.2.1/3.2.4 — AC-06, AC-29, AC-36, AC-45 |
+| AT-04 | Teknisi tidak bisa membuka order yang tidak ditugaskan | Orders | `OrderPolicyTest` | SPESIFIKASI 3.2.7 — OD-22 FINAL; AC-16 |
+| AT-05 | Dua teknisi paralel | Orders | `OrderAssignmentTest` | BELUM — akun Teknisi bersama (OD-22 FINAL, D8); diuji sebagai penugasan per pesanan |
 | AT-06 | Satu teknisi buka beberapa order; draft tidak saling menimpa | Diagnosis | `DiagnosisDraftTest` | BELUM |
 | AT-07 | Diagnosis teknisi muncul di Admin dari sumber sama | Diagnosis | `DiagnosisReviewTest` | BELUM |
 | AT-08 | Draft tidak tampil ke pelanggan | Tracking | `PublicTrackingTest` | BELUM |
@@ -292,14 +300,14 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | AT-13 | Diagnosis tidak mengurangi stok; pemakaian mengurangi tepat sekali | Inventory | `StockMovementTest` | BELUM |
 | AT-14 | DP sesuai tanggal diterima; refund mengurangi pembayaran bersih | Payments | `PaymentTest` | BELUM |
 | AT-15 | Belum Selesai bila belum lunas/diserahkan | Orders | `OrderCompletionTest` | BELUM |
-| AT-16 | Riwayat teknisi hanya pekerjaan teknisi login; status dibedakan | Diagnosis | `WorkHistoryTest` | BELUM (OD-22) |
+| AT-16 | Riwayat teknisi hanya pekerjaan teknisi login; status dibedakan | Diagnosis | `WorkHistoryTest` | BELUM — riwayat penugasan baca-saja cabang sendiri: SPESIFIKASI 3.2.7 (AC-17; isi riwayat & akses setelah penugasan berakhir = G1b OPEN); bagian diagnosis Slice 3 |
 | AT-17 | Statistik historis memakai timestamp riwayat | Reports | `AdminDashboardTest` | BELUM |
 | AT-18 | Link persetujuan tetap aktif | — | — | DIGANTIKAN v0.6 (§16.5) |
 | AT-19 | Link lama tidak berlaku | — | — | DIGANTIKAN v0.6 (§16.5) |
 | AT-20 | Keputusan manual: Admin, waktu, metode, catatan | Diagnosis | `QuoteDecisionTest` | BELUM |
-| AT-21 | Nomor alternatif tanpa mengganti nomor utama | Orders | `OrderIntakeTest` | TERBLOKIR OD-12 |
-| AT-22 | Teknisi diagnosis ≠ teknisi perbaikan; histori penugasan | Orders | `OrderAssignmentTest` | BELUM |
-| AT-23 | Pesanan tidak tersimpan tanpa foto penerimaan | Orders | `OrderIntakeTest` | TERBLOKIR OD-10 |
+| AT-21 | Nomor alternatif tanpa mengganti nomor utama | Orders | `OrderIntakeTest` | SPESIFIKASI 3.2.4 — AC-07 |
+| AT-22 | Teknisi diagnosis ≠ teknisi perbaikan; histori penugasan | Orders | `OrderAssignmentTest` | SPESIFIKASI 3.2.6 — AC-13 |
+| AT-23 | Pesanan tidak tersimpan tanpa foto penerimaan | Orders | `OrderIntakeTest` | SPESIFIKASI 3.2.4 — AC-03 |
 | AT-24 | Foto tahap lain opsional; foto internal tidak tampil publik | Orders, Tracking | `OrderPhotoTest`, `PublicTrackingTest` | TERBLOKIR OD-10 |
 | AT-25 | Klaim garansi valid gratis; stok/modal tetap dicatat | Warranties | `WarrantyClaimTest` | BELUM |
 | AT-26 | Sparepart stok 0; katalog bertahap | Inventory | `SparePartTest` | BELUM |
@@ -322,7 +330,7 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | §16.16 #8–#9 | Admin terpisah; akun Teknisi; nama teknisi opsional tidak menghambat | Users | `StaffProvisioningCommandTest` (sebagian ada) | PARSIAL |
 | §16.16 #10–#13 | pcs; pembelian multi-item; pembelian mendadak; stok setelah simpan; retur 3 hasil | Purchases, Inventory, SupplierReturns | `PurchaseTest`, `SupplierReturnTest` | BELUM |
 | §16.16 #14 | Pembatalan setelah dibongkar/dipasang: pemeriksaan + keputusan Admin; tanpa refund otomatis | Orders, Payments | `OrderCancellationTest` | BELUM |
-| §16.16 #15 | Akses perangkat terenkripsi, dibatasi, tidak publik, tidak di log, dihapus setelah serah terima | Orders | `DeviceAccessSecretTest` | TERBLOKIR OD-14 |
+| §16.16 #15 | Akses perangkat terenkripsi, dibatasi, tidak publik, tidak di log, dihapus setelah serah terima | Orders | `DeviceAccessSecretTest` | SPESIFIKASI 3.2.3–3.2.7 — G1; AC-08, AC-50..53; TS-1..3 OPEN |
 | §16.16 #16 | Laporan tahun berjalan vs sebelumnya | Reports | `AnnualReportTest` | BELUM |
 | §16.16 #17 | Backup harian/bulanan dapat dipulihkan | Deployment | prosedur restore | BELUM |
 | §16.16 #18 | Struktur Modular Monolith tanpa microservices | Semua | `ModuleDependencyTest` | SELESAI (kerangka) |
@@ -346,11 +354,11 @@ konsultasi publik memvalidasi input tetapi tidak menyimpan.
 | DEC-11 penolakan pelanggan | FR-PUB-12, FR-ADM-STS-09 |
 | DEC-12 pembayaran & penyelesaian | FR-ADM-STS-10/11, §9.2 |
 | DEC-13 detail diagnosis & riwayat | §6.3, §6.4 |
-| DEC-14 akses perangkat | §14.2.1, §16.12 |
+| DEC-14 akses perangkat | §14.2.1, §16.12 — G1 (16 Nov 2026) menggantikan D3/D15 |
 | DEC-15 tanpa role Pemilik | Fase 1.2 (role `admin`/`teknisi` saja) |
 | DEC-16 pemasukan kas harian | §14.2.3 |
 | DEC-17 persetujuan pelanggan | diperbarui oleh §16.5 / APPROVAL-01 (link tidak wajib) |
-| DEC-18 nomor alternatif | §14.2.4 — OD-12 |
+| DEC-18 nomor alternatif | §14.2.4 — D4 (nama kontak G8 OPEN) |
 | DEC-19 teknisi perbaikan | §14.2.5 |
 | DEC-20 foto per tahap | §14.2.6 |
 | DEC-21..24 garansi & refund DP | §14.3 |

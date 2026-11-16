@@ -4,7 +4,9 @@
   sebelum implementasi), ADR-001, [REQUIREMENT-MATRIX.md](REQUIREMENT-MATRIX.md),
   [MODULE-MAP.md](MODULE-MAP.md), [OPEN-DECISIONS.md](OPEN-DECISIONS.md).
 - **Kondisi awal:** commit `08ce48b` — hanya Authentication & Authorization yang berfungsi.
-- **Status dokumen:** rencana. Belum ada kode yang diimplementasikan untuk Fase 2.
+- **Status dokumen:** rencana. Pembaruan 16 November 2026: fondasi 2.1 selesai (`f49bb3e`),
+  Customers Fase 3.1 selesai (`dbfab56`); Slice 1 dirinci sebagai Fase 3.2 di
+  [PHASE-3.2-ORDERS-SPEC.md](PHASE-3.2-ORDERS-SPEC.md) (belum diimplementasikan).
 
 ---
 
@@ -53,11 +55,11 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **Sudah FINAL:** OD-01 (fondasi cabang sejak V1), OD-34 (cabang `NS01` /
   `Nayla Service – Cabang ITC` / aktif), OD-35 (akun Admin & Teknisi yang ada dihubungkan ke `NS01`).
 - **Fondasi 2.1:** tidak ada keputusan pemblokir yang tersisa.
-- **Slice 1:** OD-02 (pelanggan lintas cabang), OD-03 (format nomor nota), OD-10 (foto),
-  OD-12 (nomor alternatif), OD-14 (akses perangkat), OD-22 (isolasi teknisi V1), OD-07/OD-15
-  (kategori layanan), OD-21 (nama teknisi opsional).
+- **Slice 1 (Fase 3.2):** OD-02, OD-03, OD-22 FINAL; OD-07, OD-10, OD-12, OD-15 FINAL sebagian;
+  OD-14 bisnis FINAL, teknis OPEN; OD-21 DITUNDA (status definitif: OPEN-DECISIONS.md). Keputusan
+  yang masih memblokir tiap sub-slice: PHASE-3.2-ORDERS-SPEC.md §8.
 
-### 2.1 — Fondasi bersama (`app/Support`)
+### 2.1 — Fondasi bersama (`app/Support`) — fondasi cabang SELESAI (`f49bb3e`)
 - **Fondasi cabang (OD-01, OD-34, OD-35 FINAL; ADR-001 §7.2–§7.4):**
   - Migration A `create_branches_table`: buat tabel `branches` bila belum ada; `NS01` belum ada →
     sisipkan `Nayla Service – Cabang ITC` / aktif; `NS01` sudah ada → validasi nama persis (ketat,
@@ -148,6 +150,10 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **Selesai bila:** semua test hijau; tidak ada perubahan tampilan; tidak ada UI cabang.
 
 ### 2.2 — Slice 1: Penerimaan Pesanan → Antrean Teknisi (rekomendasi slice pertama)
+> **Diperbarui 16 November 2026:** Slice 1 dirinci ulang sebagai Fase 3.2 (sub-slice 3.2.0–3.2.8)
+> di [PHASE-3.2-ORDERS-SPEC.md](PHASE-3.2-ORDERS-SPEC.md). Bila uraian di bawah berbeda (mis.
+> `CustomerMatcher`, prioritas di penugasan, OD pemblokir), spesifikasi Fase 3.2 yang berlaku.
+
 - **Alur end-to-end:** Admin mencatat perangkat yang datang → sistem mencocokkan/membuat profil
   pelanggan via WA ternormalisasi → nomor nota unik dibuat → foto penerimaan disimpan privat →
   akses perangkat disimpan terenkripsi → Admin menugaskan teknisi & prioritas → pesanan berstatus

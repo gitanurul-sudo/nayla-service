@@ -2,7 +2,8 @@
 
 - **Status:** Diterima sebagai persyaratan arsitektur. Fitur multi-cabang ditunda; **fondasi
   `branches` + `branch_id` disiapkan sejak V1** (OD-01, OD-34, OD-35 FINAL — lihat §7).
-- **Tanggal:** 14 November 2026 (diperbarui 14 November 2026: OD-01, OD-34, OD-35 FINAL)
+- **Tanggal:** 14 November 2026 (diperbarui 14 November 2026: OD-01, OD-34, OD-35 FINAL;
+  16 November 2026: OD-02, OD-03 FINAL, OD-07 FINAL sebagian — §6, §7.1)
 - **Sumber:** Keputusan pemilik proyek (koreksi business requirement, 14 November 2026).
 - **Hubungan dengan SRS v0.6:** SRS v0.6 belum membahas multi-cabang. Menurut §16.19,
   kebutuhan baru di luar v0.6 dicatat sebagai change request. Dokumen ini adalah catatan
@@ -68,9 +69,11 @@ Ringkasnya:
 | Kelompok | Tabel | `branch_id` |
 |---|---|---|
 | Akar transaksi & laporan | `orders`, `payments`, `stock_movements`, `purchases`*, `supplier_returns`*, `consultations` | wajib |
+| Urutan nomor per cabang | `order_number_sequences` (OD-03, `UNIQUE(branch_id, period)`) | wajib |
 | Akun & jejak | `users`, `audit_logs` | nullable |
-| Turunan pesanan / transaksi | `order_photos`, `order_assignments`, `order_status_histories`, `order_publications`, `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions`, `device_handovers`, item pembelian/retur*, garansi* | mewarisi dari induk |
-| **Menunggu keputusan bisnis** (bagian 6) | `customers` (OD-02), `order_number_sequences` (OD-03), `spare_parts` & saldo stok (OD-06), kategori & `device_models` (OD-07) | tergantung keputusan |
+| Turunan pesanan / transaksi | `order_photos`, `order_assignments`, `order_status_histories`, `order_priority_changes`*, `order_corrections`*, `order_device_accesses`*, `order_publications`, `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions`, `device_handovers`, item pembelian/retur*, garansi* | mewarisi dari induk |
+| Data global | `customers` (OD-02), `service_categories`* (OD-07, bagian kategori layanan) | tidak ada |
+| **Menunggu keputusan bisnis** (bagian 6) | `spare_parts` & saldo stok (OD-06), `spare_part_categories`*, `device_models`, `spare_part_device_model` (OD-07, bagian sparepart & model HP) | tergantung keputusan |
 
 \* Nama tabel belum final.
 
@@ -121,26 +124,29 @@ Ringkasnya:
 5. Memperbarui peta dependency di `tests/Unit/Architecture/ModuleDependencyTest.php`
    (modul bisnis → Branches; Branches tidak bergantung ke modul bisnis).
 
-## 6. Keputusan bisnis yang BELUM diambil (perlu jawaban pemilik)
+## 6. Keputusan bisnis multi-cabang
 
-Tidak boleh diputuskan sendiri oleh developer.
+Tidak boleh diputuskan sendiri oleh developer. Status definitif setiap butir dicatat di
+`docs/implementation/OPEN-DECISIONS.md` (kolom OD).
 
-1. **Pelanggan:** apakah satu profil pelanggan dipakai bersama semua cabang, atau terpisah per cabang?
-2. **Nomor nota:** apakah urutan `NS-YYMM-0001` berjalan per cabang (perlu kode cabang di nomor
-   agar tetap unik untuk tracking publik) atau satu urutan untuk semua cabang?
+1. **Pelanggan (OD-02) — FINAL (16 November 2026):** satu profil pelanggan dipakai bersama semua
+   cabang (`customers` tanpa `branch_id`). Riwayat dan hitungan servis hanya dari cabang Admin yang
+   login; detail pesanan cabang lain tidak dapat dibuka.
+2. **Nomor nota (OD-03) — FINAL (16 November 2026):** `NS01-YYMM-0001`; urutan per cabang dengan
+   kode cabang di nomor; reset bulanan; tanpa pemakaian ulang; digit bertambah > 9999.
 3. **Konsultasi publik:** bagaimana konsultasi diarahkan ke cabang (pelanggan memilih cabang,
    Admin membagi, atau terlihat semua cabang)?
 4. **Tracking publik:** apakah halaman tracking menampilkan nama/alamat cabang?
 5. **Sparepart dan stok:** katalog sparepart global dengan stok per cabang, atau katalog dan
    stok sepenuhnya per cabang? Apakah ada transfer stok antar-cabang?
-6. **Master data:** apakah kategori layanan, kategori sparepart, dan model HP berlaku global
-   atau per cabang?
+6. **Master data (OD-07) — FINAL sebagian:** kategori layanan **global** (FINAL, 16 November 2026).
+   Kategori sparepart dan model HP: global atau per cabang? (**OPEN**, fase inventori).
 7. **Owner:** daftar permission Owner (hanya melihat, atau juga mengubah/menghapus; apakah
    Owner boleh mencatat transaksi atas nama cabang).
 8. **Garansi:** apakah klaim garansi boleh diajukan di cabang yang berbeda dari cabang servis asal?
 
-Pertanyaan di atas dilacak sebagai OD-02, OD-03, OD-04, OD-05, OD-06, OD-07, OD-08, dan OD-09 di
-`docs/implementation/OPEN-DECISIONS.md`.
+Butir 3, 4, 5, 7, 8 masih **OPEN** (OD-04, OD-05, OD-06, OD-08, OD-09). Rincian keputusan Fase 3.2:
+`docs/implementation/PHASE-3.2-ORDERS-SPEC.md` §1.
 
 ## 7. Keputusan fondasi cabang — OD-01, OD-34, OD-35 (FINAL, 14 November 2026)
 
@@ -177,11 +183,12 @@ join panjang, (3) tabel turunan yang **selalu** mengikuti induknya cukup mewaris
 | `supplier_returns`* | **Ya, wajib** | Barang retur keluar dari stok cabang tertentu (§16.9). |
 | `consultations` | **Ya, wajib** | Konsultasi ditangani Admin cabang. Form publik memakai `PublicBranchContext` (§7.3 B); sisi Admin memakai `StaffBranchContext` (§7.3 A). Cara mengarahkan konsultasi ke cabang saat multi-cabang = OD-04. |
 | `audit_logs` | **Ya, nullable** | Jejak per cabang; nullable untuk aksi tanpa konteks cabang (mis. login gagal). |
-| `order_number_sequences` | **Tergantung OD-03** | Bila nomor nota per cabang: kunci unik `(branch_id, periode)`. Bila satu urutan global: tanpa `branch_id`. |
-| `customers` | **Tergantung OD-02** | Per cabang → wajib; dipakai bersama → tanpa `branch_id` (cabang dibawa oleh `orders`). |
+| `order_number_sequences` | **Ya, wajib** (OD-03 FINAL) | Nomor nota per cabang `NS01-YYMM-0001`: `UNIQUE(branch_id, period)`, memakai `BelongsToBranch`; wajib didaftarkan di `BRANCH_SCOPED_TABLES` (T1 — keputusan disetujui, implementasi belum dilakukan). |
+| `customers` | **Tidak — global** (OD-02 FINAL) | Profil global lintas cabang; cabang dibawa oleh `orders`. Riwayat dan ringkasan servis pelanggan dihitung dari `orders` sehingga otomatis terbatas cabang login (H1). |
 | `spare_parts` (stok terkini) | **Tergantung OD-06** | Katalog per cabang → `branch_id` di `spare_parts`; katalog global → stok per cabang disimpan di tabel saldo per cabang dan `spare_parts` tanpa `branch_id`. Apa pun pilihannya, **stok** tetap per cabang. |
-| `service_categories`*, `spare_part_categories`*, `device_models`, `spare_part_device_model` | **Tergantung OD-07** | Master data global atau per cabang. |
-| `order_photos`, `order_assignments`, `order_status_histories`, `order_publications`, `device_handovers`, `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions` | **Tidak** (mewarisi dari `orders`) | Selalu satu pesanan; isolasi ditegakkan lewat pesanan induk. |
+| `service_categories`* | **Tidak — global** (OD-07, bagian kategori layanan FINAL) | Master data global; katalog boleh kosong (D6). |
+| `spare_part_categories`*, `device_models`, `spare_part_device_model` | **Tergantung OD-07** (bagian OPEN) | Master data global atau per cabang (fase inventori). |
+| `order_photos`, `order_assignments`, `order_status_histories`, `order_priority_changes`*, `order_corrections`*, `order_device_accesses`*, `order_publications`, `device_handovers`, `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions` | **Tidak** (mewarisi dari `orders`) | Selalu satu pesanan; isolasi ditegakkan lewat pesanan induk. Tiga tabel bertanda `*` berasal dari keputusan Fase 3.2 (PRIO-1, G12, G1; `order_device_accesses` masih usulan TS-2; pendaftaran `TABLE_OWNERS` = T5 OPEN). |
 | `purchase_items`*, item retur* | **Tidak** (mewarisi dari induk) | Selalu satu transaksi induk. |
 | Garansi item*, klaim garansi* | **Tidak pada V1** (mewarisi dari `orders`) | Klaim lintas cabang = OD-09. |
 | Tabel bawaan Laravel (`sessions`, `cache`, `jobs`, dll.) | **Tidak** | Bukan data bisnis. |

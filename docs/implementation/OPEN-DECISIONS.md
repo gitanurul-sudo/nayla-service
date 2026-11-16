@@ -1,12 +1,25 @@
-# Open Decisions — Nayla Service (Fase 2)
+# Open Decisions — Nayla Service
 
-Daftar hal yang **belum diputuskan** atau masih memerlukan validasi teknis sebelum implementasi.
-Sumber: SRS v0.6 (§11, §14.5.2–§14.5.3, §16.17–§16.19), ADR-001 §6, dan keputusan pemilik proyek
-yang masih tertunda sejak Fase 0.
+Register keputusan lintas fase: hal yang **belum diputuskan**, yang sudah FINAL, dan rekomendasi
+lama yang sudah tidak berlaku. Sumber: SRS v0.6 (§11, §14.5.2–§14.5.3, §16.17–§16.19), ADR-001 §6,
+dan keputusan pemilik proyek (Fase 0 s.d. 16 November 2026).
 
-Aturan (SRS §11.5, §16.18): keputusan FINAL tidak ditanyakan ulang; item PENDING ditampilkan sebagai
+Aturan (SRS §11.5, §16.18): keputusan FINAL tidak ditanyakan ulang; item OPEN ditampilkan sebagai
 pertanyaan jelas; developer boleh memberi rekomendasi, **tidak boleh memutuskan sendiri**.
 Kolom "Rekomendasi" hanya usulan.
+
+**Satu status definitif per OD.** Setiap ID OD muncul tepat satu kali sebagai baris atau bagian aktif:
+
+| Status | Arti |
+|---|---|
+| OPEN | Belum diputuskan |
+| FINAL | Diputuskan pemilik; tidak ditanyakan ulang (bagian D) |
+| FINAL sebagian | Sebagian sudah FINAL; hanya bagian bertanda **OPEN** yang masih menunggu keputusan |
+| Bisnis FINAL, teknis OPEN | Kebijakan bisnis FINAL; validasi teknis (label TECH) masih menunggu persetujuan |
+| DITUNDA | Diputuskan untuk tidak dikerjakan sekarang |
+
+Rekomendasi lama yang sudah tidak berlaku hanya ada di bagian F dengan label **HISTORICAL /
+SUPERSEDED**, terpisah dari keputusan aktif.
 
 | Tipe | Arti |
 |---|---|
@@ -14,58 +27,60 @@ Kolom "Rekomendasi" hanya usulan.
 | TECH | Validasi teknis (SRS label TECH); developer mengusulkan, pemilik menyetujui |
 | KONFIRMASI | Tafsir atas konflik/celah antara SRS dan keputusan terbaru; perlu konfirmasi |
 
-Kolom **Memblokir** merujuk ke slice di [PHASE-2-ROADMAP.md](PHASE-2-ROADMAP.md).
+Kolom **Memblokir** merujuk ke slice di [PHASE-2-ROADMAP.md](PHASE-2-ROADMAP.md) atau sub-slice
+Fase 3.2 di [PHASE-3.2-ORDERS-SPEC.md](PHASE-3.2-ORDERS-SPEC.md) §8. Keputusan rinci Fase 3.2
+(D1–D15, G1–G14 beserta sufiks, N1–N4, H1–H3a, RP-1/RP-2, PRIO-1/PRIO-1a, O5–O8, AR-1..4, T1–T5, TS-1..3) tercatat di
+PHASE-3.2-ORDERS-SPEC.md §1; dokumen ini hanya memetakannya ke ID OD. ID kanonik dan pemetaan label
+lama (huruf tunggal A–O, OD-A/B/C, konflik K1–K8 → KS-1..8, C1/C2 → RP-1/RP-2, P1 → PRIO-1,
+C7 Fase 1.2 → F1.2-C7) ada di PHASE-3.2-ORDERS-SPEC.md §0.
 
 ---
 
-## A. Wajib diputuskan sebelum Slice 1
+## A. Sisa keputusan penerimaan pesanan (Fase 3.2)
 
-OD-01, OD-34, dan OD-35 sudah FINAL dan hanya dicatat di bagian D. Fondasi 2.1 tidak memiliki
-keputusan pemblokir yang tersisa.
+OD-02, OD-03, dan OD-22 sudah FINAL dan dicatat di bagian D. Tabel ini hanya memuat OD penerimaan
+pesanan yang sebagian masih OPEN.
 
-| ID | Tipe | Pertanyaan | Sumber | Memblokir | Opsi | Rekomendasi |
+| ID | Status | Tipe | Keputusan / pertanyaan | Sumber | Memblokir | Rekomendasi (hanya untuk bagian OPEN) |
 |---|---|---|---|---|---|---|
-| OD-02 | BISNIS | Profil pelanggan dipakai bersama semua cabang atau per cabang? | ADR-001 §6.1 | Slice 1 | Bersama / per cabang | Untuk V1 tidak berdampak; tetapkan sebelum migration `customers`. |
-| OD-03 | BISNIS | Format nomor nota: `NS-YYMM-0001` (contoh SRS FR-ADM-ORD-04) urutan per cabang (perlu kode cabang) atau satu urutan global? Reset per bulan? | FR-ADM-ORD-04, §9.1, ADR-001 §6.2 | Slice 1 | (a) `NS-YYMM-0001` global, reset bulanan; (b) dengan kode cabang (cabang pertama `NS01`, OD-34) | (a) untuk V1; kolom `order_number_sequences` tetap memungkinkan penambahan kode cabang. |
-| OD-10 | TECH | **Spesifikasi foto**: format, ukuran maksimum, jumlah per tahap (penerimaan wajib, diagnosis, proses, setelah perbaikan, konsultasi), kompresi, retensi. | §14.2.6, TECH-04, §16.19; keputusan Fase 0 #8 ("jangan asumsikan") | Slice 1, 2, 3 | — | Usulan Fase 0 (belum disetujui): JPG/JPEG/PNG ≤ 5 MB (sama dengan validasi konsultasi saat ini dan §9.3); konsultasi 1; penerimaan 1–5 (wajib ≥1); diagnosis/proses/setelah 0–5; tanpa kompresi V1; tanpa penghapusan otomatis; disk privat. |
-| OD-12 | BISNIS | DEC-18 nomor alternatif: setelah v0.6 menghapus kewajiban link persetujuan, apakah nomor alternatif per pesanan (nama + nomor) tetap disimpan saat penerimaan? | §14.2.4, DEC-18, AT-21; keputusan Fase 0 #7 | Slice 1 | Simpan nomor (+nama) alternatif opsional di pesanan / tidak | Simpan opsional di pesanan (nomor + nama penerima), tanpa menimpa nomor utama pelanggan — AT-21 tetap berlaku di SRS. |
-| OD-14 | TECH | Akses perangkat: enkripsi & pengelolaan kunci (cast terenkripsi Laravel memakai `APP_KEY`; rotasi kunci membuat data lama tak terbaca), format penyimpanan pola, pencatatan setiap "lihat rahasia", pemicu penghapusan (serah terima / pengembalian). | §14.2.1, §16.12, OPEN-01 (TECH) | Slice 1 | — | Cast `encrypted` + kolom terpisah metode/nilai; pola disimpan sebagai urutan titik (terenkripsi); endpoint "lihat" mencatat audit tanpa nilai; penghapusan dalam transaksi serah terima; dokumentasikan larangan rotasi `APP_KEY` tanpa re-enkripsi. |
-| OD-22 | KONFIRMASI | Requirement per-teknisi (FR-TEK-DSH-01, FR-TEK-ANT-02/12, AT-04, AT-05, AT-16: "hanya pekerjaan yang ditugaskan kepadanya") dengan **satu akun Teknisi** V1 (§16.3). | §6.1, §6.2, §16.3, keputusan V1 | Slice 1 (penugasan), Slice 3 | (a) V1: isolasi per role **dan per cabang** (OD-01 FINAL) — akun Teknisi melihat pesanan cabangnya yang memiliki penugasan aktif; tidak ada isolasi per individu. (b) Penugasan ke "nama teknisi" opsional (OD-21) hanya sebagai keterangan. | (a), sesuai §16.3 ("identitas teknisi individual tidak boleh menjadi syarat"). Test AT-04 ditulis ulang sebagai: Admin-only actions ditolak untuk Teknisi + pesanan tanpa penugasan tidak muncul di antrean. |
+| OD-10 | FINAL sebagian | TECH | **FINAL:** foto penerimaan wajib 1–5, JPG/JPEG/PNG, ≤ 5 MB per foto, disk privat; foto penerimaan awal tidak boleh dihapus atau diganti; foto tambahan boleh ditambahkan setelah pesanan dibuat dan dibedakan dari foto awal (D2, G14). **OPEN:** (1) batas total foto setelah foto tambahan (O5); (2) siapa yang menambah foto tambahan dan tahapnya (G14a); (3) aturan foto tahap diagnosis/proses/setelah perbaikan; (4) foto konsultasi; (5) kompresi dan retensi. | §14.2.6, TECH-04, §16.19 | 3.2.5 (1–2); Slice 2, 3, 5 (3–5) | (1) maks 5 per unggahan, total tahap penerimaan maks 15; (2) Admin saja, tahap `penerimaan`; (3) 0–5 per tahap, format sama; (4) 1 foto, JPG/JPEG/PNG ≤ 5 MB; (5) tanpa kompresi V1, tanpa penghapusan otomatis. |
+| OD-12 | FINAL sebagian | BISNIS | **FINAL:** nomor alternatif opsional, per pesanan, bukan nomor antrean, tidak mengubah nomor utama profil (D4). **OPEN:** apakah nama kontak alternatif disimpan (G8). | §14.2.4, DEC-18, AT-21 | 3.2.3 | Simpan nama opsional, hanya bila nomor alternatif diisi. |
+| OD-14 | Bisnis FINAL, teknis OPEN | TECH | **FINAL (G1, 16 Nov 2026):** PIN/password/pola disimpan **terenkripsi pada pesanan**, bukan pada profil pelanggan; tanpa plaintext di database; disembunyikan secara default; hanya Admin cabang pesanan dan akun Teknisi dengan penugasan aktif pada pesanan itu di cabangnya (D5, AR-4) yang boleh melihat; akses setelah penugasan berakhir = G1b OPEN (matriks final: PHASE-3.2-ORDERS-SPEC.md §5); nilai rahasia tidak boleh masuk log, notifikasi, atau riwayat aktivitas; dihapus saat pesanan `selesai` atau `dibatalkan`. Menggantikan D3/D15. Peristiwa akses tetap dicatat **tanpa nilai** sebagai audit keamanan terpisah dari riwayat aktivitas pengguna (§16.12; spesifikasi §2.6). **OPEN:** G1a (pilihan metode akses SRS §14.2.1 dan "tidak bersedia" §16.12), G1b (akses detail/foto/nilai dan isi riwayat setelah penugasan berakhir; spesifikasi §2.11), TS-1 (representasi pola), TS-2 (ciphertext, kunci, retensi backup, penghapusan aman — mengosongkan ciphertext di DB **tidak** menghapus salinan backup; spesifikasi §4.9), TS-3 (rancangan audit keamanan tanpa nilai). | §14.2.1, §16.12, OPEN-01 (TECH), FR-ADM-ORD-03 | 3.2.3–3.2.7 | PHASE-3.2-ORDERS-SPEC.md §1.5, §2.11, §4.9 (G1a, G1b, TS-1, TS-2, TS-3). |
 
 ## B. Diperlukan sebelum slice terkait
 
-| ID | Tipe | Pertanyaan | Sumber | Memblokir | Rekomendasi |
-|---|---|---|---|---|---|
-| OD-04 | BISNIS | Bagaimana konsultasi publik diarahkan ke cabang (pilih cabang, dibagi Admin, terlihat semua)? | ADR-001 §6.3 | Slice 2 | V1: satu cabang otomatis; pilihan cabang ditunda. |
-| OD-05 | BISNIS | Apakah tracking publik menampilkan nama/alamat cabang? | ADR-001 §6.4 | Slice 4 | Tidak berdampak V1. |
-| OD-06 | BISNIS | Katalog sparepart global dengan stok per cabang, atau sepenuhnya per cabang? Transfer stok antar-cabang? | ADR-001 §6.5 | Slice 5 | Tetapkan sebelum migration `spare_parts`. |
-| OD-07 | BISNIS | Kategori layanan, kategori sparepart, model HP: global atau per cabang? | ADR-001 §6.6 | Slice 1 (kategori layanan), Slice 5 | — |
-| OD-08 | BISNIS | Permission Owner. | ADR-001 §6.7 | Tidak memblokir V1 | Ditunda sampai multi-cabang. |
-| OD-09 | BISNIS | Klaim garansi lintas cabang? | ADR-001 §6.8 | Slice 7 (masa depan) | Tidak berdampak V1. |
-| OD-11 | BISNIS | **Dasar tanggal Laba Kotor:** §15.3 "tanggal pesanan dinyatakan **selesai dikerjakan**" vs §16.13 tabel "Tanggal **pesanan selesai**" (yang menurut §7.1/FR-ADM-STS-11 berarti lunas + diserahkan). | §15.3, §16.13, AT-35; keputusan Fase 0 #7 | Slice 8 (dan kolom di Slice 5/6) | Usulan Fase 0: tanggal perbaikan teknis selesai (`technical_done_at`) karena §15.1 dan §15.3 konsisten menyebut "selesai dikerjakan". Belum disetujui. |
-| OD-13 | TECH | Field estimasi teknisi (biaya sparepart, biaya jasa, total, durasi) — kolom di `diagnosis_versions` atau struktur lain. | §6.3.3 (OPEN-02 rancangan), TECH-03 | Slice 3 | Kolom `estimated_parts_cost`, `estimated_service_cost` (DECIMAL 12,2, nullable) + `estimated_duration` (teks) di `diagnosis_versions`; total dihitung, tidak disimpan. |
-| OD-15 | BISNIS | Daftar awal Model HP dan kategori layanan/sparepart (SRS §16.17 menutup keputusan, tetapi isinya tidak tercantum). | OPEN-08, §14.4.1–§14.4.2, §16.17 | Slice 1 (kategori layanan), Slice 5 | Boleh mulai kosong (katalog bertahap, DEC-26); Admin mengisi lewat CRUD. Perlu konfirmasi bahwa seeder data awal tidak diperlukan. |
-| OD-16 | BISNIS | Supplier: master tabel atau teks bebas? (§16.9 "supplier jika tersedia") | §16.9 | Slice 5, 7 | Teks bebas opsional pada V1. |
-| OD-17 | TECH | Stok rusak & stok dalam proses retur: kolom saldo terpisah atau diturunkan dari ledger. | §14.4.5, §16.9 | Slice 5, 7 | Ledger dengan "lokasi/status stok" (tersedia, rusak, retur) + saldo cache per status, dikunci saat mutasi. |
-| OD-18 | BISNIS | Pilihan dropdown masa garansi per komponen (LCD standar 7 hari, bisa diperpanjang, mis. 30 hari). | §14.3.2, §16.11 | Slice 7 | — |
-| OD-19 | BISNIS | Format kode konsultasi; apakah setiap upaya kontak (klik ulang) disimpan sebagai riwayat? | §16.8 | Slice 2 | Kode `KS-YYMM-0001`; riwayat upaya kontak disimpan (tabel kecil), status tidak kembali ke Belum Dihubungi. |
-| OD-20 | KONFIRMASI | Modul pemilik company profile/beranda publik (tidak termasuk 14 modul §16.2). | §16.2, FR-PUB-01 | Tidak memblokir | Tetap di `app/Http/Controllers` (halaman presentasi statis) dan perbaiki namespace saat disentuh; atau ditempatkan di Tracking. |
-| OD-21 | BISNIS | Daftar nama teknisi opsional (§16.3) perlu dibuat pada V1 (satu akun Teknisi)? | §16.3, §16.16 #9 | Slice 1, 3, 5 | Tabel kecil nama teknisi + kolom opsional pada penugasan/diagnosis/pemakaian; tidak menghambat penyimpanan jika kosong. |
-| OD-23 | KONFIRMASI | §16.7/FR-ADM-STS-04: Admin dapat mengisi/melanjutkan draft diagnosis, sedangkan keputusan Fase 1.2 (C7) melarang Admin membuka halaman `/teknisi/*`. | §16.7, keputusan Fase 1.2 | Slice 3 | Form diagnosis Admin disediakan di halaman Admin (Update Status/detail pesanan) memakai data diagnosis yang sama; `/teknisi/*` tetap tertutup bagi Admin. |
-| OD-25 | BISNIS/TECH | Ekspor Excel & PDF (FR-ADM-REP-07) membutuhkan package baru (dilarang tanpa persetujuan). UI saat ini "Ekspor CSV". | FR-ADM-REP-07 | Slice 8 | Setujui package (mis. untuk XLSX dan PDF) atau mulai dengan CSV sebagai tahap awal. |
-| OD-26 | TECH | Notifikasi in-app ke Admin saat diagnosis dikirim (§6.3.5). | §6.3.5 | Slice 3 | Indikator berbasis query (jumlah diagnosis `menunggu_review`) di menu Update Status; tanpa websocket. |
-| OD-29 | TECH | Rancangan data Repairs: penanda mulai/selesai perbaikan teknis, laporan kerusakan tambahan (§16.6). | §16.6, FR-TEK-DSH-03/08 | Slice 5, 8 | Kolom waktu pada pesanan/penugasan (`repair_started_at`, `technical_done_at`) + catatan kerusakan tambahan yang memicu versi penawaran baru. Terkait OD-11. |
-| OD-32 | KONFIRMASI | Tracking hanya dengan nomor nota (FR-PUB-07), sementara nomor berurutan (`NS-YYMM-0001`) mudah ditebak sehingga status pesanan orang lain dapat dilihat. | FR-PUB-07, §9.3 | Slice 4 | Tetap sesuai SRS + throttle + tampilkan data minimal (tanpa nama lengkap/WA). Verifikasi tambahan (mis. 4 digit akhir WA) adalah requirement baru → perlu change request bila diinginkan. |
-| OD-33 | KONFIRMASI | Tombol setuju/tolak penawaran di halaman cek status pelanggan berasal dari alur token yang sudah tidak wajib (§16.5). | §16.5, §16.16 #4 | Slice 4 | Sembunyikan/hapus saat Tracking dikerjakan (perubahan frontend perlu persetujuan). |
+| ID | Status | Tipe | Pertanyaan | Sumber | Memblokir | Rekomendasi |
+|---|---|---|---|---|---|---|
+| OD-04 | OPEN | BISNIS | Bagaimana konsultasi publik diarahkan ke cabang (pilih cabang, dibagi Admin, terlihat semua)? | ADR-001 §6.3 | Slice 2 | V1: satu cabang otomatis; pilihan cabang ditunda. |
+| OD-05 | OPEN | BISNIS | Apakah tracking publik menampilkan nama/alamat cabang? | ADR-001 §6.4 | Slice 4 | Tidak berdampak V1. |
+| OD-06 | OPEN | BISNIS | Katalog sparepart global dengan stok per cabang, atau sepenuhnya per cabang? Transfer stok antar-cabang? | ADR-001 §6.5 | Slice 5 | Tetapkan sebelum migration `spare_parts`. |
+| OD-07 | FINAL sebagian | BISNIS | **FINAL:** kategori layanan global (D6). **OPEN:** kategori sparepart dan model HP — global atau per cabang? | ADR-001 §6.6 | Slice 5 | — |
+| OD-08 | OPEN | BISNIS | Permission Owner. | ADR-001 §6.7 | Tidak memblokir V1 | Ditunda sampai multi-cabang. |
+| OD-09 | OPEN | BISNIS | Klaim garansi lintas cabang? | ADR-001 §6.8 | Slice 7 (masa depan) | Tidak berdampak V1. |
+| OD-11 | OPEN | BISNIS | **Dasar tanggal Laba Kotor:** §15.3 "tanggal pesanan dinyatakan **selesai dikerjakan**" vs §16.13 tabel "Tanggal **pesanan selesai**" (yang menurut §7.1/FR-ADM-STS-11 berarti lunas + diserahkan). | §15.3, §16.13, AT-35; keputusan Fase 0 #7 | Slice 8 (dan kolom di Slice 5/6) | Usulan Fase 0: tanggal perbaikan teknis selesai (`technical_done_at`) karena §15.1 dan §15.3 konsisten menyebut "selesai dikerjakan". Belum disetujui. |
+| OD-13 | OPEN | TECH | Field estimasi teknisi (biaya sparepart, biaya jasa, total, durasi) — kolom di `diagnosis_versions` atau struktur lain. | §6.3.3 (OPEN-02 rancangan), TECH-03 | Slice 3 | Kolom `estimated_parts_cost`, `estimated_service_cost` (DECIMAL 12,2, nullable) + `estimated_duration` (teks) di `diagnosis_versions`; total dihitung, tidak disimpan. |
+| OD-15 | FINAL sebagian | BISNIS | **FINAL:** katalog kategori layanan boleh mulai kosong, diisi Admin lewat CRUD (D6). **OPEN:** daftar awal model HP dan kategori sparepart; perlu tidaknya seeder data awal. | OPEN-08, §14.4.1–§14.4.2, §16.17 | Slice 5 | Boleh mulai kosong (katalog bertahap, DEC-26). |
+| OD-16 | OPEN | BISNIS | Supplier: master tabel atau teks bebas? (§16.9 "supplier jika tersedia") | §16.9 | Slice 5, 7 | Teks bebas opsional pada V1. |
+| OD-17 | OPEN | TECH | Stok rusak & stok dalam proses retur: kolom saldo terpisah atau diturunkan dari ledger. | §14.4.5, §16.9 | Slice 5, 7 | Ledger dengan "lokasi/status stok" (tersedia, rusak, retur) + saldo cache per status, dikunci saat mutasi. |
+| OD-18 | OPEN | BISNIS | Pilihan dropdown masa garansi per komponen (LCD standar 7 hari, bisa diperpanjang, mis. 30 hari). | §14.3.2, §16.11 | Slice 7 | — |
+| OD-19 | OPEN | BISNIS | Format kode konsultasi; apakah setiap upaya kontak (klik ulang) disimpan sebagai riwayat? | §16.8 | Slice 2 | Kode `KS-YYMM-0001`; riwayat upaya kontak disimpan (tabel kecil), status tidak kembali ke Belum Dihubungi. |
+| OD-20 | OPEN | KONFIRMASI | Modul pemilik company profile/beranda publik (tidak termasuk 14 modul §16.2). | §16.2, FR-PUB-01 | Tidak memblokir | Tetap di `app/Http/Controllers` (halaman presentasi statis) dan perbaiki namespace saat disentuh; atau ditempatkan di Tracking. |
+| OD-21 | DITUNDA | BISNIS | Daftar nama teknisi opsional (§16.3) pada V1. **Ditunda** oleh keputusan D8 (16 Nov 2026): akun Teknisi tetap bersama; sistem tidak mengklaim identitas teknisi individual. | §16.3, §16.16 #9 | — | Dibuka kembali hanya dengan keputusan baru pemilik. |
+| OD-23 | OPEN | KONFIRMASI | §16.7/FR-ADM-STS-04: Admin dapat mengisi/melanjutkan draft diagnosis, sedangkan keputusan Fase 1.2 (F1.2-C7) melarang Admin membuka halaman `/teknisi/*`. | §16.7, keputusan Fase 1.2 | Slice 3 | Form diagnosis Admin disediakan di halaman Admin (Update Status/detail pesanan) memakai data diagnosis yang sama; `/teknisi/*` tetap tertutup bagi Admin. |
+| OD-25 | OPEN | BISNIS/TECH | Ekspor Excel & PDF (FR-ADM-REP-07) membutuhkan package baru (dilarang tanpa persetujuan). UI saat ini "Ekspor CSV". | FR-ADM-REP-07 | Slice 8 | Setujui package (mis. untuk XLSX dan PDF) atau mulai dengan CSV sebagai tahap awal. |
+| OD-26 | OPEN | TECH | Notifikasi in-app ke Admin saat diagnosis dikirim (§6.3.5). | §6.3.5 | Slice 3 | Indikator berbasis query (jumlah diagnosis `menunggu_review`) di menu Update Status; tanpa websocket. |
+| OD-29 | OPEN | TECH | Rancangan data Repairs: penanda mulai/selesai perbaikan teknis, laporan kerusakan tambahan (§16.6). | §16.6, FR-TEK-DSH-03/08 | Slice 5, 8 | Kolom waktu pada pesanan/penugasan (`repair_started_at`, `technical_done_at`) + catatan kerusakan tambahan yang memicu versi penawaran baru. Terkait OD-11. |
+| OD-32 | OPEN | KONFIRMASI | Tracking hanya dengan nomor nota (FR-PUB-07), sementara nomor berurutan (`NS-YYMM-0001`) mudah ditebak sehingga status pesanan orang lain dapat dilihat. | FR-PUB-07, §9.3 | Slice 4 | Tetap sesuai SRS + throttle + tampilkan data minimal (tanpa nama lengkap/WA). Verifikasi tambahan (mis. 4 digit akhir WA) adalah requirement baru → perlu change request bila diinginkan. |
+| OD-33 | OPEN | KONFIRMASI | Tombol setuju/tolak penawaran di halaman cek status pelanggan berasal dari alur token yang sudah tidak wajib (§16.5). | §16.5, §16.16 #4 | Slice 4 | Sembunyikan/hapus saat Tracking dikerjakan (perubahan frontend perlu persetujuan). |
 
 ## C. Konfigurasi & deployment
 
-| ID | Tipe | Pertanyaan | Sumber | Memblokir | Rekomendasi |
-|---|---|---|---|---|---|
-| OD-24 | TECH | Ubah `.env` `SESSION_DRIVER=database` (SRS §2.2; tabel `sessions` sudah ada). Queue sudah `database`. | §2.2 | Tidak memblokir | Ubah setelah disetujui. |
-| OD-27 | TECH | Hosting, lokasi backup terenkripsi, jadwal, otomasi, prosedur restore (30 harian, 12 bulanan). | §16.14, §16.19 | Fase deployment | — |
+| ID | Status | Tipe | Pertanyaan | Sumber | Memblokir | Rekomendasi |
+|---|---|---|---|---|---|---|
+| OD-24 | OPEN | TECH | Ubah `.env` `SESSION_DRIVER=database` (SRS §2.2; tabel `sessions` sudah ada). Queue sudah `database`. | §2.2 | Tidak memblokir | Ubah setelah disetujui. |
+| OD-27 | OPEN | TECH | Hosting, lokasi backup terenkripsi, jadwal, otomasi, prosedur restore (30 harian, 12 bulanan). | §16.14, §16.19 | Fase deployment | — |
 
-## D. Keputusan FINAL Fase 2
+## D. Keputusan FINAL
 
 ### OD-01 — Fondasi cabang sejak V1 (FINAL, 14 November 2026)
 
@@ -84,11 +99,14 @@ keputusan pemblokir yang tersisa.
 
 | `branch_id` | Tabel |
 |---|---|
-| Wajib | `orders`, `payments`, `stock_movements`, `purchases`*, `supplier_returns`*, `consultations` |
+| Wajib | `orders`, `payments`, `stock_movements`, `purchases`*, `supplier_returns`*, `consultations`, `order_number_sequences` (`UNIQUE(branch_id, period)`, OD-03) |
 | Nullable | `users` (Owner kelak tanpa cabang), `audit_logs` (aksi tanpa konteks cabang) |
-| Mewarisi dari induk (tanpa kolom) | `order_photos`, `order_assignments`, `order_status_histories`, `order_publications`, `device_handovers`, `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions`, item pembelian/retur*, garansi* |
-| Tergantung keputusan | `customers` (OD-02), `order_number_sequences` (OD-03), `spare_parts` & saldo stok (OD-06), kategori & `device_models` (OD-07) |
+| Mewarisi dari induk (tanpa kolom) | `order_photos`, `order_assignments`, `order_status_histories`, `order_priority_changes`*, `order_corrections`*, `order_device_accesses`*, `order_publications`, `device_handovers`, `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions`, item pembelian/retur*, garansi* |
+| Global, tanpa `branch_id` | `customers` (OD-02), `service_categories`* (OD-07 bagian FINAL) |
+| Tergantung keputusan | `spare_parts` & saldo stok (OD-06), kategori sparepart & `device_models` (OD-07) |
 | Tidak perlu | tabel bawaan Laravel |
+
+\* Nama tabel belum final; tiga tabel `order_*` bertanda `*` berasal dari keputusan Fase 3.2 (PRIO-1, G12, G1).
 
 **Strategi inisialisasi cabang pertama** (spesifikasi tunggal: ADR-001 §7.2–§7.4):
 1. Migration A `create_branches_table` — aturan: OD-34 di bawah.
@@ -129,8 +147,7 @@ keputusan pemblokir yang tersisa.
 
 Perbandingan nama dilakukan ketat di PHP (bukan collation MySQL yang tidak peka huruf besar/kecil).
 
-Catatan keterkaitan: bila OD-03 kelak memilih nomor nota per cabang, kode `NS01` menjadi kandidat
-penanda cabang di nomor nota. OD-03 tetap terbuka; OD-34 tidak memutuskan format nomor nota.
+Catatan keterkaitan: kode `NS01` dipakai sebagai penanda cabang di nomor nota (OD-03, di bawah).
 
 ### OD-35 — Migrasi akun staf ke cabang `NS01` (FINAL, 14 November 2026)
 
@@ -155,17 +172,61 @@ tidak dibuat ulang, tidak dihapus, dan kredensial tidak diganti.
 | DDL terpisah dari data | Kolom ditambahkan di Migration B; pengisian di Migration C (MySQL melakukan implicit commit pada `ALTER TABLE`). |
 | Bukan pembatasan jumlah akun | Pemeriksaan "total akun per role" hanya pengaman sekali jalan untuk kondisi yang disetujui (Migration C dijalankan sekali per database); `nayla:staff-create` tetap tanpa batas (ADR-001 §3) dan selalu mengisi `branch_id`. |
 
-**Kasus uji:** C1–C13 (PHASE-2-ROADMAP.md §3, slice 2.1). **Pemeriksaan development sebelum dan
+**Kasus uji Migration C:** C1–C13 (PHASE-2-ROADMAP.md §3, slice 2.1; ruang nama kasus uji, bukan ID keputusan). **Pemeriksaan development sebelum dan
 sesudah migration:** ADR-001 §7.2.
 
 **Akses staf setelah fondasi:** akun Admin/Teknisi tanpa cabang valid ditolak oleh konteks staf
 (ADR-001 §7.3 A); karena itu migration A–C dijalankan bersamaan dengan rilis kode fondasi.
 
+### OD-02 — Profil pelanggan lintas cabang (FINAL)
+
+| Aspek | Keputusan |
+|---|---|
+| Profil | Global lintas cabang; tabel `customers` tanpa `branch_id` (Fase 3.1, commit `dbfab56`). Satu orang satu profil utama (N1). |
+| Nomor WA | Hanya nomor HP/seluler Indonesia (G3 FINAL: awalan `08`/`62`/`+62` diikuti `8`; telepon tetap, luar negeri, dan tanpa awalan ditolak; batas panjang = G3a OPEN). Kanonik `+62` di database, tampilan `08`; satu nomor boleh dipakai beberapa profil; tanpa unique; tanpa penggabungan otomatis (D9). Konfirmasi wajib bila nomor sudah dipakai profil lain, saat tambah (H3) maupun ubah nomor (H3a). |
+| Riwayat & ringkasan | Dimiliki modul Orders; dihitung per `customer_id` dan **hanya dari cabang Admin yang login**; detail pesanan cabang lain tidak dapat dibuka (H1, H2, RP-1/RP-2). |
+
+### OD-03 — Nomor nota (FINAL)
+
+| Aspek | Keputusan |
+|---|---|
+| Format | `NS01-YYMM-0001` (kode cabang + periode + urut) — scope change atas contoh FR-ADM-ORD-04 `NS-YYMM-0001` (D1). |
+| Keunikan | Unik per cabang; tidak boleh duplikat; nomor terpakai (termasuk pesanan batal) tidak dipakai ulang. |
+| Reset | Setiap bulan. |
+| > 9999 | Jumlah digit bertambah otomatis, mis. `NS01-2611-10000` (G13). |
+| Data | `order_number_sequences` ber-`branch_id`, `UNIQUE(branch_id, period)`, `SELECT … FOR UPDATE` (§9.1). |
+| Masih OPEN | Zona waktu penentuan periode `YYMM` (G2) — bukan bagian keputusan OD-03. |
+
+### OD-22 — Isolasi Teknisi dengan akun bersama (FINAL, opsi a)
+
+| Aspek | Keputusan |
+|---|---|
+| Isolasi | Per role dan per cabang; akun Teknisi hanya melihat pesanan dengan penugasan aktif di cabangnya; riwayat penugasan lama baca-saja (D5). Isi riwayat dan akses detail/foto/nilai setelah penugasan berakhir = **G1b OPEN** (bukan bagian keputusan OD-22). |
+| Akun bersama | Tetap dipakai; pergantian Teknisi A → B tidak mengganti penugasan; progres baru = catatan baru, tidak menimpa/menghapus; sistem tidak mengklaim identitas teknisi individual (D8, G10). Nama teknisi individual: OD-21 DITUNDA. |
+| Uji | AT-04 diuji sebagai: aksi Admin ditolak untuk Teknisi; pesanan tanpa penugasan aktif / cabang lain → 404. |
+
 ## E. Sudah diputuskan sebelumnya (jangan ditanyakan ulang)
 
-Referensi singkat agar tidak dibuka kembali: **OD-01, OD-34, OD-35 (bagian D)**; DEC-01..DEC-34; OPEN-01/03/07/08/09 CLOSED untuk
+Referensi singkat agar tidak dibuka kembali: **OD-01, OD-02, OD-03, OD-22, OD-34, OD-35 (bagian D)**; keputusan FINAL Fase 3.2 (PHASE-3.2-ORDERS-SPEC.md §1.1–§1.3); DEC-01..DEC-34; OPEN-01/03/07/08/09 CLOSED untuk
 bisnis (§16.17); APPROVAL-01 (keputusan manual, tanpa token wajib); CONSULT-01; TECH-ACCOUNT-01;
 ARCH-01; Laba Kotor rumus (§15, hanya **tanggal** yang terbuka di OD-11); keputusan V1 pemilik
 (satu cabang, satu Admin, satu Teknisi, tanpa Owner, tanpa UI multi-cabang, login staf tidak
 ditampilkan publik, logout ke beranda); Quote di modul Diagnosis; serah terima & kategori layanan
 di Orders; Dashboard Admin di Reports; Dashboard/Antrean Teknisi di Repairs.
+
+## F. Rekomendasi historis — HISTORICAL / SUPERSEDED
+
+Bagian ini **bukan keputusan aktif**. Isinya rekomendasi developer yang pernah tercatat di dokumen
+ini dan sudah digantikan keputusan pemilik. Disimpan hanya sebagai jejak.
+
+| OD | Rekomendasi lama (HISTORICAL) | Status | Digantikan oleh |
+|---|---|---|---|
+| OD-02 | "Untuk V1 tidak berdampak; tetapkan sebelum migration `customers`." | SUPERSEDED | OD-02 FINAL (bagian D) |
+| OD-03 | Opsi (a) `NS-YYMM-0001` satu urutan global, reset bulanan. | SUPERSEDED | OD-03 FINAL: `NS01-YYMM-0001` per cabang |
+| OD-10 | Usulan Fase 0: konsultasi 1; penerimaan 1–5; diagnosis/proses/setelah 0–5; JPG/JPEG/PNG ≤ 5 MB; tanpa kompresi; tanpa penghapusan otomatis. | SUPERSEDED untuk foto penerimaan (D2, G14). Untuk bagian lain, rekomendasi aktif ada di bagian A. | OD-10 bagian A |
+| OD-12 | Simpan nomor + nama penerima alternatif opsional. | SUPERSEDED untuk nomor (D4). Nama = G8 OPEN. | OD-12 bagian A |
+| OD-14 | Cast `encrypted` (`APP_KEY`) + kolom metode/nilai di pesanan; pola sebagai urutan titik; audit "lihat" tanpa nilai; **penghapusan dalam transaksi serah terima**; larangan rotasi `APP_KEY` tanpa re-enkripsi. | SUPERSEDED. Pemicu penghapusan kini `selesai`/`dibatalkan` (G1). Aspek teknis dibahas ulang sebagai TS-1..3 (OPEN). | OD-14 bagian A; PHASE-3.2-ORDERS-SPEC.md §1.5 |
+| OD-14 | D3/D15 (Fase 3.2 draft): PIN/pola tidak disimpan, hanya status ketersediaan akses (empat nilai `device_access_status`). | SUPERSEDED | G1 (16 Nov 2026) |
+| OD-22 | Rekomendasi opsi (a). | Menjadi keputusan (bukan lagi rekomendasi) | OD-22 FINAL (bagian D) |
+| OD-21 | Tabel kecil nama teknisi + kolom opsional pada penugasan/diagnosis/pemakaian. | SUPERSEDED (ditunda) | OD-21 DITUNDA (D8) |
+| OD-07 / OD-15 | Kategori layanan: belum ada rekomendasi / boleh mulai kosong. | Menjadi keputusan untuk kategori layanan | D6 |

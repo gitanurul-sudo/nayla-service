@@ -5,7 +5,11 @@
   ditandai sebagai keputusan terbuka (`OD-xx`, lihat [OPEN-DECISIONS.md](OPEN-DECISIONS.md)).
 - **Peta dependency** mengikuti `tests/Unit/Architecture/ModuleDependencyTest.php` (hasil audit
   Fase 1, dijaga otomatis oleh test).
-- **Kondisi kode:** commit `08ce48b`.
+- **Kondisi kode:** audit dasar commit `08ce48b`, diperbarui per commit `dbfab56` (fondasi cabang
+  `f49bb3e`, Customers Fase 3.1 `dbfab56`). Rancangan Orders Fase 3.2 (belum diimplementasikan,
+  menunggu persetujuan): [PHASE-3.2-ORDERS-SPEC.md](PHASE-3.2-ORDERS-SPEC.md).
+- **Pembeda status:** "SELESAI" = kode + test sudah di-commit. "Rencana Fase 3.2" = spesifikasi
+  saja, belum ada kode.
 - Nama tabel memakai baseline 22 tabel (SRS §8). Tabel bertanda `*` adalah kebutuhan v0.6
   yang nama/strukturnya belum final.
 - Route dan controller berstatus **usulan** kecuali ditandai *ada*. URL dan nama route yang sudah
@@ -13,7 +17,7 @@
 
 ---
 
-## 1. Audit kondisi kode (commit `08ce48b`)
+## 1. Audit kondisi kode (dasar `08ce48b`, diperbarui per `dbfab56`)
 
 ### 1.1 Sudah benar-benar berfungsi (backend + test)
 
@@ -24,7 +28,9 @@
 | Proteksi halaman staf (`auth`, `auth.session`, `role:*`) | `routes/web/admin.php`, `routes/web/teknisi.php`, `RoleAccessTest` |
 | Kerangka modular + test dependency antar-modul | `ModuleDependencyTest` |
 | Isolasi database pengujian (`nayla_service_test`) | `tests/TestCase.php`, `TestDatabaseIsolationTest` |
-| Tabel di DB development | `users` (2 akun: 1 admin, 1 teknisi), `sessions`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations` |
+| Fondasi cabang (Fase 2.1, `f49bb3e`) | `app/Support/Branches/*`, migration A/B/C, `tests/Feature/Support/Branch/*`, `BranchIsolationArchitectureTest` |
+| Pelanggan global — daftar, cari, tambah, detail, edit (Fase 3.1, `dbfab56`) | `app/Modules/Customers/*`, migration `2026_11_15_100001_create_customers_table`, `tests/Feature/Customers/*` |
+| Migration di repo | Tabel bawaan Laravel, `users` (+`role`, `is_active`, `branch_id`), `branches`, `customers`. Isi DB development tidak diaudit ulang di sini. |
 
 ### 1.2 Baru tampilan frontend (data dummy / JavaScript / localStorage)
 
@@ -35,7 +41,6 @@
 | Pesanan | `admin/pesanan` | `Orders\OrderController` | Modal 5 field; belum ada kelengkapan, kondisi fisik, foto wajib, akses perangkat, mode servis, penugasan; format nota `NS-241048` |
 | Konsultasi Admin | `admin/konsultasi` | `Consultations\AdminConsultationController` | Status kontak di localStorage |
 | Update Status | `admin/update-status` | `Orders\OrderStatusController` | Label status tidak sama dengan §7.1; data diagnosis dari localStorage |
-| Pelanggan | `admin/pelanggan` | `Customers\CustomerController` | Dummy |
 | Laporan | `admin/laporan` | `Reports\ReportController` | Tombol "Ekspor CSV" (SRS: Excel & PDF) |
 | Dashboard Teknisi | `teknisi/dashboard` | `Repairs\TechnicianDashboardController` | Masih ada card "Rata-rata Diagnosis" & "Tepat Waktu" (DEC-08 meminta dihapus/diganti) |
 | Antrean Saya | `teknisi/antrean` | `Repairs\TechnicianQueueController` | Masih "Estimasi Selesai"; label status tugas belum sesuai §7.2 |
@@ -51,7 +56,7 @@
 ### 1.4 Belum ada sama sekali
 
 Halaman dan backend: Inventori/Sparepart, Pembelian, Retur Supplier, Pembayaran, Serah Terima,
-Garansi/Klaim, pengelolaan kategori, detail pesanan, detail pelanggan, penugasan teknisi, tracking
+Garansi/Klaim, pengelolaan kategori, detail pesanan, riwayat servis pelanggan, penugasan teknisi, tracking
 berbasis data, notifikasi in-app, audit log, penyimpanan file privat, ekspor laporan.
 
 ### 1.5 Kode lama yang perlu dipindahkan / diintegrasikan
@@ -130,18 +135,27 @@ route/controller · status.
 - **Route:** belum ada UI pengelolaan akun (tidak diminta pada V1).
 - **Sisa:** OD-21 (nama teknisi opsional), `branch_id` saat multi-cabang (ADR-001 §5).
 
-### 3.3 Customers
+### 3.3 Customers — **SELESAI (Fase 3.1)**
 - **Tanggung jawab:** profil pelanggan servis, pencocokan WA ternormalisasi, statistik pelanggan.
 - **Aktor:** Admin.
 - **Requirement:** FR-ADM-CUS-01..09, FR-ADM-ORD-08, AT-03.
-- **Input/output:** dibuat/ditautkan saat pesanan dibuat (bukan dari konsultasi); daftar, filter,
-  detail, statistik.
-- **Entitas:** `customers` (nomor WA ternormalisasi ber-index, **bukan unique**).
-- **Relasi:** dipakai Orders (1:N), dibaca Reports.
-- **Route usulan:** `GET /admin/pelanggan` (`admin.pelanggan`, *ada*),
-  `GET /admin/pelanggan/{customer}` (`admin.pelanggan.show`).
-- **Cabang:** `branch_id` tergantung OD-02 (ADR-001 §7.1).
-- **Status:** FRONTEND SAJA. Terblokir OD-02.
+- **Entitas:** `customers` — global, tanpa `branch_id` (OD-02 FINAL, ADR-001 §7.1); `phone`
+  ber-index, **bukan unique**; tanpa hapus.
+- **Relasi:** dipakai Orders (1:N), dibaca Reports. Customers tidak bergantung modul lain
+  (`'Customers' => []`).
+- **Route (*ada*):** `GET /admin/pelanggan` (`admin.pelanggan`), `GET /admin/pelanggan/tambah`
+  (`admin.pelanggan.create`), `POST /admin/pelanggan` (`admin.pelanggan.store`),
+  `GET /admin/pelanggan/{customer}` (`admin.pelanggan.show`), `GET /admin/pelanggan/{customer}/edit`
+  (`admin.pelanggan.edit`), `PUT /admin/pelanggan/{customer}` (`admin.pelanggan.update`).
+- **Status Fase 3.1 (selesai, `dbfab56`):** CRUD profil global tanpa hapus; nomor disimpan
+  sebagai digit (+ awalan `+` bila ada), minimal 8 digit; pencarian nama/nomor.
+- **Rencana Fase 3.2 (belum diimplementasikan, slice 3.2.1):** WA kanonik `+62` + tampilan `08`
+  (D9) dan migration data nomor lama; konfirmasi "orang berbeda" bila nomor sudah dipakai profil
+  lain saat tambah (H3) dan saat nomor diubah (H3a); hanya nomor HP Indonesia (G3 FINAL: telepon
+  tetap, luar negeri, tanpa awalan ditolak); batas panjang = G3a (OPEN). Kelas usulan
+  [R]: `Customers/Support/WhatsAppNumber`, `Customers/Queries/CustomersByPhone`. Riwayat servis
+  **bukan** milik Customers: disediakan Orders; tautannya disuntikkan view composer milik Orders.
+- **Statistik FR-ADM-CUS-02..07:** belum (Slice 8).
 
 ### 3.4 Consultations
 - **Tanggung jawab:** form konsultasi publik, daftar & detail Admin, status Belum/Sudah
@@ -163,32 +177,34 @@ route/controller · status.
   multi-cabang: OD-04.
 - **Status:** FRONTEND + validasi. Terblokir OD-10, OD-19 (OD-04 tidak memblokir V1).
 
-### 3.5 Orders
+### 3.5 Orders — **FRONTEND SAJA (kode); spesifikasi Fase 3.2 menunggu persetujuan**
 - **Tanggung jawab:** penerimaan perangkat, nomor nota, mode Ditunggu/Ditinggal, akses perangkat
   terenkripsi, foto per tahap, penugasan & prioritas, transisi status servis + riwayat,
-  pembatalan, serah terima (keputusan terkunci), kategori layanan (keputusan terkunci).
-- **Aktor:** Admin; Teknisi (melihat pesanan yang relevan, foto tahap lain).
+  pembatalan, koreksi data penerimaan, riwayat servis pelanggan, serah terima, kategori layanan.
+- **Aktor:** Admin; Teknisi (pesanan dengan penugasan aktif di cabangnya).
 - **Requirement:** FR-ADM-ORD-01..09, FR-ADM-STS-01, 08..12, FR-TEK-ANT-02/04/05, §7.1, §9.1,
   §14.2.1, §14.2.4–§14.2.6, §16.4, §16.10, §16.12, AT-02, AT-04, AT-05, AT-12, AT-15,
   AT-21..24.
-- **Input:** data pelanggan & perangkat, keluhan, kelengkapan, kondisi fisik, foto penerimaan,
-  metode akses + nilai rahasia + persetujuan akses, mode servis, layanan awal, teknisi & prioritas.
-  **Output:** nomor nota, daftar & detail pesanan, riwayat status, antrean.
-- **Entitas:** `order_number_sequences`, `orders`, `order_photos`, `order_assignments`,
-  `order_status_histories`, `device_handovers`, `service_categories`*.
+- **Kondisi sekarang:** `Orders\OrderController`, `Orders\OrderStatusController` hanya
+  mengembalikan view dummy; belum ada tabel, model, atau test Orders.
+- **Entitas (rencana Fase 3.2):** `service_categories`* (global, D6), `order_number_sequences`
+  (ber-`branch_id`, `UNIQUE(branch_id, period)`, OD-03), `orders` (ber-`branch_id`; `priority` di
+  sini — CR atas §8 tabel 7), `order_status_histories`, `order_assignments` (≤ 1 aktif),
+  `order_photos` (+`is_initial`), `order_priority_changes`* (PRIO-1), `order_corrections`* (G12),
+  `order_device_accesses`* (G1; rancangan tabel terpisah = TS-2 OPEN). `device_handovers` → Slice 6.
 - **Relasi:** → Customers, Users. Membaca fakta Diagnosis/Payments lewat `Orders/Contracts`.
-- **Route:** `GET /admin/pesanan` (*ada*), `GET /admin/update-status` (*ada*); usulan
-  `POST /admin/pesanan` (`admin.pesanan.store`), `GET /admin/pesanan/{order}`
-  (`admin.pesanan.show`), `POST /admin/pesanan/{order}/penugasan`,
-  `POST /admin/pesanan/{order}/status`, `POST /admin/pesanan/{order}/serah-terima`,
-  `POST /admin/pesanan/{order}/akses-perangkat/lihat` (pencatatan akses tanpa nilai).
-- **Service usulan (SRS §2.3):** `OrderIntakeService`, `OrderNumberGenerator`,
-  `StatusTransitionService`, `AssignmentService`.
-- **Cabang:** `orders.branch_id` wajib (diisi `StaffBranchContext` dari akun Admin, bukan input
-  form; tracking publik memakai `PublicBranchContext`); tabel turunan pesanan
-  mewarisi lewat `order_id`; `order_number_sequences` tergantung OD-03; `service_categories`
-  tergantung OD-07.
-- **Status:** FRONTEND SAJA. Terblokir OD-02, OD-03, OD-10, OD-12, OD-14 (+ fondasi 2.1).
+- **Route:** *ada* `GET /admin/pesanan` (`admin.pesanan`), `GET /admin/update-status`
+  (`admin.update-status`). Usulan: daftar lengkap di PHASE-3.2-ORDERS-SPEC.md §4–§5.
+- **Service usulan:** `OrderIntakeService`, `OrderNumberGenerator`, `StatusTransitionService`,
+  `AssignmentService` (SRS §2.3) + `PriorityService`, `OrderCorrectionService`,
+  `OrderPhotoStorage`, `DeviceAccessVault` [R].
+- **Cabang:** `orders.branch_id` dan `order_number_sequences.branch_id` diisi dari resolver, bukan
+  input; tabel turunan mewarisi lewat `order_id`; `service_categories` global.
+- **Akses perangkat (G1 FINAL):** PIN/password/pola terenkripsi pada pesanan, bukan pada profil
+  pelanggan; dihapus saat `selesai`/`dibatalkan`; nilai tidak masuk log; hanya Admin cabang pesanan dan akun Teknisi
+  dengan penugasan aktif pada pesanan itu di cabangnya (D5, AR-4); setelah penugasan berakhir = G1b
+  OPEN; matriks lengkap PHASE-3.2-ORDERS-SPEC.md §5. G1a, G1b (§2.11), TS-1, TS-2 (§4.9), TS-3 (audit tanpa nilai, §2.6) OPEN.
+- **Keputusan & roadmap:** PHASE-3.2-ORDERS-SPEC.md §1 (register) dan §8 (sub-slice 3.2.0–3.2.8).
 
 ### 3.6 Diagnosis (termasuk Quote — keputusan Fase 0 #3)
 - **Tanggung jawab:** satu diagnosis per pesanan dengan banyak versi, draft, kirim ke Admin,
@@ -221,7 +237,8 @@ route/controller · status.
 - **Route:** `GET /teknisi/dashboard`, `GET /teknisi/antrean` (*ada*); usulan
   `POST /teknisi/pesanan/{order}/pemakaian`, `POST /teknisi/pesanan/{order}/selesai-teknis`,
   `POST /teknisi/pesanan/{order}/kerusakan-tambahan`.
-- **Status:** FRONTEND SAJA. Terblokir OD-22, OD-29.
+- **Status:** FRONTEND SAJA. Antrean & dashboard Teknisi direncanakan di Fase 3.2.7 (OD-22 FINAL);
+  pekerjaan perbaikan terblokir OD-29.
 
 ### 3.8 Inventory
 - **Tanggung jawab:** master sparepart, kategori sparepart, model HP & kompatibilitas, ledger
@@ -237,8 +254,8 @@ route/controller · status.
   `/admin/stok/penyesuaian`, katalog read-only untuk teknisi.
 - **Service usulan:** `StockMovementService` (SRS §2.3).
 - **Cabang:** `stock_movements.branch_id` wajib; stok selalu per cabang; `spare_parts`/saldo stok
-  tergantung OD-06; kategori & model HP tergantung OD-07.
-- **Status:** BELUM. Terblokir OD-06, OD-07, OD-15, OD-17.
+  tergantung OD-06; kategori sparepart & model HP tergantung OD-07 (bagian yang masih OPEN).
+- **Status:** BELUM. Terblokir OD-06, OD-07 (bagian OPEN), OD-15 (bagian OPEN), OD-17.
 
 ### 3.9 Purchases
 - **Tanggung jawab:** pembelian multi-item per nota, pembelian mendadak 1 pcs terhubung ke
@@ -310,16 +327,17 @@ route/controller · status.
 - **Tanggung jawab lintas modul** (disetujui Fase 0 #2): **fondasi cabang (OD-01 FINAL)** —
   tabel & model `branches`; resolver `StaffBranchContext` (+ middleware cabang staf) dan
   `PublicBranchContext` yang dipisahkan (aturan: §2 di atas, ADR-001 §7.3); scope query cabang
-  terpusat (konteks staf); audit log; controller file privat berotorisasi; normalisasi nomor WA;
-  pembuat tautan WhatsApp; helper enkripsi rahasia.
+  terpusat (konteks staf); audit log; controller file privat berotorisasi; pembuat tautan
+  WhatsApp. Normalisasi nomor WA direncanakan di Customers (PHASE-3.2-ORDERS-SPEC.md §4.1, [R]);
+  tempat kunci/helper enkripsi rahasia akses perangkat = TS-2 (OPEN).
 - **Entitas:** `branches` (V1: satu baris `NS01` / `Nayla Service – Cabang ITC` / aktif,
   disisipkan oleh migration — OD-34 FINAL, ADR-001 §7.2), `audit_logs` (`branch_id` nullable).
 - **Migration fondasi (A → B → C):** A `create_branches_table`, B `add_branch_id_to_users_table`,
   C `assign_existing_staff_to_first_branch`. Spesifikasi tunggal: ADR-001 §7.2 (ringkasan aturan:
   OD-34 untuk A, OD-35 untuk C).
 - **Relasi:** dipakai semua modul; tidak bergantung modul mana pun. Tidak ada UI cabang.
-- **Status:** BELUM (folder belum dibuat). Keputusan fondasi lengkap (OD-01, OD-34, OD-35 FINAL);
-  siap diimplementasikan setelah persetujuan.
+- **Status:** fondasi cabang **SELESAI** (Fase 2.1, `f49bb3e`: `app/Support/Branches`, migration
+  A/B/C, test). Audit log, file privat berotorisasi, dan tautan WhatsApp **belum**.
 
 ### 3.16 Di luar 14 modul (perlu keputusan)
 
@@ -336,9 +354,9 @@ route/controller · status.
 |---|---|---|---|---|---|
 | Authentication | Ada | Ada | `users`, `sessions` | Ada | SELESAI |
 | Users | — (CLI) | Ada (sebagian) | `users` | Ada | SELESAI SEBAGIAN |
-| Customers | Dummy | Belum | Belum | Belum | FRONTEND SAJA |
+| Customers | Ada | Ada | `customers` | Ada | SELESAI Fase 3.1 |
 | Consultations | Ada (form) + Dummy (admin) | Parsial (validasi) | Belum | Parsial | FRONTEND + VALIDASI |
-| Orders | Dummy (field kurang) | Belum | Belum | Belum | FRONTEND SAJA |
+| Orders | Dummy (field kurang) | Belum | Belum | Belum | FRONTEND SAJA (spesifikasi 3.2 menunggu persetujuan) |
 | Diagnosis | Dummy | Belum | Belum | Belum | FRONTEND SAJA |
 | Repairs | Dummy | Belum | Belum | Belum | FRONTEND SAJA |
 | Inventory | Belum | Belum | Belum | Belum | BELUM |
@@ -348,3 +366,4 @@ route/controller · status.
 | Warranties | Belum | Belum | Belum | Belum | BELUM |
 | Reports | Dummy | Belum | — | Belum | FRONTEND SAJA |
 | Tracking | Dummy | Belum | Belum | Belum | FRONTEND SAJA |
+| `app/Support` (bukan modul) | — | Fondasi cabang ada | `branches`, `users.branch_id` | Ada | Fondasi cabang SELESAI |
