@@ -183,7 +183,7 @@ sesudah migration:** ADR-001 §7.2.
 | Aspek | Keputusan |
 |---|---|
 | Profil | Global lintas cabang; tabel `customers` tanpa `branch_id` (Fase 3.1, commit `dbfab56`). Satu orang satu profil utama (N1). |
-| Nomor WA | Hanya nomor HP/seluler Indonesia (G3 FINAL: awalan `08`/`62`/`+62` diikuti `8`; telepon tetap, luar negeri, dan tanpa awalan ditolak; batas panjang = G3a OPEN). Kanonik `+62` di database, tampilan `08`; satu nomor boleh dipakai beberapa profil; tanpa unique; tanpa penggabungan otomatis (D9). Konfirmasi wajib bila nomor sudah dipakai profil lain, saat tambah (H3) maupun ubah nomor (H3a). |
+| Nomor WA | Hanya nomor HP/seluler Indonesia (G3 FINAL: awalan `08`/`62`/`+62` diikuti `8`; telepon tetap, luar negeri, dan tanpa awalan ditolak; batas panjang = G3a OPEN; berlaku juga untuk formulir konsultasi publik FR-PUB-02). Kanonik `+62` di database, tampilan `08`; satu nomor boleh dipakai beberapa profil; tanpa unique; tanpa penggabungan otomatis (D9). Konfirmasi wajib bila nomor sudah dipakai profil lain, saat tambah (H3) maupun ubah nomor (H3a). |
 | Riwayat & ringkasan | Dimiliki modul Orders; dihitung per `customer_id` dan **hanya dari cabang Admin yang login**; detail pesanan cabang lain tidak dapat dibuka (H1, H2, RP-1/RP-2). |
 
 ### OD-03 — Nomor nota (FINAL)

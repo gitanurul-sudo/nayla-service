@@ -4,7 +4,7 @@ namespace App\Modules\Customers\Requests;
 
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Queries\CustomersByPhone;
-use App\Modules\Customers\Support\WhatsAppNumber;
+use App\Support\WhatsApp\WhatsAppNumber;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -68,7 +68,7 @@ class SaveCustomerRequest extends FormRequest
                     }
 
                     if (WhatsAppNumber::normalize($value) === null) {
-                        $fail('Nomor WhatsApp harus nomor HP Indonesia berawalan 08, 62, atau +62 (contoh 0812 3456 7890). Nomor telepon tetap dan nomor luar negeri tidak diterima.');
+                        $fail(WhatsAppNumber::INVALID_MESSAGE);
                     }
                 },
             ],

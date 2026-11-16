@@ -1,8 +1,8 @@
 <?php
 
-namespace Tests\Unit\Customers;
+namespace Tests\Unit\Support;
 
-use App\Modules\Customers\Support\WhatsAppNumber;
+use App\Support\WhatsApp\WhatsAppNumber;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

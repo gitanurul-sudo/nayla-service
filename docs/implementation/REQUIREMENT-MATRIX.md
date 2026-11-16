@@ -57,7 +57,7 @@ tidak menyimpan. Orders Fase 3.2 (3.2.2–3.2.8) baru berupa spesifikasi.
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
 | FR-PUB-01 | Company profile & informasi layanan | Pelanggan | Publik (OD-20) | Ada (statis) | Ada (route + view statis) | — | `RouteRegressionTest` (ada) | STATIS |
-| FR-PUB-02 | Form konsultasi: nama, WA, model HP, deskripsi, foto opsional | Pelanggan | Consultations | Ada | Parsial — validasi `StoreConsultationRequest` (WA `^(?:\+62\|62\|0)[0-9]{9,13}$`, foto jpg/jpeg/png ≤5 MB, persetujuan) | `consultations` | `RouteRegressionTest` validasi (ada); rencana `ConsultationSubmissionTest` | FRONTEND SAJA |
+| FR-PUB-02 | Form konsultasi: nama, WA, model HP, deskripsi, foto opsional | Pelanggan | Consultations | Ada | Parsial — validasi `StoreConsultationRequest` (WA: G3 lewat `App\Support\WhatsApp\WhatsAppNumber` — hanya nomor HP Indonesia `08`/`62`/`+62` diikuti `8`, batas panjang G3a OPEN; foto jpg/jpeg/png ≤5 MB, persetujuan); belum disimpan | `consultations` | `RouteRegressionTest`, `PublicConsultationWhatsAppTest` (ada); rencana `ConsultationSubmissionTest` | FRONTEND SAJA — validasi WA G3 IMPLEMENTED; saat penyimpanan dibuat: simpan `+62`, tampil `08` |
 | FR-PUB-03 | Simpan ke `consultations` + konfirmasi | Pelanggan | Consultations | Ada (halaman sukses) | Belum — POST tidak menyimpan | `consultations` | AT-01 | BELUM |
 | FR-PUB-04 | Admin melihat data persis sesuai kiriman, termasuk foto & waktu | Admin | Consultations | Dummy (localStorage) | Belum | `consultations` + file privat | AT-01 | TERBLOKIR OD-10 (foto) |
 | FR-PUB-05 | Admin menghubungi via WhatsApp di luar sistem | Admin | Consultations | Dummy | Belum | — | §16.16 #6 | BELUM |

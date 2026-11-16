@@ -100,7 +100,7 @@ itu ID keputusan Fase 3.2 yang dulu memakai `C1/C2` dan `P1` diganti menjadi `RP
 | **D8** | Akun Teknisi tetap dipakai bersama. Nama teknisi individual ditunda. Sistem **tidak boleh mengklaim** dapat membedakan Teknisi A atau B lewat akun bersama. | OD-21 ditunda | — |
 | **G10** | Teknisi A berhalangan, Teknisi B melanjutkan → penugasan sistem **tidak perlu diganti**. Teknisi yang melanjutkan wajib membaca progres sebelumnya. Progres baru = catatan baru; riwayat progres tidak boleh ditimpa atau dihapus. | Menggantikan rekomendasi lama G10 | Catatan progres: Slice 3/5 |
 | **D9** | WA kanonik `+62` di database, tampilan `08`. Input `08`/`62`/`+62` → `+62`. Cari `08…` menemukan `+62…`. Tanpa unique. Tanpa penggabungan otomatis. | FR-ADM-ORD-08 | 3.2.1 |
-| **G3** | Nomor WhatsApp hanya **nomor HP/seluler Indonesia**. Input `08…`, `62…`, `+62…` diterima bila setelah awalan langsung diikuti angka `8`. Database `+628…`, tampilan `08…`. Ditolak: nomor tanpa awalan Indonesia (mis. `81234567890`), nomor luar negeri (mis. `+60123456789`), dan nomor telepon tetap (mis. `021…`, `+6221…`). Batas panjang: G3a (OPEN). | Melengkapi D9; FR-ADM-ORD-08 | 3.2.1 |
+| **G3** | Nomor WhatsApp hanya **nomor HP/seluler Indonesia**. Input `08…`, `62…`, `+62…` diterima bila setelah awalan langsung diikuti angka `8`. Database `+628…`, tampilan `08…`. Ditolak: nomor tanpa awalan Indonesia (mis. `81234567890`), nomor luar negeri (mis. `+60123456789`), dan nomor telepon tetap (mis. `021…`, `+6221…`). Batas panjang: G3a (OPEN). Berlaku juga untuk formulir konsultasi publik (FR-PUB-02; persetujuan pemilik 16 Nov 2026). | Melengkapi D9; FR-ADM-ORD-08, FR-PUB-02 | 3.2.1; Consultations |
 | **N1–N4** | Satu orang satu profil utama; satu nomor boleh dipakai banyak profil; kandidat menampilkan semua profil dengan nomor itu; Admin memilih atau membuat profil baru; riwayat per `customer_id`; mode layanan `ditunggu`/`ditinggal` opsional, bukan status, bukan prioritas. | AT-03, §16.4 | 3.2.4 |
 | **H1** | Riwayat dan hitungan hanya dari cabang Admin yang login. Profil global. Detail pesanan cabang lain tidak bisa dibuka. | OD-02 (profil global) | 3.2.4, 3.2.5 |
 | **H2** | Form menampilkan 10 riwayat terbaru + "Lihat Semua Riwayat" (tetap terbatas cabang). | — | 3.2.4, 3.2.5 |
@@ -416,8 +416,9 @@ AR-1/AR-2; nama kelas boleh berubah saat implementasi tanpa mengubah arah depend
 - Tautan riwayat di detail pelanggan disuntikkan dari Orders: `OrdersServiceProvider` mendaftarkan
   `View::composer('admin.pelanggan.detail', …)` yang mengisi `$customerDetailLinks`; view Customers
   hanya me-render `@foreach ($customerDetailLinks ?? [] as $link)` (T3).
-- Customers memiliki `Customers/Support/WhatsAppNumber` (normalisasi, tampilan) dan
-  `Customers/Queries/CustomersByPhone` (kandidat kecocokan persis `+62`, cek nomor sudah dipakai).
+- Aturan nomor WhatsApp (normalisasi, tampilan) ada di `App\Support\WhatsApp\WhatsAppNumber`, dipakai
+  Customers dan Consultations. Customers memiliki `Customers/Queries/CustomersByPhone` (kandidat
+  kecocokan persis `+62`, cek nomor sudah dipakai).
 - `OrderPolicy` didaftarkan di `OrdersServiceProvider` (T3). Saat ini belum ada Policy di repo.
 
 ### 4.2 Nomor nota (§9.1, AT-02, D1, G13)
@@ -478,7 +479,7 @@ Orders/  Enums{ServiceStatus,Priority,ServiceMode,DeviceAccessMethod,PhotoStage}
          Queries{CustomerServiceSummary,CustomerServiceHistory}
          Policies{OrderPolicy}  Requests{…}  Controllers{…}  OrdersServiceProvider
          Console{PruneOrphanOrderPhotos}
-Customers/Support/WhatsAppNumber, Customers/Queries/CustomersByPhone
+Support/WhatsApp/WhatsAppNumber (bersama), Customers/Queries/CustomersByPhone
 Repairs/TechnicianQueueController, Diagnosis/WorkHistoryController → membaca Orders
 (* = BelongsToBranch)
 ```
@@ -644,6 +645,7 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | FR-ADM-ORD-04, §9.1 | Nomor nota unik, sequence + lock | D1, G13 (CR format) | AC-01, AC-02, AC-54 | 3.2.3 |
 | FR-ADM-ORD-06/07 | Daftar & detail pesanan | H1 | AC-18, AC-28 | 3.2.5 |
 | FR-ADM-ORD-08, FR-ADM-CUS-08, AT-03 | Pencocokan WA ternormalisasi, ambigu dikonfirmasi | D9, G3, N1–N4, H3, H3a | AC-05, AC-06, AC-29, AC-36, AC-45 | 3.2.1, 3.2.4 |
+| FR-PUB-02 | Nomor WA formulir konsultasi publik (di luar sub-slice 3.2; validasi saja, belum disimpan) | G3 (G3a OPEN) | — (`PublicConsultationWhatsAppTest`) | Consultations |
 | FR-ADM-ORD-09 | Kebutuhan awal ≠ hasil diagnosis | D12 | AC-21 | 3.2.4 |
 | FR-ADM-CUS-01, -03, -05 | Profil 1:N pesanan; aktif/berjalan | RP-1, RP-2, H1 | AC-25, AC-43 | 3.2.4 |
 | FR-ADM-CUS-07 | Detail pelanggan + riwayat servis | D10, H1, H2 | AC-22, AC-27, AC-28 | 3.2.5 |

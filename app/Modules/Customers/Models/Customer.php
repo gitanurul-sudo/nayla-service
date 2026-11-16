@@ -2,7 +2,7 @@
 
 namespace App\Modules\Customers\Models;
 
-use App\Modules\Customers\Support\WhatsAppNumber;
+use App\Support\WhatsApp\WhatsAppNumber;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

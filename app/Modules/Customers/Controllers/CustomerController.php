@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Queries\CustomersByPhone;
 use App\Modules\Customers\Requests\SaveCustomerRequest;
-use App\Modules\Customers\Support\WhatsAppNumber;
+use App\Support\WhatsApp\WhatsAppNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

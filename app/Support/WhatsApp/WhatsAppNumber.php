@@ -1,9 +1,12 @@
 <?php
 
-namespace App\Modules\Customers\Support;
+namespace App\Support\WhatsApp;
 
 /**
- * Nomor WhatsApp pelanggan (keputusan D9 dan G3, Fase 3.2.1).
+ * Nomor WhatsApp Indonesia (keputusan D9 dan G3). Dipakai bersama oleh modul Customers
+ * (profil pelanggan, Fase 3.2.1) dan Consultations (formulir konsultasi publik, FR-PUB-02).
+ * Berada di app/Support karena modul Consultations tidak boleh bergantung pada Customers
+ * (ModuleDependencyTest: 'Consultations' => []); kelas ini murni dan tidak bergantung modul.
  *
  * - Hanya nomor HP/seluler Indonesia: awalan 08, 62, atau +62 yang langsung diikuti angka 8.
  *   Ditolak: nomor tanpa awalan Indonesia (mis. 81234567890), nomor luar negeri
@@ -26,6 +29,9 @@ final class WhatsAppNumber
      * Pengetatan batas panjang = G3a (OPEN).
      */
     public const MAX_DISPLAY_DIGITS = 14;
+
+    /** Pesan validasi bersama untuk nomor yang tidak memenuhi G3. */
+    public const INVALID_MESSAGE = 'Nomor WhatsApp harus nomor HP Indonesia berawalan 08, 62, atau +62 (contoh 0812 3456 7890). Nomor telepon tetap dan nomor luar negeri tidak diterima.';
 
     private const CANONICAL_PATTERN = '/^\+628\d{6,12}$/';
 

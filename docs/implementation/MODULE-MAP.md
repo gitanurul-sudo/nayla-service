@@ -154,7 +154,8 @@ route/controller · status.
   8–14 digit bentuk `08…` = G3a (OPEN); pencarian sebagian mendukung awalan `08`; konfirmasi
   "orang berbeda" bila nomor sudah dipakai profil lain saat tambah (H3) dan saat nomor diubah
   (H3a); migration data `2026_11_16_000001_normalize_customer_phones_to_plus62` (gagal-tertutup,
-  `down()` no-op). Kelas: `Customers/Support/WhatsAppNumber`, `Customers/Queries/CustomersByPhone`.
+  `down()` no-op). Kelas: `Customers/Queries/CustomersByPhone`; aturan nomor bersama
+  `App\Support\WhatsApp\WhatsAppNumber` (§3.15).
   Pencocokan kandidat di form pesanan = 3.2.4 (belum). Riwayat servis
   **bukan** milik Customers: disediakan Orders; tautannya disuntikkan view composer milik Orders.
 - **Statistik FR-ADM-CUS-02..07:** belum (Slice 8).
@@ -177,7 +178,12 @@ route/controller · status.
   (satu-satunya cabang aktif = `NS01`; gagal tertutup bila 0 atau >1; `branch_id` dari input
   Customer diabaikan). Sisi Admin memakai `StaffBranchContext`. Pengarahan ke cabang saat
   multi-cabang: OD-04.
-- **Status:** FRONTEND + validasi. Terblokir OD-10, OD-19 (OD-04 tidak memblokir V1).
+- **Nomor WhatsApp:** formulir publik memakai G3 (sama dengan Customers) lewat
+  `App\Support\WhatsApp\WhatsAppNumber`: hanya nomor HP Indonesia; telepon tetap, luar negeri, dan
+  tanpa awalan ditolak; batas panjang = G3a (OPEN). Saat penyimpanan dibuat: simpan `+62`,
+  tampil `08`.
+- **Status:** FRONTEND + validasi (validasi WA G3 IMPLEMENTED; data belum disimpan). Terblokir
+  OD-10, OD-19 (OD-04 tidak memblokir V1).
 
 ### 3.5 Orders — **FRONTEND SAJA (kode); spesifikasi Fase 3.2 menunggu persetujuan**
 - **Tanggung jawab:** penerimaan perangkat, nomor nota, mode Ditunggu/Ditinggal, akses perangkat
@@ -330,8 +336,9 @@ route/controller · status.
   tabel & model `branches`; resolver `StaffBranchContext` (+ middleware cabang staf) dan
   `PublicBranchContext` yang dipisahkan (aturan: §2 di atas, ADR-001 §7.3); scope query cabang
   terpusat (konteks staf); audit log; controller file privat berotorisasi; pembuat tautan
-  WhatsApp. Normalisasi nomor WA ada di Customers, bukan Support: IMPLEMENTED 3.2.1 (`d7250e6`,
-  `Customers/Support/WhatsAppNumber`; lihat §3.3);
+  WhatsApp; aturan nomor WhatsApp G3 `App\Support\WhatsApp\WhatsAppNumber` (IMPLEMENTED 3.2.1,
+  `d7250e6`; dipindah dari Customers ke Support agar dapat dipakai Customers dan Consultations
+  tanpa dependency antarmodul; kelas murni, tidak bergantung modul);
   tempat kunci/helper enkripsi rahasia akses perangkat = TS-2 (OPEN).
 - **Entitas:** `branches` (V1: satu baris `NS01` / `Nayla Service – Cabang ITC` / aktif,
   disisipkan oleh migration — OD-34 FINAL, ADR-001 §7.2), `audit_logs` (`branch_id` nullable).

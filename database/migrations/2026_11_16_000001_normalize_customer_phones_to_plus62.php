@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  *   Query builder (bukan Eloquent) sehingga updated_at tidak tersentuh.
  *
  * Aturan konversi sengaja ditulis ulang di sini (snapshot), bukan memanggil
- * App\Modules\Customers\Support\WhatsAppNumber, agar perilaku migration tidak berubah
+ * App\Support\WhatsApp\WhatsAppNumber, agar perilaku migration tidak berubah
  * bila aturan aplikasi berubah kelak. Kesetaraan keduanya diuji di
  * tests/Feature/Customers/NormalizeCustomerPhonesMigrationTest.php.
  */

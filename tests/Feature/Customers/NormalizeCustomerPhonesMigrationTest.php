@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Customers;
 
-use App\Modules\Customers\Support\WhatsAppNumber;
+use App\Support\WhatsApp\WhatsAppNumber;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
