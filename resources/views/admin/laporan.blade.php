@@ -61,6 +61,11 @@
                     <span>Pelanggan</span>
                 </a>
 
+                <a href="{{ route('admin.kategori-layanan') }}" class="nav-item">
+                    <i data-lucide="tags" class="nav-icon"></i>
+                    <span>Kategori Layanan</span>
+                </a>
+
                 <a href="{{ route('admin.laporan') }}"
                    class="nav-item active"
                    aria-current="page">

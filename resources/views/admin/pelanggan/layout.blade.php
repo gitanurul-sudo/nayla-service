@@ -40,26 +40,22 @@
                     <span>Dashboard</span>
                 </a>
 
-                <a href="{{ route('admin.pesanan') }}" class="nav-item">
-                    <i data-lucide="file-text" class="nav-icon"></i>
-                    <span>Pesanan</span>
-                    <span class="nav-count">5</span>
-                </a>
+                {{-- Slot posisi generik; isinya disuntikkan modul lain lewat View Composer (AR-2). --}}
+                @include('admin.pelanggan.partials.module-nav-links', ['links' => $moduleNavLinks['after-dashboard'] ?? []])
 
                 <a href="{{ url('/admin/konsultasi') }}" class="nav-item">
                     <i data-lucide="message-square" class="nav-icon"></i>
                     <span>Konsultasi</span>
                 </a>
 
-                <a href="{{ route('admin.update-status') }}" class="nav-item">
-                    <i data-lucide="refresh-cw" class="nav-icon"></i>
-                    <span>Update Status</span>
-                </a>
+                @include('admin.pelanggan.partials.module-nav-links', ['links' => $moduleNavLinks['after-konsultasi'] ?? []])
 
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item active" aria-current="page">
                     <i data-lucide="users-round" class="nav-icon"></i>
                     <span>Pelanggan</span>
                 </a>
+
+                @include('admin.pelanggan.partials.module-nav-links', ['links' => $moduleNavLinks['after-pelanggan'] ?? []])
 
                 <a href="{{ route('admin.laporan') }}" class="nav-item">
                     <i data-lucide="chart-no-axes-column" class="nav-icon"></i>

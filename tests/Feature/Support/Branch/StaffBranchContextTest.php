@@ -144,8 +144,9 @@ class StaffBranchContextTest extends TestCase
             $checked++;
         }
 
-        // 10 halaman staf + 5 route Manajemen Pelanggan (Fase 3.1).
-        $this->assertSame(15, $checked, 'Seluruh 15 route staf harus diperiksa.');
+        // 10 halaman staf + 5 route Manajemen Pelanggan (Fase 3.1)
+        // + 7 route Kategori Layanan (Fase 3.2.2).
+        $this->assertSame(22, $checked, 'Seluruh 22 route staf harus diperiksa.');
     }
 
     public function test_branch_from_request_input_is_never_used(): void

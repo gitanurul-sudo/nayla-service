@@ -3,10 +3,12 @@
 - **Status dokumen:** draf konsolidasi keputusan (16 November 2026), revisi koreksi terbatas
   (G11a, PRIO-1a, audit tanpa nilai, G1b, TS-2, ID kanonik), **menunggu review pemilik proyek**.
 - **Status implementasi:** 3.2.1 **IMPLEMENTED** (normalisasi WhatsApp, H3/H3a, migration data `+62`);
-  3.2.2–3.2.8 belum diimplementasikan.
+  3.2.2 **IMPLEMENTED, menunggu persetujuan final dan commit** (kategori layanan, T2, T3; AC-20 bagian
+  kedua menunggu tabel `orders`); 3.2.3–3.2.8 belum diimplementasikan.
 - **Kondisi kode:** commit `dbfab56` (Customers Fase 3.1) dan `d7250e6` (normalisasi WhatsApp Fase
-  3.2.1 sudah diimplementasikan). Semua controller Orders,
-  Repairs, Diagnosis masih stub yang mengembalikan view dummy.
+  3.2.1 sudah diimplementasikan). Di Orders, hanya `ServiceCategoryController` (3.2.2, belum commit)
+  yang memakai data nyata; controller Orders lain, Repairs, dan Diagnosis masih stub yang
+  mengembalikan view dummy.
 - **Sumber, urut prioritas:**
   1. keputusan terbaru pemilik proyek (16 November 2026);
   2. keputusan terdahulu yang belum diganti;
@@ -43,7 +45,7 @@ tidak berubah** — hanya labelnya.
 | PRIO-1, PRIO-1a | PRIO-1 = histori prioritas (FINAL, sebelumnya P1); PRIO-1a = prioritas pada status terminal (OPEN) | — |
 | O5–O8 | Pertanyaan OPEN lanjutan | — |
 | AR-1–AR-4 | Keputusan arsitektur | — |
-| T1–T5 | Persetujuan teknis file/konfigurasi | T1/T2 disetujui; T3–T5 OPEN |
+| T1–T5 | Persetujuan teknis file/konfigurasi | T1/T2/T3 disetujui; T4–T5 OPEN |
 | TS-1–TS-3 | Rancangan keamanan teknis akses perangkat | Semua OPEN |
 | KS-1–KS-8 | Konflik SRS (§9) | Sebelumnya K1–K8 |
 | CR-3.2-1–7 | Scope change terhadap SRS (§7.1) | — |
@@ -137,19 +139,22 @@ pemisahan, bukan perubahan G1.
 | ID | Isi | Status | Slice |
 |---|---|---|---|
 | **T1** | Tambah `order_number_sequences` ke `BRANCH_SCOPED_TABLES` di `tests/Unit/Architecture/BranchIsolationArchitectureTest.php`. | **KEPUTUSAN DISETUJUI** · IMPLEMENTASI BELUM DILAKUKAN | 3.2.3 |
-| **T2** | Daftarkan `'service_categories' => 'Orders'` di `TABLE_OWNERS` pada `tests/Unit/Architecture/ModuleDependencyTest.php`. | **KEPUTUSAN DISETUJUI** · IMPLEMENTASI BELUM DILAKUKAN | 3.2.2 |
-| T3 | Daftarkan `OrdersServiceProvider` di `bootstrap/providers.php` (saat ini hanya `AppServiceProvider`). Tempat `Gate::policy`, `View::composer`, dan jadwal command. | OPEN | 3.2.2 |
-| T4 | Command terjadwal `orders:prune-orphan-photos` (butuh scheduler di server, terkait OD-27). | OPEN | 3.2.8 |
+| **T2** | Daftarkan `'service_categories' => 'Orders'` di `TABLE_OWNERS` pada `tests/Unit/Architecture/ModuleDependencyTest.php`. | **KEPUTUSAN DISETUJUI** · DIIMPLEMENTASIKAN di 3.2.2 (belum commit) | 3.2.2 |
+| **T3** | Daftarkan `OrdersServiceProvider` di `bootstrap/providers.php`. Tempat `Gate::policy`, `View::composer`, dan jadwal command. | **DISETUJUI** pemilik proyek. Provider didaftarkan di 3.2.2 (belum commit). View Composer diterapkan sesuai kebutuhan (3.2.2: tautan navigasi Orders untuk layout Customers, AR-2; 3.2.5: `customerDetailLinks`). `Gate::policy`/`OrderPolicy` ditambahkan pada slice yang membutuhkan (3.2.6). Scheduler diterapkan pada tahap yang sesuai; command terjadwal tetap butuh T4. | 3.2.2 |
+| T4 | Command terjadwal `orders:prune-orphan-photos` (butuh scheduler di server, terkait OD-27). | OPEN (tidak ikut disetujui bersama T3) | 3.2.8 |
 | T5 | Daftarkan tabel baru hasil keputusan 16 November di `TABLE_OWNERS` sebagai milik `Orders`: `order_priority_changes` (PRIO-1), `order_corrections` (G12), dan `order_device_accesses` (bila TS-2 disetujui). **Tidak tercakup T2.** | OPEN | 3.2.3 |
 
 Catatan penamaan: pada draft sebelumnya "T1" menggabungkan dua izin test arsitektur dan "T2"
 berarti pendaftaran provider. Penamaan dirapikan: T1 dan T2 di atas persis sesuai persetujuan
 16 November; provider menjadi T3, command terjadwal menjadi T4. Cakupan persetujuan tidak
-diperluas. Pemeriksaan file: `order_number_sequences` **sudah** ada di `TABLE_OWNERS`
-(`ModuleDependencyTest.php:61`) tetapi **belum** di `BRANCH_SCOPED_TABLES`
-(`BranchIsolationArchitectureTest.php:35-42`); `service_categories` belum ada di `TABLE_OWNERS`.
+diperluas. Pemeriksaan file (per 16 November, sebelum 3.2.2): `order_number_sequences` **sudah** ada
+di `TABLE_OWNERS` (`ModuleDependencyTest.php:61`) tetapi **belum** di `BRANCH_SCOPED_TABLES`
+(`BranchIsolationArchitectureTest.php:35-42`); saat itu `service_categories` belum ada di
+`TABLE_OWNERS` (kini sudah, lihat status T2 di bawah).
 Perubahan T1/T2 hanya menambah entri; tidak ada assertion yang dilemahkan atau dihapus. Status
-T1/T2: keputusan disetujui, file test **belum diubah**, test **belum dijalankan**.
+T1: keputusan disetujui, file test **belum diubah** (3.2.3). Status T2: entri `service_categories`
+**sudah ditambahkan** di `TABLE_OWNERS` pada 3.2.2 (tidak masuk `BRANCH_SCOPED_TABLES`), test lulus,
+belum commit. Status T3: disetujui; `OrdersServiceProvider` terdaftar di `bootstrap/providers.php`.
 
 ### 1.4 SUPERSEDED
 
@@ -370,7 +375,7 @@ Semua tabel baru milik Orders. FK `ON DELETE RESTRICT`. Tidak ada hapus fisik da
 
 | Tabel | Kolom | Constraint / index | Cabang |
 |---|---|---|---|
-| `service_categories` | `name` varchar(100), `is_active`, timestamps | `UNIQUE(name)` | Global (T2) |
+| `service_categories` | `name` varchar(100), `is_active`, timestamps | `UNIQUE(name)` (lihat catatan collation di bawah) | Global (T2) |
 | `order_number_sequences` | `branch_id`, `period` char(4), `last_number` unsigned int | `UNIQUE(branch_id, period)` | `BelongsToBranch` (T1) |
 | `orders` | `branch_id`, `order_number` varchar(20), `customer_id`, `service_category_id` NULL, `initial_need` text, `device_brand`, `device_model`, `complaint` text, `accessories` text (G6), `physical_condition` text (G6), `service_mode` NULL, `priority` default `normal`, `alt_phone` NULL, `alt_contact_name` NULL (G8), `service_status` default `baru_dicatat`, `submission_token` char(36), `received_by`, timestamps | `UNIQUE(order_number)`, `UNIQUE(submission_token)`, index `(branch_id, service_status)`, `(branch_id, priority, created_at)`, `(customer_id, created_at)` | `BelongsToBranch` |
 | `order_status_histories` | `order_id`, `from_status` NULL, `to_status`, `changed_by`, `note` NULL, `created_at` | index `(order_id, created_at)`; append-only | Ikut induk |
@@ -379,6 +384,15 @@ Semua tabel baru milik Orders. FK `ON DELETE RESTRICT`. Tidak ada hapus fisik da
 | **`order_priority_changes`** (PRIO-1) | `order_id`, `from_priority`, `to_priority`, `changed_by`, `created_at` | index `(order_id, created_at)`; append-only | Ikut induk (T5) |
 | **`order_corrections`** (G12) | `order_id`, `field` varchar(50), `old_value` text NULL, `new_value` text NULL, `reason` text, `corrected_by`, `created_at` | index `(order_id, created_at)`; append-only | Ikut induk (T5) |
 | **`order_device_accesses`** (G1, usulan TS-2) | `order_id`, `method` (G1a), `secret` text NULL (ciphertext), `recorded_by`, `cleared_at` NULL, timestamps; kolom referensi kunci per data bila opsi TS-2-C (§4.9) disetujui | `UNIQUE(order_id)`; model `$hidden = ['secret']` | Ikut induk (T5) |
+
+Catatan `service_categories.name` (3.2.2): keunikan nama mengikuti collation MySQL koneksi
+(`config/database.php`, default `utf8mb4_unicode_ci`), yang **tidak membedakan huruf besar/kecil dan
+aksen**. Akibatnya `Ganti Layar`, `ganti layar`, dan `GANTI LAYAR` dianggap sama; `Servis` dan `Sérvis`
+juga dianggap sama. Rule validasi `unique` memakai query ke database sehingga perilakunya sama dengan
+constraint. Spasi di awal/akhir dibuang dan spasi ganda dirapikan sebelum validasi. Nama kategori
+nonaktif tetap terkunci (tidak boleh dibuat ulang). Bila dua Admin menyimpan nama sama bersamaan,
+`UNIQUE` di database menjadi pengaman utama dan konflik dikembalikan sebagai error validasi (bukan
+HTTP 500). Collation **tidak diubah**; mengubahnya butuh persetujuan pemilik.
 
 Perubahan dibanding draft sebelumnya:
 - **Dihapus:** `orders.device_access_status` (D3/D15 SUPERSEDED).
@@ -415,7 +429,12 @@ AR-1/AR-2; nama kelas boleh berubah saat implementasi tanpa mengubah arah depend
   (`admin.pelanggan.riwayat`).
 - Tautan riwayat di detail pelanggan disuntikkan dari Orders: `OrdersServiceProvider` mendaftarkan
   `View::composer('admin.pelanggan.detail', …)` yang mengisi `$customerDetailLinks`; view Customers
-  hanya me-render `@foreach ($customerDetailLinks ?? [] as $link)` (T3).
+  hanya me-render `@foreach ($customerDetailLinks ?? [] as $link)` (T3, 3.2.5).
+- Navigasi sidebar layout Customers (3.2.2, AR-2): tautan Pesanan, Update Status, dan Kategori
+  Layanan disuntikkan `Orders/ViewComposers/CustomerLayoutNavigationComposer` (didaftarkan
+  `OrdersServiceProvider`) ke `admin.pelanggan.layout` sebagai `$moduleNavLinks` (array generik per
+  slot posisi: `after-dashboard`, `after-konsultasi`, `after-pelanggan`). View Customers tidak menyebut
+  nama route/URL/kelas Orders; dijaga `tests/Feature/Customers/CustomerViewsOrdersIndependenceTest.php`.
 - Aturan nomor WhatsApp (normalisasi, tampilan) ada di `App\Support\WhatsApp\WhatsAppNumber`, dipakai
   Customers dan Consultations. Customers memiliki `Customers/Queries/CustomersByPhone` (kandidat
   kecocokan persis `+62`, cek nomor sudah dipakai).
@@ -594,7 +613,7 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | AC-17 | Riwayat Teknisi: penugasan selesai tampil baca-saja; isi entri dan akses detail/foto/nilai setelah penugasan berakhir mengikuti G1b setelah diputuskan | D5; AT-16; G1b | 3.2.7 |
 | AC-18 | Admin cabang A tidak melihat pesanan, foto, riwayat, atau nilai akses cabang B | ADR §4.5; H1 | 3.2.5 |
 | AC-19 | `branch_id` dari input form ditolak/diabaikan | ADR §7.4 | 3.2.3 |
-| AC-20 | Kategori dinonaktifkan tanpa dihapus; pesanan lama tetap menampilkannya | §14.4.1 | 3.2.2 |
+| AC-20 | Kategori dinonaktifkan tanpa dihapus; pesanan lama tetap menampilkannya | §14.4.1 | 3.2.2 (bagian 1 terpenuhi); bagian 2 menunggu tabel `orders` (3.2.3) dan tampilan pesanan (3.2.5) |
 | AC-21 | Kebutuhan awal wajib walaupun kategori kosong | D12 | 3.2.4 |
 | AC-22 | Riwayat dari Orders; Customers tidak memakai kelas/route Orders; test arsitektur hijau | D10; AR-2 | 3.2.5 |
 | AC-23 | Semua test Customers 3.1 tetap ada; hanya ekspektasi format dan field konfirmasi yang disesuaikan | — | 3.2.1 |
@@ -691,7 +710,7 @@ pemilik** sebelum slice berikutnya. Migration development hanya setelah persetuj
 |---|---|---|---|
 | **3.2.0** | Hanya dokumentasi (dokumen ini + sinkronisasi OPEN-DECISIONS, ADR, MODULE-MAP, REQUIREMENT-MATRIX) | — | — |
 | **3.2.1** — **IMPLEMENTED** | `WhatsAppNumber`, `CustomersByPhone`; konfirmasi H3 (tambah) dan H3a (edit) di Pelanggan 3.1; migration data `+62`; penyesuaian test 3.1 | 05, 23, 29 (3.1), 45 | — (G3 FINAL; G3a tidak memblokir) |
-| **3.2.2** | `service_categories` + CRUD; kerangka `OrdersServiceProvider` | 20 | T2 (disetujui, belum diimplementasikan), **T3** |
+| **3.2.2** — **IMPLEMENTED, menunggu persetujuan final dan commit** | `service_categories` + CRUD; `OrdersServiceProvider` + composer navigasi Customers (AR-2) | 20 (bagian 1; bagian 2 → 3.2.3/3.2.5) | T2 (disetujui, diimplementasikan), T3 (disetujui) |
 | **3.2.3** | Skema: `order_number_sequences`, `orders`, `order_status_histories`, `order_assignments`, `order_photos`, `order_priority_changes`, `order_corrections`, `order_device_accesses`; enum, model, factory; `OrderNumberGenerator`; `DeviceAccessVault`; pendaftaran test arsitektur | 01, 02, 08, 19, 37, 54 | T1 (disetujui, belum diimplementasikan), **T5, G2, G6, G8, G1a, TS-1, TS-2** |
 | **3.2.4** | Form penerimaan: kandidat + ringkasan + 10 riwayat, profil baru + H3, `submission_token`, `OrderIntakeService` (foto + cleanup), input akses perangkat | 03, 06, 07, 09, 21, 25–27, 29–36, 39–43, 52 | (RP-1/RP-2 FINAL) |
 | **3.2.5** | Daftar & detail `admin/pesanan` dari DB; foto berlabel awal/tambahan; tambah foto; koreksi beralasan; lihat nilai akses (Admin); riwayat lengkap; composer tautan detail pelanggan | 04, 18, 22, 28, 46–51, 57 | **O5, G12a, G14a, TS-3** |

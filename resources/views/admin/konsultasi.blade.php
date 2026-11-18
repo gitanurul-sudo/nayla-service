@@ -25,6 +25,7 @@
                 <a href="{{ url('/admin/konsultasi') }}" class="nav-item active" aria-current="page"><i data-lucide="message-square" class="nav-icon"></i><span>Konsultasi</span></a>
                 <a href="{{ route('admin.update-status') }}" class="nav-item"><i data-lucide="refresh-cw" class="nav-icon"></i><span>Update Status</span></a>
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item"><i data-lucide="users-round" class="nav-icon"></i><span>Pelanggan</span></a>
+                <a href="{{ route('admin.kategori-layanan') }}" class="nav-item"><i data-lucide="tags" class="nav-icon"></i><span>Kategori Layanan</span></a>
                 <a href="{{ route('admin.laporan') }}" class="nav-item"><i data-lucide="chart-no-axes-column" class="nav-icon"></i><span>Laporan</span></a>
             </nav>
         </div>

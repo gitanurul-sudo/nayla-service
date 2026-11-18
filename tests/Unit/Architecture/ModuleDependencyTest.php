@@ -64,6 +64,8 @@ class ModuleDependencyTest extends TestCase
         'order_assignments' => 'Orders',
         'order_status_histories' => 'Orders',
         'device_handovers' => 'Orders',
+        // Kategori layanan global (T2, Fase 3.2.2; D6). Tidak termasuk BRANCH_SCOPED_TABLES.
+        'service_categories' => 'Orders',
         'diagnoses' => 'Diagnosis',
         'diagnosis_versions' => 'Diagnosis',
         'diagnosis_part_needs' => 'Diagnosis',

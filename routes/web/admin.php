@@ -4,6 +4,7 @@ use App\Modules\Consultations\Controllers\AdminConsultationController;
 use App\Modules\Customers\Controllers\CustomerController;
 use App\Modules\Orders\Controllers\OrderController;
 use App\Modules\Orders\Controllers\OrderStatusController;
+use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('customer')->name('pelanggan.edit');
     Route::put('/pelanggan/{customer}', [CustomerController::class, 'update'])
         ->whereNumber('customer')->name('pelanggan.update');
+
+    // Kategori layanan — data global lintas cabang, khusus Admin (SRS §14.4.1, D6).
+    // Sengaja tanpa route hapus: kategori dinonaktifkan agar riwayat pesanan tetap utuh.
+    Route::get('/kategori-layanan', [ServiceCategoryController::class, 'index'])
+        ->name('kategori-layanan');
+    Route::get('/kategori-layanan/tambah', [ServiceCategoryController::class, 'create'])
+        ->name('kategori-layanan.create');
+    Route::post('/kategori-layanan', [ServiceCategoryController::class, 'store'])
+        ->name('kategori-layanan.store');
+    Route::get('/kategori-layanan/{serviceCategory}/edit', [ServiceCategoryController::class, 'edit'])
+        ->whereNumber('serviceCategory')->name('kategori-layanan.edit');
+    Route::put('/kategori-layanan/{serviceCategory}', [ServiceCategoryController::class, 'update'])
+        ->whereNumber('serviceCategory')->name('kategori-layanan.update');
+    Route::patch('/kategori-layanan/{serviceCategory}/aktifkan', [ServiceCategoryController::class, 'activate'])
+        ->whereNumber('serviceCategory')->name('kategori-layanan.activate');
+    Route::patch('/kategori-layanan/{serviceCategory}/nonaktifkan', [ServiceCategoryController::class, 'deactivate'])
+        ->whereNumber('serviceCategory')->name('kategori-layanan.deactivate');
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');

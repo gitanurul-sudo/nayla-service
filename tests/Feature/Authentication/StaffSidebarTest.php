@@ -28,6 +28,7 @@ class StaffSidebarTest extends TestCase
             'admin laporan' => ['admin', '/admin/laporan'],
             'admin update-status' => ['admin', '/admin/update-status'],
             'admin konsultasi' => ['admin', '/admin/konsultasi'],
+            'admin kategori layanan' => ['admin', '/admin/kategori-layanan'],
             'teknisi dashboard' => ['teknisi', '/teknisi/dashboard'],
             'teknisi antrean' => ['teknisi', '/teknisi/antrean'],
             'teknisi riwayat' => ['teknisi', '/teknisi/riwayat'],

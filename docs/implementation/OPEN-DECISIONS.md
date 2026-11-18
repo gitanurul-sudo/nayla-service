@@ -59,7 +59,7 @@ pesanan yang sebagian masih OPEN.
 | OD-09 | OPEN | BISNIS | Klaim garansi lintas cabang? | ADR-001 §6.8 | Slice 7 (masa depan) | Tidak berdampak V1. |
 | OD-11 | OPEN | BISNIS | **Dasar tanggal Laba Kotor:** §15.3 "tanggal pesanan dinyatakan **selesai dikerjakan**" vs §16.13 tabel "Tanggal **pesanan selesai**" (yang menurut §7.1/FR-ADM-STS-11 berarti lunas + diserahkan). | §15.3, §16.13, AT-35; keputusan Fase 0 #7 | Slice 8 (dan kolom di Slice 5/6) | Usulan Fase 0: tanggal perbaikan teknis selesai (`technical_done_at`) karena §15.1 dan §15.3 konsisten menyebut "selesai dikerjakan". Belum disetujui. |
 | OD-13 | OPEN | TECH | Field estimasi teknisi (biaya sparepart, biaya jasa, total, durasi) — kolom di `diagnosis_versions` atau struktur lain. | §6.3.3 (OPEN-02 rancangan), TECH-03 | Slice 3 | Kolom `estimated_parts_cost`, `estimated_service_cost` (DECIMAL 12,2, nullable) + `estimated_duration` (teks) di `diagnosis_versions`; total dihitung, tidak disimpan. |
-| OD-15 | FINAL sebagian | BISNIS | **FINAL:** katalog kategori layanan boleh mulai kosong, diisi Admin lewat CRUD (D6). **OPEN:** daftar awal model HP dan kategori sparepart; perlu tidaknya seeder data awal. | OPEN-08, §14.4.1–§14.4.2, §16.17 | Slice 5 | Boleh mulai kosong (katalog bertahap, DEC-26). |
+| OD-15 | FINAL sebagian | BISNIS | **FINAL:** katalog kategori layanan boleh mulai kosong, diisi Admin lewat CRUD (D6); diimplementasikan di Fase 3.2.2 tanpa seeder (menunggu persetujuan final dan commit). **OPEN:** daftar awal model HP dan kategori sparepart; perlu tidaknya seeder data awal. | OPEN-08, §14.4.1–§14.4.2, §16.17 | Slice 5 | Boleh mulai kosong (katalog bertahap, DEC-26). |
 | OD-16 | OPEN | BISNIS | Supplier: master tabel atau teks bebas? (§16.9 "supplier jika tersedia") | §16.9 | Slice 5, 7 | Teks bebas opsional pada V1. |
 | OD-17 | OPEN | TECH | Stok rusak & stok dalam proses retur: kolom saldo terpisah atau diturunkan dari ledger. | §14.4.5, §16.9 | Slice 5, 7 | Ledger dengan "lokasi/status stok" (tersedia, rusak, retur) + saldo cache per status, dikunci saat mutasi. |
 | OD-18 | OPEN | BISNIS | Pilihan dropdown masa garansi per komponen (LCD standar 7 hari, bisa diperpanjang, mis. 30 hari). | §14.3.2, §16.11 | Slice 7 | — |
@@ -102,7 +102,7 @@ pesanan yang sebagian masih OPEN.
 | Wajib | `orders`, `payments`, `stock_movements`, `purchases`*, `supplier_returns`*, `consultations`, `order_number_sequences` (`UNIQUE(branch_id, period)`, OD-03) |
 | Nullable | `users` (Owner kelak tanpa cabang), `audit_logs` (aksi tanpa konteks cabang) |
 | Mewarisi dari induk (tanpa kolom) | `order_photos`, `order_assignments`, `order_status_histories`, `order_priority_changes`*, `order_corrections`*, `order_device_accesses`*, `order_publications`, `device_handovers`, `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions`, item pembelian/retur*, garansi* |
-| Global, tanpa `branch_id` | `customers` (OD-02), `service_categories`* (OD-07 bagian FINAL) |
+| Global, tanpa `branch_id` | `customers` (OD-02), `service_categories` (OD-07 bagian FINAL; nama final, migration Fase 3.2.2) |
 | Tergantung keputusan | `spare_parts` & saldo stok (OD-06), kategori sparepart & `device_models` (OD-07) |
 | Tidak perlu | tabel bawaan Laravel |
 

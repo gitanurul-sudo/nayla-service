@@ -7,7 +7,8 @@
   keputusan pemilik proyek Fase 0 s.d. 16 November 2026.
 - **Kondisi kode yang diaudit:** branch `refactor/modular-monolith`, dasar commit `08ce48b`
   (Fase 1.2), diperbarui per commit `dbfab56` (fondasi cabang Fase 2.1, Customers Fase 3.1) dan
-  Fase 3.2.1 (normalisasi nomor WhatsApp pelanggan).
+  Fase 3.2.1 (normalisasi nomor WhatsApp pelanggan), serta Fase 3.2.2 (kategori layanan; implemented,
+  menunggu persetujuan final dan commit).
 - **Aturan:** ID dan istilah mengikuti SRS. Bagian SRS yang tidak memiliki ID ditulis sebagai
   nomor bagian (mis. `§6.3.4`). Tidak ada requirement baru yang dikarang; hal yang belum jelas
   dirujuk ke `OPEN-DECISIONS.md` (kode `OD-xx`).
@@ -37,7 +38,8 @@ Ringkasan kondisi saat ini: backend nyata ada untuk Authentication & Authorizati
 fondasi cabang (Fase 2.1), profil pelanggan global (Fase 3.1), dan normalisasi nomor WhatsApp
 pelanggan + konfirmasi nomor bersama (Fase 3.2.1). Halaman Admin lain, Teknisi,
 dan tracking pelanggan masih memakai data dummy; form konsultasi publik memvalidasi input tetapi
-tidak menyimpan. Orders Fase 3.2 (3.2.2–3.2.8) baru berupa spesifikasi.
+tidak menyimpan. Orders Fase 3.2: kategori layanan (3.2.2) sudah diimplementasikan, menunggu
+persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 
 ---
 
@@ -162,7 +164,7 @@ tidak menyimpan. Orders Fase 3.2 (3.2.2–3.2.8) baru berupa spesifikasi.
 | FR-ADM-INV-09 | Harga modal ≠ biaya sparepart ke pelanggan | Sistem | Inventory, Diagnosis | — | Belum | `spare_parts.cost_price`, `quotes` | AT-31 | BELUM |
 | FR-ADM-INV-10 | Harga final per pesanan dinegosiasikan | Admin | Diagnosis | — | Belum | `quotes` | AT-10 | BELUM |
 | FR-ADM-INV-11 | Sparepart terpakai tidak dihapus, dinonaktifkan; import Excel → V2 | Admin | Inventory | Belum | Belum | `spare_parts.is_active`* | rencana | BELUM |
-| §14.4.1 (DEC-25) | Kategori Layanan & Kategori Sparepart terpisah, CRUD, nonaktifkan | Admin | Orders (layanan), Inventory (sparepart) | Belum | Belum | `service_categories`*, `spare_part_categories`* | rencana | Kategori layanan: SPESIFIKASI 3.2.2 (D6, global, boleh kosong; AC-20). Kategori sparepart: TERBLOKIR OD-07, OD-15 (bagian OPEN) |
+| §14.4.1 (DEC-25) | Kategori Layanan & Kategori Sparepart terpisah, CRUD, nonaktifkan | Admin | Orders (layanan), Inventory (sparepart) | Kategori layanan: ada (`admin.kategori-layanan`, 3.2.2). Sparepart: belum | Kategori layanan: ada (`ServiceCategoryController`, belum commit). Sparepart: belum | `service_categories` (migration 3.2.2, belum dijalankan di dev), `spare_part_categories`* | Kategori layanan: `tests/Feature/Orders/ServiceCategoryManagementTest.php` | Kategori layanan: IMPLEMENTED 3.2.2, menunggu persetujuan final dan commit (D6, global, boleh kosong; AC-20 bagian 1; bagian 2 menunggu tabel `orders`). Kategori sparepart: TERBLOKIR OD-07, OD-15 (bagian OPEN) |
 | §14.4.2 (DEC-26, DEC-27) | Data master minimal; stok awal 0; identifikasi baterai/LCD/konektor/tombol | Admin | Inventory | Belum | Belum | `spare_parts` | AT-26 | BELUM |
 | §14.4.3 (DEC-28) | Stok masuk hanya Admin; harga modal terkini = pembelian terakhir; snapshot tidak berubah | Admin | Purchases, Inventory | Belum | Belum | `purchases`*, `purchase_items`*, `stock_movements` | AT-27, AT-36 | BELUM |
 | §14.4.4 (DEC-29) | Pemakaian Admin/Teknisi; bertahap; banyak item; tidak bisa minus; anti double submit | Admin, Teknisi | Repairs → Inventory | Belum | Belum | `stock_movements` | AT-28, AT-29, AT-30 | BELUM |

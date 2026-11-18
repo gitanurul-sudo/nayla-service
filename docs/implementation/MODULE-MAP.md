@@ -185,7 +185,7 @@ route/controller · status.
 - **Status:** FRONTEND + validasi (validasi WA G3 IMPLEMENTED; data belum disimpan). Terblokir
   OD-10, OD-19 (OD-04 tidak memblokir V1).
 
-### 3.5 Orders — **FRONTEND SAJA (kode); spesifikasi Fase 3.2 menunggu persetujuan**
+### 3.5 Orders — **IMPLEMENTASI BERTAHAP (Slice 3.2.2 diimplementasikan; menunggu commit)**
 - **Tanggung jawab:** penerimaan perangkat, nomor nota, mode Ditunggu/Ditinggal, akses perangkat
   terenkripsi, foto per tahap, penugasan & prioritas, transisi status servis + riwayat,
   pembatalan, koreksi data penerimaan, riwayat servis pelanggan, serah terima, kategori layanan.
@@ -193,16 +193,21 @@ route/controller · status.
 - **Requirement:** FR-ADM-ORD-01..09, FR-ADM-STS-01, 08..12, FR-TEK-ANT-02/04/05, §7.1, §9.1,
   §14.2.1, §14.2.4–§14.2.6, §16.4, §16.10, §16.12, AT-02, AT-04, AT-05, AT-12, AT-15,
   AT-21..24.
-- **Kondisi sekarang:** `Orders\OrderController`, `Orders\OrderStatusController` hanya
-  mengembalikan view dummy; belum ada tabel, model, atau test Orders.
-- **Entitas (rencana Fase 3.2):** `service_categories`* (global, D6), `order_number_sequences`
+- **Kondisi sekarang:** `Orders\OrderController` dan `Orders\OrderStatusController` masih mengembalikan view dummy.
+  Slice 3.2.2 telah mengimplementasikan `ServiceCategoryController`, model `ServiceCategory`, `SaveServiceCategoryRequest`,
+  migration `service_categories`, factory, route Admin, Blade views, serta test terkait. `OrdersServiceProvider`
+  telah didaftarkan dan menyediakan navigasi Orders pada view Customers melalui View Composer dengan variabel generik.
+  Migration `service_categories` belum dijalankan pada database development. Implementasi alur pesanan dan entitas Orders
+  lainnya menunggu slice berikutnya.
+- **Entitas (rencana Fase 3.2):** `service_categories`* (global, D6; diimplementasikan pada Slice 3.2.2), `order_number_sequences`
   (ber-`branch_id`, `UNIQUE(branch_id, period)`, OD-03), `orders` (ber-`branch_id`; `priority` di
   sini — CR atas §8 tabel 7), `order_status_histories`, `order_assignments` (≤ 1 aktif),
   `order_photos` (+`is_initial`), `order_priority_changes`* (PRIO-1), `order_corrections`* (G12),
   `order_device_accesses`* (G1; rancangan tabel terpisah = TS-2 OPEN). `device_handovers` → Slice 6.
 - **Relasi:** → Customers, Users. Membaca fakta Diagnosis/Payments lewat `Orders/Contracts`.
-- **Route:** *ada* `GET /admin/pesanan` (`admin.pesanan`), `GET /admin/update-status`
-  (`admin.update-status`). Usulan: daftar lengkap di PHASE-3.2-ORDERS-SPEC.md §4–§5.
+- **Route:** tersedia `GET /admin/pesanan` (`admin.pesanan`), `GET /admin/update-status` (`admin.update-status`),
+  serta 7 route Kategori Layanan: daftar, tambah, simpan, edit, update, aktifkan, dan nonaktifkan (`admin.kategori-layanan.*`).
+  Seluruh route Kategori Layanan menggunakan middleware Admin.
 - **Service usulan:** `OrderIntakeService`, `OrderNumberGenerator`, `StatusTransitionService`,
   `AssignmentService` (SRS §2.3) + `PriorityService`, `OrderCorrectionService`,
   `OrderPhotoStorage`, `DeviceAccessVault` [R].
