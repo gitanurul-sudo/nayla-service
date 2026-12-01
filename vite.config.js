@@ -24,6 +24,7 @@ export default defineConfig({
                 // Halaman admin Nayla Service
                 'resources/css/admin-dashboard.css',
                 'resources/css/admin-pesanan.css',
+                'resources/css/admin-pesanan-form.css',
                 'resources/css/admin-pelanggan.css',
                 'resources/css/admin-laporan.css',
                 'resources/css/admin-update-status.css',

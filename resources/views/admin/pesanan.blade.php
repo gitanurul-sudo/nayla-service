@@ -135,14 +135,11 @@
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    class="add-button"
-                    id="addOrderButton">
-
+                {{-- Fase 3.2.4: penerimaan memakai form database (modal dummy tidak lagi dipakai). --}}
+                <a href="{{ route('admin.pesanan.create') }}" class="add-button">
                     <span>＋</span>
                     Tambah pesanan
-                </button>
+                </a>
 
             </section>
 
@@ -948,11 +945,6 @@ document.addEventListener('DOMContentLoaded', function () {
             showDetail(button.dataset.id);
         }
     });
-
-    document.getElementById('addOrderButton')
-        .addEventListener('click', function () {
-            openModal(addModal);
-        });
 
     document.querySelectorAll('[data-close-modal]')
         .forEach(button => {

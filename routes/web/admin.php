@@ -2,7 +2,9 @@
 
 use App\Modules\Consultations\Controllers\AdminConsultationController;
 use App\Modules\Customers\Controllers\CustomerController;
+use App\Modules\Orders\Controllers\CustomerServiceHistoryController;
 use App\Modules\Orders\Controllers\OrderController;
+use App\Modules\Orders\Controllers\OrderIntakeController;
 use App\Modules\Orders\Controllers\OrderStatusController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
@@ -25,6 +27,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
 
     Route::get('/pesanan', [OrderController::class, 'index'])
         ->name('pesanan');
+
+    // Penerimaan pesanan (Fase 3.2.4). Sengaja tanpa route edit: data penerimaan terkunci (G12).
+    Route::get('/pesanan/tambah', [OrderIntakeController::class, 'create'])
+        ->name('pesanan.create');
+    Route::post('/pesanan', [OrderIntakeController::class, 'store'])
+        ->name('pesanan.store');
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])
+        ->whereNumber('order')->name('pesanan.show');
+
+    // Riwayat servis profil — milik Orders, hanya cabang login (H1, H2).
+    Route::get('/pelanggan/{customer}/riwayat', CustomerServiceHistoryController::class)
+        ->whereNumber('customer')->name('pelanggan.riwayat');
 
     // Manajemen Pelanggan — data global lintas cabang, khusus Admin.
     // Sengaja tanpa route hapus: riwayat servis harus tetap terjaga.

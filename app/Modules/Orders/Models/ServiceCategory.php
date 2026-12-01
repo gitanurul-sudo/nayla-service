@@ -2,6 +2,7 @@
 
 namespace App\Modules\Orders\Models;
 
+use App\Modules\Orders\Queries\ActiveServiceCategories;
 use Database\Factories\ServiceCategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -54,6 +55,12 @@ class ServiceCategory extends Model
     public function deactivate(): void
     {
         $this->forceFill(['is_active' => false])->save();
+    }
+
+    /** Daftar kategori aktif di-cache; hapus cache setiap ada perubahan. */
+    protected static function booted(): void
+    {
+        static::saved(fn () => ActiveServiceCategories::forget());
     }
 
     protected static function newFactory(): ServiceCategoryFactory

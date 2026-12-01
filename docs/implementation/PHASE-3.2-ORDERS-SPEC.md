@@ -4,8 +4,10 @@
   (G11a, PRIO-1a, audit tanpa nilai, G1b, TS-2, ID kanonik), **menunggu review pemilik proyek**.
 - **Status implementasi:** 3.2.1 **IMPLEMENTED** (normalisasi WhatsApp, H3/H3a, migration data `+62`);
   3.2.2 **IMPLEMENTED** (commit `2a44ac5`; kategori layanan, T2, T3; AC-20 bagian kedua menunggu
-  tabel `orders`); 3.2.3 **IMPLEMENTED, menunggu persetujuan pemilik** (skema 8 tabel, enum, model,
-  `OrderNumberGenerator`, `DeviceAccessVault`, T1, T5; keputusan §1.1a); 3.2.4–3.2.8 belum diimplementasikan.
+  tabel `orders`); 3.2.3 **IMPLEMENTED** (`5bac028`; skema 8 tabel, enum, model, `OrderNumberGenerator`,
+  `DeviceAccessVault`, T1, T5; keputusan §1.1a); 3.2.4 **IMPLEMENTED, menunggu persetujuan** (form penerimaan,
+  kandidat + ringkasan + riwayat, H3, foto, idempotensi; nomor alternatif memakai aturan WA G3 [R]);
+  3.2.5–3.2.8 belum diimplementasikan.
 - **Pembaruan 1 Desember 2026:** usaha punya **3 toko** — data 3 cabang disiapkan (NS01 ITC, NS02
   Serpong, NS03 Cisauk); stok sparepart per cabang; retur ke supplier = tukar barang atau potong nota
   (lihat ADR-001 §8, OPEN-DECISIONS OD-06, OD-36).
@@ -729,8 +731,8 @@ pemilik** sebelum slice berikutnya. Migration development hanya setelah persetuj
 | **3.2.0** | Hanya dokumentasi (dokumen ini + sinkronisasi OPEN-DECISIONS, ADR, MODULE-MAP, REQUIREMENT-MATRIX) | — | — |
 | **3.2.1** — **IMPLEMENTED** | `WhatsAppNumber`, `CustomersByPhone`; konfirmasi H3 (tambah) dan H3a (edit) di Pelanggan 3.1; migration data `+62`; penyesuaian test 3.1 | 05, 23, 29 (3.1), 45 | — (G3 FINAL; G3a tidak memblokir) |
 | **3.2.2** — **IMPLEMENTED** (`2a44ac5`) | `service_categories` + CRUD; `OrdersServiceProvider` + composer navigasi Customers (AR-2) | 20 (bagian 1; bagian 2 → 3.2.3/3.2.5) | T2 (disetujui, diimplementasikan), T3 (disetujui) |
-| **3.2.3** — **IMPLEMENTED, menunggu persetujuan** | Skema: `order_number_sequences`, `orders`, `order_status_histories`, `order_assignments`, `order_photos`, `order_priority_changes`, `order_corrections`, `order_device_accesses`; enum, model, factory; `OrderNumberGenerator`; `DeviceAccessVault`; pendaftaran test arsitektur | 01, 02, 08, 19, 37, 54 | T1, T5, G2, G6, G8, G1a, TS-1, TS-2 — **semua FINAL** (1 Des 2026) |
-| **3.2.4** | Form penerimaan: kandidat + ringkasan + 10 riwayat, profil baru + H3, `submission_token`, `OrderIntakeService` (foto + cleanup), input akses perangkat | 03, 06, 07, 09, 21, 25–27, 29–36, 39–43, 52 | (RP-1/RP-2 FINAL) |
+| **3.2.3** — **IMPLEMENTED** (`5bac028`) | Skema: `order_number_sequences`, `orders`, `order_status_histories`, `order_assignments`, `order_photos`, `order_priority_changes`, `order_corrections`, `order_device_accesses`; enum, model, factory; `OrderNumberGenerator`; `DeviceAccessVault`; pendaftaran test arsitektur | 01, 02, 08, 19, 37, 54 | T1, T5, G2, G6, G8, G1a, TS-1, TS-2 — **semua FINAL** (1 Des 2026) |
+| **3.2.4** — **IMPLEMENTED, menunggu persetujuan** | Form penerimaan: kandidat + ringkasan + 10 riwayat, profil baru + H3, `submission_token`, `OrderIntakeService` (foto + cleanup), input akses perangkat | 03, 06, 07, 09, 21, 25–27, 29–36, 39–43, 52 | (RP-1/RP-2 FINAL) |
 | **3.2.5** | Daftar & detail `admin/pesanan` dari DB; foto berlabel awal/tambahan; tambah foto; koreksi beralasan; lihat nilai akses (Admin); riwayat lengkap; composer tautan detail pelanggan | 04, 18, 22, 28, 46–51, 57 | **O5, G12a, G14a, TS-3** |
 | **3.2.6** | `AssignmentService`, `StatusTransitionService` (termasuk hapus nilai akses saat terminal), `PriorityService` + histori, batal dengan alasan, `OrderPolicy` | 10–14, 38, 53 | **O8**; TS-2 (cara penghapusan, AC-53). **PRIO-1a** menghalangi penyelesaian slice, bukan awal pengerjaan (lihat catatan di bawah) |
 | **3.2.7** | Teknisi: antrean, detail baca-saja, lihat nilai akses saat penugasan aktif, riwayat baca-saja, kartu dashboard yang bisa dihitung | 15–17, 50, 51, 55 | **G1b** |

@@ -1,0 +1,120 @@
+/* Form penerimaan & detail pesanan (Fase 3.2.4). Melengkapi admin-pelanggan.css. */
+
+.intake-steps {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.intake-steps .is-current {
+    color: var(--gold);
+    font-weight: 600;
+}
+
+.lookup-form {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.lookup-form .form-field {
+    flex: 1 1 260px;
+    margin: 0;
+}
+
+.candidate-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.candidate-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .02);
+}
+
+.candidate-card.is-selected {
+    border-color: var(--gold);
+}
+
+.candidate-card h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.candidate-summary {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.history-table th,
+.history-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.history-table th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.history-table-wrap {
+    overflow-x: auto;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+}
+
+.form-grid .wide {
+    grid-column: 1 / -1;
+}
+
+.form-section-title {
+    margin: 22px 0 10px;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+
+.secret-field[hidden] {
+    display: none;
+}
+
+.form-hint {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media (max-width: 720px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .candidate-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
