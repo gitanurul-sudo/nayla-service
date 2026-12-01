@@ -4,7 +4,8 @@
   (G11a, PRIO-1a, audit tanpa nilai, G1b, TS-2, ID kanonik), **menunggu review pemilik proyek**.
 - **Status implementasi:** 3.2.1 **IMPLEMENTED** (normalisasi WhatsApp, H3/H3a, migration data `+62`);
   3.2.2 **IMPLEMENTED** (commit `2a44ac5`; kategori layanan, T2, T3; AC-20 bagian kedua menunggu
-  tabel `orders`); 3.2.3–3.2.8 belum diimplementasikan. Blocker 3.2.3 diputuskan 1 Desember 2026 (§1.1a).
+  tabel `orders`); 3.2.3 **IMPLEMENTED, menunggu persetujuan pemilik** (skema 8 tabel, enum, model,
+  `OrderNumberGenerator`, `DeviceAccessVault`, T1, T5; keputusan §1.1a); 3.2.4–3.2.8 belum diimplementasikan.
 - **Pembaruan 1 Desember 2026:** usaha punya **3 toko** — data 3 cabang disiapkan (NS01 ITC, NS02
   Serpong, NS03 Cisauk); stok sparepart per cabang; retur ke supplier = tukar barang atau potong nota
   (lihat ADR-001 §8, OPEN-DECISIONS OD-06, OD-36).
@@ -155,11 +156,11 @@ Semua dipilih pemilik sesuai rekomendasi [R] sebelumnya, ditinjau satu per satu.
 
 | ID | Isi | Status | Slice |
 |---|---|---|---|
-| **T1** | Tambah `order_number_sequences` ke `BRANCH_SCOPED_TABLES` di `tests/Unit/Architecture/BranchIsolationArchitectureTest.php`. | **KEPUTUSAN DISETUJUI** · IMPLEMENTASI BELUM DILAKUKAN | 3.2.3 |
+| **T1** | Tambah `order_number_sequences` ke `BRANCH_SCOPED_TABLES` di `tests/Unit/Architecture/BranchIsolationArchitectureTest.php`. | **KEPUTUSAN DISETUJUI** · DIIMPLEMENTASIKAN di 3.2.3 | 3.2.3 |
 | **T2** | Daftarkan `'service_categories' => 'Orders'` di `TABLE_OWNERS` pada `tests/Unit/Architecture/ModuleDependencyTest.php`. | **KEPUTUSAN DISETUJUI** · DIIMPLEMENTASIKAN di 3.2.2 (`2a44ac5`) | 3.2.2 |
 | **T3** | Daftarkan `OrdersServiceProvider` di `bootstrap/providers.php`. Tempat `Gate::policy`, `View::composer`, dan jadwal command. | **DISETUJUI** pemilik proyek. Provider didaftarkan di 3.2.2 (`2a44ac5`). View Composer diterapkan sesuai kebutuhan (3.2.2: tautan navigasi Orders untuk layout Customers, AR-2; 3.2.5: `customerDetailLinks`). `Gate::policy`/`OrderPolicy` ditambahkan pada slice yang membutuhkan (3.2.6). Scheduler diterapkan pada tahap yang sesuai; command terjadwal tetap butuh T4. | 3.2.2 |
 | T4 | Command terjadwal `orders:prune-orphan-photos` (butuh scheduler di server, terkait OD-27). | OPEN (tidak ikut disetujui bersama T3) | 3.2.8 |
-| T5 | Daftarkan tabel baru hasil keputusan 16 November di `TABLE_OWNERS` sebagai milik `Orders`: `order_priority_changes` (PRIO-1), `order_corrections` (G12), dan `order_device_accesses` (TS-2 FINAL). **Tidak tercakup T2.** | **DISETUJUI** 1 Des 2026 · IMPLEMENTASI BELUM DILAKUKAN | 3.2.3 |
+| T5 | Daftarkan tabel baru hasil keputusan 16 November di `TABLE_OWNERS` sebagai milik `Orders`: `order_priority_changes` (PRIO-1), `order_corrections` (G12), dan `order_device_accesses` (TS-2 FINAL). **Tidak tercakup T2.** | **DISETUJUI** 1 Des 2026 · DIIMPLEMENTASIKAN di 3.2.3 | 3.2.3 |
 
 Catatan penamaan: pada draft sebelumnya "T1" menggabungkan dua izin test arsitektur dan "T2"
 berarti pendaftaran provider. Penamaan dirapikan: T1 dan T2 di atas persis sesuai persetujuan
@@ -169,7 +170,7 @@ di `TABLE_OWNERS` (`ModuleDependencyTest.php:61`) tetapi **belum** di `BRANCH_SC
 (`BranchIsolationArchitectureTest.php:35-42`); saat itu `service_categories` belum ada di
 `TABLE_OWNERS` (kini sudah, lihat status T2 di bawah).
 Perubahan T1/T2 hanya menambah entri; tidak ada assertion yang dilemahkan atau dihapus. Status
-T1: keputusan disetujui, file test **belum diubah** (3.2.3). Status T2: entri `service_categories`
+T1: `order_number_sequences` ditambahkan ke `BRANCH_SCOPED_TABLES` di 3.2.3. Status T2: entri `service_categories`
 **sudah ditambahkan** di `TABLE_OWNERS` pada 3.2.2 (tidak masuk `BRANCH_SCOPED_TABLES`), test lulus,
 commit `2a44ac5`. Status T3: disetujui; `OrdersServiceProvider` terdaftar di `bootstrap/providers.php`.
 
@@ -728,7 +729,7 @@ pemilik** sebelum slice berikutnya. Migration development hanya setelah persetuj
 | **3.2.0** | Hanya dokumentasi (dokumen ini + sinkronisasi OPEN-DECISIONS, ADR, MODULE-MAP, REQUIREMENT-MATRIX) | — | — |
 | **3.2.1** — **IMPLEMENTED** | `WhatsAppNumber`, `CustomersByPhone`; konfirmasi H3 (tambah) dan H3a (edit) di Pelanggan 3.1; migration data `+62`; penyesuaian test 3.1 | 05, 23, 29 (3.1), 45 | — (G3 FINAL; G3a tidak memblokir) |
 | **3.2.2** — **IMPLEMENTED** (`2a44ac5`) | `service_categories` + CRUD; `OrdersServiceProvider` + composer navigasi Customers (AR-2) | 20 (bagian 1; bagian 2 → 3.2.3/3.2.5) | T2 (disetujui, diimplementasikan), T3 (disetujui) |
-| **3.2.3** | Skema: `order_number_sequences`, `orders`, `order_status_histories`, `order_assignments`, `order_photos`, `order_priority_changes`, `order_corrections`, `order_device_accesses`; enum, model, factory; `OrderNumberGenerator`; `DeviceAccessVault`; pendaftaran test arsitektur | 01, 02, 08, 19, 37, 54 | T1, T5, G2, G6, G8, G1a, TS-1, TS-2 — **semua FINAL** (1 Des 2026) |
+| **3.2.3** — **IMPLEMENTED, menunggu persetujuan** | Skema: `order_number_sequences`, `orders`, `order_status_histories`, `order_assignments`, `order_photos`, `order_priority_changes`, `order_corrections`, `order_device_accesses`; enum, model, factory; `OrderNumberGenerator`; `DeviceAccessVault`; pendaftaran test arsitektur | 01, 02, 08, 19, 37, 54 | T1, T5, G2, G6, G8, G1a, TS-1, TS-2 — **semua FINAL** (1 Des 2026) |
 | **3.2.4** | Form penerimaan: kandidat + ringkasan + 10 riwayat, profil baru + H3, `submission_token`, `OrderIntakeService` (foto + cleanup), input akses perangkat | 03, 06, 07, 09, 21, 25–27, 29–36, 39–43, 52 | (RP-1/RP-2 FINAL) |
 | **3.2.5** | Daftar & detail `admin/pesanan` dari DB; foto berlabel awal/tambahan; tambah foto; koreksi beralasan; lihat nilai akses (Admin); riwayat lengkap; composer tautan detail pelanggan | 04, 18, 22, 28, 46–51, 57 | **O5, G12a, G14a, TS-3** |
 | **3.2.6** | `AssignmentService`, `StatusTransitionService` (termasuk hapus nilai akses saat terminal), `PriorityService` + histori, batal dengan alasan, `OrderPolicy` | 10–14, 38, 53 | **O8**; TS-2 (cara penghapusan, AC-53). **PRIO-1a** menghalangi penyelesaian slice, bukan awal pengerjaan (lihat catatan di bawah) |

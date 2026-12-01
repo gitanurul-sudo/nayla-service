@@ -63,6 +63,10 @@ class ModuleDependencyTest extends TestCase
         'order_photos' => 'Orders',
         'order_assignments' => 'Orders',
         'order_status_histories' => 'Orders',
+        // T5 (Fase 3.2.3): histori prioritas (PRIO-1), koreksi (G12), akses perangkat (G1/TS-2-B).
+        'order_priority_changes' => 'Orders',
+        'order_corrections' => 'Orders',
+        'order_device_accesses' => 'Orders',
         'device_handovers' => 'Orders',
         // Kategori layanan global (T2, Fase 3.2.2; D6). Tidak termasuk BRANCH_SCOPED_TABLES.
         'service_categories' => 'Orders',

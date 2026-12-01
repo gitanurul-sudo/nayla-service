@@ -34,5 +34,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => StaffHome::url($request->user()));
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Nilai akses perangkat tidak boleh tersimpan di session flash (G1, spec 3.2 §4.6).
+        $exceptions->dontFlash(['device_access_secret']);
     })->create();

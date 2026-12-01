@@ -34,6 +34,8 @@ class BranchIsolationArchitectureTest extends TestCase
      */
     private const BRANCH_SCOPED_TABLES = [
         'orders',
+        // T1 (Fase 3.2.3): urutan nomor nota per cabang (OD-03).
+        'order_number_sequences',
         'payments',
         'stock_movements',
         'purchases',

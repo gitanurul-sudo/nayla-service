@@ -22,6 +22,7 @@
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>
+        <env name="DEVICE_SECRET_KEY" value="base64:GLIdMtv2qHjCUsCMgpa7ySO+etHYGQHA3C4yrUAE3TM=" force="true"/>
         <!-- Pengujian WAJIB memakai database terpisah. Kredensial ada di .env.testing. -->
         <!-- force="true" memastikan nilai ini mengalahkan .env development. -->
         <env name="DB_CONNECTION" value="mysql" force="true"/>
