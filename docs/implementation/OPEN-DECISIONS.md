@@ -53,7 +53,8 @@ pesanan yang sebagian masih OPEN.
 |---|---|---|---|---|---|---|
 | OD-04 | OPEN | BISNIS | Bagaimana konsultasi publik diarahkan ke cabang (pilih cabang, dibagi Admin, terlihat semua)? | ADR-001 §6.3 | Slice 2 | V1: satu cabang otomatis; pilihan cabang ditunda. |
 | OD-05 | OPEN | BISNIS | Apakah tracking publik menampilkan nama/alamat cabang? | ADR-001 §6.4 | Slice 4 | Tidak berdampak V1. |
-| OD-06 | OPEN | BISNIS | Katalog sparepart global dengan stok per cabang, atau sepenuhnya per cabang? Transfer stok antar-cabang? | ADR-001 §6.5 | Slice 5 | Tetapkan sebelum migration `spare_parts`. |
+| OD-06 | FINAL sebagian | BISNIS | **FINAL (1 Des 2026):** MVP stok sparepart **per cabang** (saldo dan mutasi stok wajib `branch_id`). **OPEN:** katalog sparepart global vs per cabang; transfer stok antar-cabang. | ADR-001 §6.5, §8 | Slice 5 | Katalog global + saldo per cabang (satu nama barang, stok terpisah tiap toko); transfer ditunda. Tetapkan sebelum migration `spare_parts`. |
+| OD-36 | FINAL | BISNIS | **Retur sparepart ke supplier (1 Des 2026):** penyelesaian retur ada dua pilihan — **tukar barang baru** (supplier mengganti barang) atau **potong nota** (uang kembali / pengurangan tagihan). Rancangan tabel dan alur stok = Slice 7. | Keputusan pemilik; ADR-001 §8 | Slice 7 | `supplier_returns.resolution` enum `tukar_barang` / `potong_nota`; stok retur mengikuti OD-17. |
 | OD-07 | FINAL sebagian | BISNIS | **FINAL:** kategori layanan global (D6). **OPEN:** kategori sparepart dan model HP — global atau per cabang? | ADR-001 §6.6 | Slice 5 | — |
 | OD-08 | OPEN | BISNIS | Permission Owner. | ADR-001 §6.7 | Tidak memblokir V1 | Ditunda sampai multi-cabang. |
 | OD-09 | OPEN | BISNIS | Klaim garansi lintas cabang? | ADR-001 §6.8 | Slice 7 (masa depan) | Tidak berdampak V1. |
@@ -210,8 +211,8 @@ sesudah migration:** ADR-001 §7.2.
 Referensi singkat agar tidak dibuka kembali: **OD-01, OD-02, OD-03, OD-22, OD-34, OD-35 (bagian D)**; keputusan FINAL Fase 3.2 (PHASE-3.2-ORDERS-SPEC.md §1.1–§1.3); DEC-01..DEC-34; OPEN-01/03/07/08/09 CLOSED untuk
 bisnis (§16.17); APPROVAL-01 (keputusan manual, tanpa token wajib); CONSULT-01; TECH-ACCOUNT-01;
 ARCH-01; Laba Kotor rumus (§15, hanya **tanggal** yang terbuka di OD-11); keputusan V1 pemilik
-(satu cabang, satu Admin, satu Teknisi, tanpa Owner, tanpa UI multi-cabang, login staf tidak
-ditampilkan publik, logout ke beranda); Quote di modul Diagnosis; serah terima & kategori layanan
+(satu cabang **aktif**, satu Admin, satu Teknisi, tanpa Owner, tanpa UI multi-cabang, login staf tidak
+ditampilkan publik, logout ke beranda; per 1 Des 2026 usaha punya 3 toko — NS02/NS03 disiapkan nonaktif, ADR-001 §8); Quote di modul Diagnosis; serah terima & kategori layanan
 di Orders; Dashboard Admin di Reports; Dashboard/Antrean Teknisi di Repairs.
 
 ## F. Rekomendasi historis — HISTORICAL / SUPERSEDED
@@ -224,7 +225,7 @@ ini dan sudah digantikan keputusan pemilik. Disimpan hanya sebagai jejak.
 | OD-02 | "Untuk V1 tidak berdampak; tetapkan sebelum migration `customers`." | SUPERSEDED | OD-02 FINAL (bagian D) |
 | OD-03 | Opsi (a) `NS-YYMM-0001` satu urutan global, reset bulanan. | SUPERSEDED | OD-03 FINAL: `NS01-YYMM-0001` per cabang |
 | OD-10 | Usulan Fase 0: konsultasi 1; penerimaan 1–5; diagnosis/proses/setelah 0–5; JPG/JPEG/PNG ≤ 5 MB; tanpa kompresi; tanpa penghapusan otomatis. | SUPERSEDED untuk foto penerimaan (D2, G14). Untuk bagian lain, rekomendasi aktif ada di bagian A. | OD-10 bagian A |
-| OD-12 | Simpan nomor + nama penerima alternatif opsional. | SUPERSEDED untuk nomor (D4). Nama = G8 OPEN. | OD-12 bagian A |
+| OD-12 | Simpan nomor + nama penerima alternatif opsional. | SUPERSEDED untuk nomor (D4). Nama = G8 FINAL (1 Des 2026). | OD-12 bagian A |
 | OD-14 | Cast `encrypted` (`APP_KEY`) + kolom metode/nilai di pesanan; pola sebagai urutan titik; audit "lihat" tanpa nilai; **penghapusan dalam transaksi serah terima**; larangan rotasi `APP_KEY` tanpa re-enkripsi. | SUPERSEDED. Pemicu penghapusan kini `selesai`/`dibatalkan` (G1). Aspek teknis dibahas ulang sebagai TS-1..3 (OPEN). | OD-14 bagian A; PHASE-3.2-ORDERS-SPEC.md §1.5 |
 | OD-14 | D3/D15 (Fase 3.2 draft): PIN/pola tidak disimpan, hanya status ketersediaan akses (empat nilai `device_access_status`). | SUPERSEDED | G1 (16 Nov 2026) |
 | OD-22 | Rekomendasi opsi (a). | Menjadi keputusan (bukan lagi rekomendasi) | OD-22 FINAL (bagian D) |

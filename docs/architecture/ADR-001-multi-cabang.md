@@ -390,3 +390,23 @@ Dua resolver terpisah di `app/Support`; aturannya tidak boleh dicampur dalam sat
    `$fillable`. Pengecualian hanya melalui daftar `BYPASS_EXCEPTIONS` beralasan di
    `tests/Unit/Architecture/BranchIsolationArchitectureTest.php`; pengecualian yang menyentuh tabel
    ber-cabang wajib membatasi `branch_id` secara eksplisit. Aturan ini ditegakkan oleh tes tersebut.
+
+## 8. Pembaruan 1 Desember 2026 — tiga toko
+
+Keputusan pemilik:
+
+1. Usaha punya **tiga toko**: NS01 `Nayla Service – Cabang ITC` (aktif), NS02 `Nayla Service – Cabang
+   Serpong`, NS03 `Nayla Service – Cabang Cisauk`.
+2. NS02 dan NS03 **dibuat nonaktif** lewat `php artisan nayla:branch-create KODE "Nama"` (data, bukan
+   migration; database test tetap hanya NS01). Alasan: `PublicBranchContext` gagal tertutup bila cabang
+   aktif ≠ 1, dan arah konsultasi publik per cabang (OD-04) belum diputuskan. Akun staf hanya dapat dibuat
+   di cabang aktif (`nayla:staff-create`), jadi staf NS02/NS03 menyusul saat aktivasi.
+3. Aktivasi NS02/NS03 = keputusan terpisah, sekaligus dengan OD-04 (pilih cabang di konsultasi), OD-05,
+   role Owner (OD-08), dan UI pindah cabang.
+4. **Stok sparepart per cabang** sejak MVP (OD-06 FINAL sebagian).
+5. **Retur ke supplier:** tukar barang baru atau potong nota (OD-36).
+6. Cache: setiap data ber-cabang yang di-cache wajib memakai `branch_id` di key (mis.
+   `branch:{id}:stock:...`); data global (kategori layanan) boleh key global dengan invalidasi saat simpan.
+
+Kondisi V1 §1 butir 1 dibaca sebagai "satu cabang **aktif**".
+
