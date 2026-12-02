@@ -82,6 +82,18 @@ class BranchIsolationArchitectureTest extends TestCase
             'reason' => 'Pelanggan melihat status bayar & sisa tagihan pesanannya sendiri setelah verifikasi cek status.',
             'branch_scoped' => true,
         ],
+        // Slice 9B (2 Des 2026, OD-09 keputusan 3a): klaim garansi lintas cabang. Nota asal hanya
+        // dicari untuk pelanggan yang sama & Selesai (kolom ringkas); item garansi & hitungan klaim
+        // dibaca dari semua cabang; klaim baru tetap ditulis di cabang staf.
+        // Diuji di Tests\Feature\Warranties\WarrantyClaimTest::test_cross_branch_claim_counts_everywhere_and_costs_the_working_branch.
+        'app/Modules/Orders/Queries/WarrantySourceLookup.php' => [
+            'reason' => 'Admin cabang lain mencari nota asal klaim garansi milik pelanggan yang sama (baca ringkas).',
+            'branch_scoped' => true,
+        ],
+        'app/Modules/Warranties/Queries/CrossBranchWarranty.php' => [
+            'reason' => 'Item garansi nota asal & hitungan Klaim ke-N dibaca dari semua cabang (baca saja).',
+            'branch_scoped' => true,
+        ],
         'app/Modules/Consultations/Console/PruneOrphanConsultationPhotosCommand.php' => [
             'reason' => 'Cek keberadaan path foto konsultasi di semua cabang sebelum menghapus file yatim.',
             'branch_scoped' => true,

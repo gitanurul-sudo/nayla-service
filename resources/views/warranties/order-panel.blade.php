@@ -13,7 +13,13 @@
     <section class="customers-card customer-form-card" id="garansi">
         @if ($claims->isNotEmpty())
             <p class="field-label">KLAIM GARANSI <span data-claim-badge>GARANSI</span> · NOTA ASAL
-                @if ($source)<a href="{{ route('admin.pesanan.show', $source) }}">{{ $source->order_number }}</a>@endif
+                @if ($source)
+                    @if ((int) $source->branch_id === $ownBranchId)
+                        <a href="{{ route('admin.pesanan.show', $source->id) }}">{{ $source->order_number }}</a>
+                    @else
+                        <span data-cross-branch-source>{{ $source->order_number }} (cabang {{ $source->branch?->code }})</span>
+                    @endif
+                @endif
             </p>
             @if ($errors->hasAny(['decision', 'decision_note']))
                 <div class="customer-alert" role="alert">{{ $errors->first('decision') ?: $errors->first('decision_note') }}</div>
@@ -66,7 +72,11 @@
                             <td>{{ $item->isActive() ? 'Aktif' : 'Habis' }}</td>
                             <td>
                                 @forelse ($claimHistory->where('warranty_item_id', $item->id) as $history)
-                                    <a href="{{ route('admin.pesanan.show', $history->claim_order_id) }}">Ke-{{ $history->claim_number }} ({{ $history->claimOrder->order_number }}, {{ mb_strtolower($history->decision->label()) }})</a><br>
+                                    @if ($history['branch_id'] === $ownBranchId)
+                                        <a href="{{ route('admin.pesanan.show', $history['claim_order_id']) }}">Ke-{{ $history['claim_number'] }} ({{ $history['order_number'] }}, {{ mb_strtolower($history['decision']->label()) }})</a><br>
+                                    @else
+                                        <span data-cross-branch-claim>Ke-{{ $history['claim_number'] }} ({{ $history['order_number'] }} · cabang {{ $history['branch_code'] }}, {{ mb_strtolower($history['decision']->label()) }})</span><br>
+                                    @endif
                                 @empty
                                     —
                                 @endforelse

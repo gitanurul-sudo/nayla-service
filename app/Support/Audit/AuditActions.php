@@ -34,6 +34,8 @@ final class AuditActions
         'report.exported' => 'Laporan keuangan diekspor (CSV)',
         'report.printed' => 'Laporan keuangan dicetak',
         'report.inventory_exported' => 'Laporan inventori diekspor (CSV)',
+        'branch.activated' => 'Cabang diaktifkan',
+        'branch.deactivated' => 'Cabang dinonaktifkan',
     ];
 
     /** @var array<string, string> */
@@ -47,6 +49,7 @@ final class AuditActions
         'warranty' => 'Garansi',
         'stock_transfer' => 'Transfer stok',
         'report' => 'Laporan',
+        'branch' => 'Cabang',
     ];
 
     public static function label(string $action): string

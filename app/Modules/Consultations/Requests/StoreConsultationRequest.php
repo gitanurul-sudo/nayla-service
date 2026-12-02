@@ -2,9 +2,11 @@
 
 namespace App\Modules\Consultations\Requests;
 
+use App\Support\Branches\PublicBranchContext;
 use App\Support\WhatsApp\WhatsAppNumber;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Validasi form konsultasi publik (SRS FR-PUB-02, §9.3).
@@ -28,7 +30,12 @@ class StoreConsultationRequest extends FormRequest
      */
     public function rules(): array
     {
+        // OD-04 (keputusan 1a): toko wajib dipilih bila cabang aktif > 1; hanya kode cabang aktif.
+        $codes = app(PublicBranchContext::class)->activeBranches()->pluck('code')->all();
+
         return [
+            'cabang' => [count($codes) > 1 ? 'required' : 'nullable', 'string', Rule::in($codes)],
+
             'nama' => ['required', 'string', 'max:100'],
 
             'whatsapp' => [
@@ -72,6 +79,8 @@ class StoreConsultationRequest extends FormRequest
         return [
             'whatsapp.required' => 'Nomor WhatsApp wajib diisi.',
             'whatsapp.max' => 'Nomor WhatsApp maksimal 20 karakter.',
+            'cabang.required' => 'Pilih toko Nayla Service yang ingin kamu hubungi.',
+            'cabang.in' => 'Toko yang dipilih tidak tersedia.',
         ];
     }
 }

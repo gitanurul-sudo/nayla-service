@@ -224,6 +224,58 @@ class WarrantyClaimTest extends TestCase
         $this->assertSame(0, WarrantyClaim::query()->count());
     }
 
+    /** Slice 9B (OD-09 keputusan 3a): klaim di cabang lain, Klaim ke-N semua cabang, biaya di cabang yang mengerjakan. */
+    public function test_cross_branch_claim_counts_everywhere_and_costs_the_working_branch(): void
+    {
+        $source = $this->completedOrder();
+        $item = WarrantyItem::query()->sole();
+        $foreignNota = $this->completedOrder(); // nota lain milik pelanggan lain
+
+        $serpong = Branch::factory()->create(['code' => 'NS02', 'name' => 'Nayla Serpong']);
+        $itcAdmin = $this->admin;
+        $this->admin = User::factory()->admin()->forBranch($serpong)->create();
+        $this->technician = User::factory()->teknisi()->forBranch($serpong)->create();
+        $this->actingAs($this->admin);
+        $this->post(route('admin.pembelian.store'), [
+            'purchased_on' => now('Asia/Jakarta')->toDateString(),
+            'items' => [['spare_part_id' => $this->lcd->id, 'quantity' => 2, 'unit_cost' => '470000']],
+            'submission_token' => (string) Str::uuid(),
+        ])->assertSessionHasNoErrors();
+
+        // Admin Serpong mencari nota ITC lewat nomor nota; nota cabang lain tetap tidak bisa dibuka.
+        $base = ['wa' => $source->customer->phone, 'customer' => $source->customer_id];
+        $this->get(route('admin.pesanan.show', $source))->assertNotFound();
+        $this->get(route('admin.pesanan.create', $base))->assertOk()->assertSee('data-warranty-lookup', false);
+        $this->get(route('admin.pesanan.create', $base + ['garansi_nota' => $foreignNota->order_number]))
+            ->assertOk()->assertSee('garansi-nota-error', false)->assertDontSee('data-intake-claim', false);
+        $this->get(route('admin.pesanan.create', $base + ['garansi_nota' => strtolower($source->order_number)]))
+            ->assertOk()->assertSee('KLAIM GARANSI · NOTA ASAL '.$source->order_number)
+            ->assertSee('data-cross-branch-source', false)->assertSee('Klaim ke-1');
+
+        $this->claim($source, [$item->id])->assertSessionHasNoErrors();
+        $claimOrder = Order::query()->whereNotNull('warranty_of_order_id')->sole();
+        $this->assertSame($serpong->id, (int) $claimOrder->branch_id);
+        $this->assertStringStartsWith('NS02-', $claimOrder->order_number);
+        $this->assertSame($serpong->id, (int) WarrantyClaim::query()->sole()->branch_id);
+        $this->get(route('admin.pesanan.show', $claimOrder))->assertOk()
+            ->assertSee($source->order_number.' (cabang NS01)')->assertSee('Klaim ke-1');
+
+        // Valid → gratis; sparepart & modal dari stok Serpong.
+        $claimOrder = $this->examine($claimOrder);
+        $this->post(route('admin.pesanan.klaim-garansi', $claimOrder), ['decision' => 'valid'])->assertSessionHasNoErrors();
+        $claimOrder = $this->repairAndReady($claimOrder->fresh());
+        $this->assertSame(0, app(Billing::class)->total($claimOrder));
+        $this->assertSame(470000, PartUsage::query()->where('order_id', $claimOrder->id)->sole()->unit_cost);
+
+        // Di ITC: riwayat klaim terlihat (tanpa tautan), dan klaim berikutnya = Klaim ke-2 (wajib alasan).
+        $this->admin = $itcAdmin;
+        $this->actingAs($itcAdmin);
+        $this->get(route('admin.pesanan.show', $source))->assertSee('data-cross-branch-claim', false)
+            ->assertSee('Ke-1 ('.$claimOrder->order_number.' · cabang NS02', false);
+        $this->claim($source, [$item->id])->assertSessionHasErrors('warranty_claim.exception_reason');
+        $this->assertSame(1, WarrantyClaim::query()->withoutGlobalScopes()->count());
+    }
+
     public function test_claim_decision_is_admin_of_branch_only(): void
     {
         $source = $this->completedOrder();

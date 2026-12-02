@@ -4,6 +4,7 @@ use App\Modules\Authentication\Middleware\EnsureUserHasRole;
 use App\Modules\Authentication\StaffHome;
 use App\Modules\Users\Console\CreateStaffUserCommand;
 use App\Modules\Users\Console\ResetStaffPasswordCommand;
+use App\Support\Branches\Console\ActivateBranchCommand;
 use App\Support\Branches\Console\CreateBranchCommand;
 use App\Support\Branches\Console\SetBranchAddressCommand;
 use App\Support\Branches\Middleware\EnsureStaffBranch;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ResetStaffPasswordCommand::class,
         CreateBranchCommand::class,
         SetBranchAddressCommand::class,
+        ActivateBranchCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([

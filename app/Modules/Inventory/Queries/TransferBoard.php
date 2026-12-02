@@ -32,6 +32,16 @@ final class TransferBoard
         return StockTransfer::query()->where('to_branch_id', $this->staff->id());
     }
 
+    /**
+     * Jumlah transfer dalam perjalanan dari/ke cabang (cek nonaktifkan cabang, CLI; hanya angka).
+     */
+    public function inTransitInvolving(int $branchId): int
+    {
+        return StockTransfer::query()->where('status', TransferStatus::DalamPerjalanan)
+            ->where(fn (Builder $q) => $q->where('from_branch_id', $branchId)->orWhere('to_branch_id', $branchId))
+            ->count();
+    }
+
     /** @return Collection<int, StockTransfer> */
     public function pending(Builder $query): Collection
     {

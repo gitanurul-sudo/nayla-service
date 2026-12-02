@@ -3,7 +3,7 @@
     $needsException = $claimItems->contains(fn ($item) => \App\Modules\Warranties\Queries\WarrantyBoard::nextClaimNumber($item) > 1);
 @endphp
 <div class="shared-phone-warning" data-intake-claim>
-    <p class="form-section-title">KLAIM GARANSI · NOTA ASAL {{ $warrantyOf->order_number }}</p>
+    <p class="form-section-title">KLAIM GARANSI · NOTA ASAL {{ $warrantyOf->order_number }}@if ((int) $warrantyOf->branch_id !== (int) auth()->user()->branch_id) <span data-cross-branch-source>(cabang {{ $warrantyOf->branch?->code }} · biaya sparepart ditanggung cabang ini)</span>@endif</p>
     @error('warranty_of_order_id') <p class="field-error">{{ $message }}</p> @enderror
     @error('warranty_claim.items') <p class="field-error">{{ $message }}</p> @enderror
     @if ($claimItems->isEmpty())

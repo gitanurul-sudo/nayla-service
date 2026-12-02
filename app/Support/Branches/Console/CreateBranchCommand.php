@@ -10,9 +10,8 @@ use Illuminate\Validation\Rule;
 /**
  * Provisioning cabang tambahan (keputusan pemilik 1 Des 2026, ADR-001 §8).
  *
- * Cabang selalu dibuat NONAKTIF: PublicBranchContext gagal tertutup bila cabang
- * aktif ≠ 1, dan arah konsultasi publik per cabang (OD-04) belum diputuskan.
- * Aktivasi = keputusan terpisah. Cabang yang sudah ada tidak pernah ditimpa.
+ * Cabang selalu dibuat NONAKTIF. Aktivasi = langkah terpisah lewat `nayla:branch-activate`
+ * (Slice 9B: wajib alamat + Admin aktif). Cabang yang sudah ada tidak pernah ditimpa.
  */
 class CreateBranchCommand extends Command
 {

@@ -155,14 +155,42 @@ class ConsultationFlowTest extends TestCase
         $this->assertSame(5, Consultation::query()->forPublicBranch()->count());
     }
 
-    // ---- OD-04 V1: gagal tertutup bila bukan tepat satu cabang aktif -----------
+    // ---- OD-04 (keputusan 1a): pilih toko bila cabang aktif > 1 ---------------
 
-    public function test_submission_fails_closed_when_more_than_one_branch_is_active(): void
+    public function test_single_active_branch_hides_picker_and_auto_assigns(): void
     {
-        Branch::factory()->create();
+        Branch::factory()->inactive()->create(['code' => 'NS09', 'name' => 'Nayla Tutup']);
 
-        $this->submit()->assertStatus(503);
+        $this->get('/')->assertOk()->assertDontSee('data-branch-picker', false)->assertDontSee('Nayla Tutup');
+        $this->submit(['cabang' => 'NS09'])->assertSessionHasErrors('cabang');
+        $this->submit()->assertRedirect(route('customer.konsultasi.sukses'));
+        $this->assertSame(1, (int) Consultation::query()->withoutGlobalScopes()->value('branch_id'));
+    }
+
+    public function test_customer_must_choose_an_active_store_when_several_are_open(): void
+    {
+        $serpong = Branch::factory()->create(['code' => 'NS02', 'name' => 'Nayla Serpong']);
+        $serpong->forceFill(['address' => 'Jl. Raya Serpong 12'])->save();
+        Branch::factory()->inactive()->create(['code' => 'NS03', 'name' => 'Nayla Cisauk']);
+
+        $this->get('/')->assertOk()->assertSee('data-branch-picker', false)
+            ->assertSee('Nayla Serpong — Jl. Raya Serpong 12')->assertDontSee('Nayla Cisauk');
+
+        $this->submit()->assertSessionHasErrors('cabang');
+        $this->submit(['cabang' => 'NS03'])->assertSessionHasErrors('cabang');
+        $this->submit(['cabang' => (string) $serpong->id])->assertSessionHasErrors('cabang');
         $this->assertSame(0, Consultation::query()->withoutGlobalScopes()->count());
+
+        $this->submit(['cabang' => 'NS02'])->assertRedirect(route('customer.konsultasi.sukses'));
+        $consultation = Consultation::query()->withoutGlobalScopes()->sole();
+        $this->assertSame($serpong->id, (int) $consultation->branch_id);
+        $this->assertStringStartsWith('KS-NS02-', $consultation->code);
+
+        // Admin toko terpilih melihatnya; Admin ITC tidak.
+        $this->actingAs(User::factory()->admin()->forBranch($serpong)->create());
+        $this->get(route('admin.konsultasi'))->assertSee($consultation->code);
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get(route('admin.konsultasi'))->assertDontSee($consultation->code);
     }
 
     // ---- Admin: daftar, kartu, filter (FR-ADM-CON-01/02, §16.8) ----------------

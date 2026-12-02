@@ -7,6 +7,7 @@ use App\Modules\Orders\Enums\PhotoStage;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Events\OrderReceived;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Orders\Queries\WarrantySourceLookup;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
@@ -114,7 +115,8 @@ class OrderIntakeService
     }
 
     /**
-     * Nota asal klaim garansi: cabang ini (scope), pelanggan sama, sudah Selesai (Slice 7B, OD-09).
+     * Nota asal klaim garansi: pelanggan sama, sudah Selesai, bukan nota klaim — boleh cabang lain
+     * (Slice 9B, OD-09 keputusan 3a). Nota klaim tetap dibuat di cabang staf.
      */
     private function warrantySource(?int $orderId, ?int $customerId): ?Order
     {
@@ -122,13 +124,9 @@ class OrderIntakeService
             return null;
         }
 
-        $source = Order::query()->whereKey($orderId)->first();
-        if ($source === null || $source->service_status !== ServiceStatus::Selesai || $source->customer_id !== $customerId) {
-            throw ValidationException::withMessages(['warranty_of_order_id' => 'Nota asal klaim harus pesanan Selesai milik pelanggan yang sama di cabang ini.']);
-        }
-
-        if ($source->warranty_of_order_id !== null) {
-            throw ValidationException::withMessages(['warranty_of_order_id' => 'Klaim dibuat dari nota asal, bukan dari nota klaim.']);
+        $source = $customerId !== null ? app(WarrantySourceLookup::class)->byId($orderId, $customerId) : null;
+        if ($source === null) {
+            throw ValidationException::withMessages(['warranty_of_order_id' => 'Nota asal klaim harus pesanan Selesai milik pelanggan yang sama (bukan nota klaim).']);
         }
 
         return $source;

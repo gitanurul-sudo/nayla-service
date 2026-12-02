@@ -5,7 +5,6 @@ namespace App\Modules\Warranties\Queries;
 use App\Modules\Inventory\Models\SparePart;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Repairs\Models\PartUsage;
-use App\Modules\Warranties\Enums\ClaimDecision;
 use App\Modules\Warranties\Models\WarrantyItem;
 use Illuminate\Support\Collection;
 
@@ -47,20 +46,20 @@ final class WarrantyBoard
         return $rows;
     }
 
-    /** @return Collection<int, WarrantyItem> */
+    /**
+     * Item garansi sebuah nota + hitungan klaim SEMUA cabang (Slice 9B, OD-09 3a). Nota asal wajib
+     * sudah divalidasi pemanggil (nota cabang ini, atau lewat WarrantySourceLookup).
+     *
+     * @return Collection<int, WarrantyItem>
+     */
     public function itemsFor(int $orderId): Collection
     {
-        return WarrantyItem::query()->where('order_id', $orderId)
-            ->withCount(['claims as counted_claims' => fn ($q) => $q->where('decision', '!=', ClaimDecision::TidakValid->value)])
-            ->orderBy('id')->get();
+        return app(CrossBranchWarranty::class)->items($orderId);
     }
 
-    /** Klaim ke-N berikutnya untuk item ini (klaim tidak valid tidak dihitung). */
+    /** Klaim ke-N berikutnya untuk item ini, dihitung semua cabang (klaim tidak valid tidak dihitung). */
     public static function nextClaimNumber(WarrantyItem $item): int
     {
-        $counted = $item->counted_claims
-            ?? $item->claims()->where('decision', '!=', ClaimDecision::TidakValid->value)->count();
-
-        return 1 + (int) $counted;
+        return 1 + (int) ($item->counted_claims ?? CrossBranchWarranty::countedClaims((int) $item->getKey()));
     }
 }

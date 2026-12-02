@@ -14,7 +14,8 @@ use Throwable;
 /**
  * Simpan konsultasi publik (FR-PUB-03, FR-PUB-06; OD-04, OD-10(4)).
  *
- * - Cabang dari PublicBranchContext (gagal tertutup 503 bila bukan tepat 1 aktif).
+ * - Cabang dari PublicBranchContext: toko pilihan pelanggan (cabang aktif > 1) atau satu-satunya
+ *   cabang aktif; tanpa keduanya gagal tertutup 503.
  * - Tidak membuat pelanggan/pesanan (FR-PUB-06).
  * - Foto: disk privat, nama uuid + ekstensi hasil deteksi; transaksi gagal → file dihapus.
  */

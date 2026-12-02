@@ -72,12 +72,17 @@ class StaffProvisioningBranchTest extends TestCase
         $this->provisionFails(['--branch' => 'ns01'], 'Cabang dengan kode "ns01" tidak ditemukan');
     }
 
-    /** P3 */
-    public function test_p3_inactive_branch_code_fails(): void
+    /** P3 (Slice 9B): akun boleh disiapkan untuk cabang nonaktif, tapi belum bisa masuk sampai cabang aktif. */
+    public function test_p3_inactive_branch_code_prepares_account_that_cannot_log_in(): void
     {
-        Branch::factory()->inactive()->create(['code' => 'NS02']);
+        $branch = Branch::factory()->inactive()->create(['code' => 'NS02']);
 
-        $this->provisionFails(['--branch' => 'NS02'], 'Cabang NS02 nonaktif');
+        $this->provision('serpong@contoh.test', ['--branch' => 'NS02'])->expectsOutputToContain('(cabang NS02)')->assertSuccessful();
+        $user = User::sole();
+        $this->assertSame($branch->id, $user->branch_id);
+
+        $this->actingAs($user)->get(route('admin.dashboard'))->assertRedirect();
+        $this->assertGuest();
     }
 
     /** P4 */

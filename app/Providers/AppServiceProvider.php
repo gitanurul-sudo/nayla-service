@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Branches\PublicBranchContext;
 use App\Support\Branches\SystemBranchContext;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -13,6 +14,8 @@ class AppServiceProvider extends ServiceProvider
         // Konteks cabang sistem menyimpan status selama run(); scoped agar
         // tidak bocor antar request/job (ADR-001 §7.3 C, §7.4).
         $this->app->scoped(SystemBranchContext::class);
+        // Pilihan toko pelanggan (OD-04) berlaku untuk satu request saja.
+        $this->app->scoped(PublicBranchContext::class);
     }
 
     public function boot(): void

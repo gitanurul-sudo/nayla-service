@@ -3,10 +3,12 @@
 namespace App\Modules\Consultations;
 
 use App\Modules\Consultations\Console\PruneOrphanConsultationPhotosCommand;
+use App\Support\Branches\PublicBranchContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -29,6 +31,11 @@ class ConsultationsServiceProvider extends ServiceProvider
                 (int) config('consultations.throttle.decay_minutes'),
                 (int) config('consultations.throttle.max_attempts'),
             )->by('consultation|'.$request->ip());
+        });
+
+        // OD-04: daftar toko aktif untuk pilihan di form konsultasi publik.
+        View::composer('customer.sections.konsultasi', function ($view): void {
+            $view->with('consultationBranches', app(PublicBranchContext::class)->activeBranches());
         });
 
         if ($this->app->runningInConsole()) {

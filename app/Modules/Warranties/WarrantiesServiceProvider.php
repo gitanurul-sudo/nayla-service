@@ -5,7 +5,9 @@ namespace App\Modules\Warranties;
 use App\Modules\Orders\Events\DeviceHandedOver;
 use App\Modules\Orders\Events\OrderReceived;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Orders\Queries\WarrantySourceLookup;
 use App\Modules\Warranties\Models\WarrantyClaim;
+use App\Modules\Warranties\Queries\CrossBranchWarranty;
 use App\Modules\Warranties\Queries\WarrantyBoard;
 use App\Modules\Warranties\Services\ClaimService;
 use App\Modules\Warranties\Services\WarrantyRecorder;
@@ -40,16 +42,18 @@ class WarrantiesServiceProvider extends ServiceProvider
                 return;
             }
 
-            $claims = WarrantyClaim::query()->where('claim_order_id', $order->getKey())
-                ->with(['item:id,order_id,label,days,ends_on', 'decider:id,name'])->orderBy('id')->get();
+            // Slice 9B (OD-09 3a): item & nota asal boleh di cabang lain, dibaca lewat jalur lintas cabang.
+            $cross = app(CrossBranchWarranty::class);
+            $claims = WarrantyClaim::query()->where('claim_order_id', $order->getKey())->with('decider:id,name')->orderBy('id')->get();
+            $items = $cross->itemsByIds($claims->pluck('warranty_item_id')->map(fn ($id) => (int) $id)->all());
+            $claims->each(fn (WarrantyClaim $claim) => $claim->setRelation('item', $items->get($claim->warranty_item_id)));
 
             $view->with([
                 'claims' => $claims,
-                'source' => $order->warranty_of_order_id !== null ? $order->warrantyOf()->first(['id', 'order_number']) : null,
+                'source' => $order->warranty_of_order_id !== null ? app(WarrantySourceLookup::class)->summary((int) $order->warranty_of_order_id) : null,
                 'warrantyItems' => $order->warranty_of_order_id === null ? app(WarrantyBoard::class)->itemsFor((int) $order->getKey()) : collect(),
-                'claimHistory' => WarrantyClaim::query()
-                    ->whereIn('warranty_item_id', fn ($q) => $q->select('id')->from('warranty_items')->where('order_id', $order->getKey()))
-                    ->with('claimOrder:id,order_number')->orderBy('id')->get(['id', 'claim_order_id', 'warranty_item_id', 'claim_number', 'decision']),
+                'claimHistory' => $order->warranty_of_order_id === null ? $cross->history((int) $order->getKey()) : collect(),
+                'ownBranchId' => (int) $order->branch_id,
             ]);
         });
 

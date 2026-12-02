@@ -78,6 +78,22 @@
                     Lihat Semua Riwayat
                 </a>
             </p>
+
+            {{-- Slice 9B (OD-09 3a): klaim garansi dari nota cabang mana pun milik pelanggan ini. --}}
+            @unless ($warrantyOf)
+                <form method="GET" action="{{ route('admin.pesanan.create') }}" class="lookup-form" style="margin-top:12px" data-warranty-lookup>
+                    <input type="hidden" name="wa" value="{{ $rawPhone }}">
+                    <input type="hidden" name="customer" value="{{ $selected->id }}">
+                    <label for="garansi_nota" class="sr-only">Nomor nota asal</label>
+                    <input type="text" id="garansi_nota" name="garansi_nota" maxlength="30" value="{{ $warrantyNumber }}"
+                           placeholder="Klaim garansi: nomor nota asal (cabang mana pun)"
+                           @if ($warrantyNotFound) aria-invalid="true" aria-describedby="garansi-nota-error" @endif>
+                    <button type="submit" class="customer-btn ghost">Cari Nota</button>
+                </form>
+                @if ($warrantyNotFound)
+                    <p class="field-error" id="garansi-nota-error">Nota {{ $warrantyNumber }} tidak ditemukan untuk pelanggan ini, belum Selesai, atau nota klaim.</p>
+                @endif
+            @endunless
         </section>
     @endif
 

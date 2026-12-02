@@ -282,8 +282,11 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **Keputusan (2 Des 2026):** 1a pilih toko di form konsultasi; 2a harga modal ikut transfer; 3a klaim
   garansi lintas cabang; 4a aktivasi via artisan, role Owner = slice terpisah (sebelum/bersama hardening).
 - **9A (selesai):** transfer stok kirim → terima / batal, form "Bagi stok" banyak tujuan, audit.
-- **9B:** pilihan toko publik (OD-04), klaim garansi lintas cabang (OD-09), `nayla:branch-activate` /
-  `nayla:branch-deactivate`.
+- **9B (selesai):** pilihan toko publik (OD-04), klaim garansi lintas cabang (OD-09),
+  `nayla:branch-activate NSdd [--deactivate]` dengan syarat (alamat, Admin aktif, tanpa pesanan berjalan /
+  transfer dalam perjalanan).
+- **Langkah aktivasi NS02/NS03:** `nayla:branch-address` → `nayla:staff-create` (Admin, + Teknisi) →
+  `nayla:branch-activate`.
 - **10:** role Owner (laporan gabungan, pindah cabang, kelola staf, aktivasi dari web).
 
 ### 2.10 — Hardening

@@ -7,7 +7,9 @@ use App\Support\Branches\Exceptions\ProvisioningBranchUnavailable;
 /**
  * Konteks sistem/CLI untuk provisioning akun staf (ADR-001 §7.3 C).
  *
- * - Dengan kode eksplisit: kode harus ditemukan (persis) dan cabangnya aktif.
+ * - Dengan kode eksplisit: kode harus ditemukan (persis). Cabang NONAKTIF diizinkan (Slice 9B):
+ *   akun disiapkan sebelum `nayla:branch-activate` (yang mewajibkan Admin aktif); staf cabang
+ *   nonaktif tetap ditolak saat login (StaffBranchContext) sampai cabang diaktifkan.
  * - Tanpa kode: satu-satunya cabang aktif; 0 atau lebih dari 1 → gagal tertutup.
  * - Dipanggil sebelum akun dibuat, sehingga kegagalan berarti tidak ada akun.
  *
@@ -30,10 +32,6 @@ final class ProvisioningBranchResolver
         // Perbandingan ketat di PHP: collation MySQL tidak peka huruf besar/kecil.
         if ($branch === null || $branch->code !== $code) {
             throw new ProvisioningBranchUnavailable("Cabang dengan kode \"{$code}\" tidak ditemukan. Akun tidak dibuat.");
-        }
-
-        if (! $branch->is_active) {
-            throw new ProvisioningBranchUnavailable("Cabang {$branch->code} nonaktif. Akun tidak dibuat.");
         }
 
         return $branch;

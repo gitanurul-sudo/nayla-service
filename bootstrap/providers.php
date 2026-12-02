@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Consultations\ConsultationsServiceProvider;
+use App\Modules\Inventory\InventoryServiceProvider;
 use App\Modules\Orders\OrdersServiceProvider;
 use App\Modules\Payments\PaymentsServiceProvider;
 use App\Modules\Purchases\PurchasesServiceProvider;
@@ -13,6 +14,7 @@ use App\Providers\AppServiceProvider;
 return [
     AppServiceProvider::class,
     OrdersServiceProvider::class,
+    InventoryServiceProvider::class,
     ConsultationsServiceProvider::class,
     TrackingServiceProvider::class,
     PurchasesServiceProvider::class,

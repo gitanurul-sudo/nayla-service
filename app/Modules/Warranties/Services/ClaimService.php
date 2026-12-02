@@ -12,7 +12,7 @@ use App\Modules\Orders\Models\Order;
 use App\Modules\Users\Models\User;
 use App\Modules\Warranties\Enums\ClaimDecision;
 use App\Modules\Warranties\Models\WarrantyClaim;
-use App\Modules\Warranties\Models\WarrantyItem;
+use App\Modules\Warranties\Queries\CrossBranchWarranty;
 use App\Modules\Warranties\Queries\WarrantyBoard;
 use App\Support\Audit\SecurityAudit;
 use Illuminate\Support\Facades\DB;
@@ -22,8 +22,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Klaim garansi (§14.3.5 DEC-23, §16.11; AT-25; keputusan 7-4a, 7-5a; OD-09).
  *
- * - Klaim = pesanan baru tertaut nota asal (cabang sama). Item yang diklaim wajib milik nota asal
- *   dan masih berlaku. Klaim ke-N per item; default 1x — klaim ke-2 dst. wajib alasan pengecualian.
+ * - Klaim = pesanan baru tertaut nota asal — boleh dari cabang lain (Slice 9B, OD-09 3a); nota klaim &
+ *   biaya sparepart ada di cabang yang mengerjakan. Item yang diklaim wajib milik nota asal dan masih
+ *   berlaku. Klaim ke-N per item dihitung semua cabang; klaim ke-2 dst. wajib alasan pengecualian.
  * - Valid → penawaran Rp 0 otomatis disetujui → Dalam Perbaikan; stok & modal sparepart pengganti
  *   tetap tercatat lewat alur pemakaian biasa. Tidak valid → servis berbayar biasa atau batal.
  */
@@ -38,6 +39,7 @@ class ClaimService
     public function __construct(
         private readonly QuoteWorkflow $quotes,
         private readonly SecurityAudit $audit,
+        private readonly CrossBranchWarranty $warranty,
     ) {}
 
     /** Listener OrderReceived — di dalam transaksi penerimaan pesanan. */
@@ -51,8 +53,8 @@ class ClaimService
         $ids = array_values(array_unique(array_map('intval', (array) ($event->warrantyClaim['items'] ?? []))));
         $reason = trim((string) ($event->warrantyClaim['exception_reason'] ?? ''));
 
-        $items = WarrantyItem::query()->where('order_id', $order->warranty_of_order_id)->whereKey($ids)
-            ->lockForUpdate()->get();
+        // Nota asal sudah divalidasi OrderIntakeService (pelanggan sama, Selesai) — boleh cabang lain.
+        $items = $ids === [] ? collect() : $this->warranty->items((int) $order->warranty_of_order_id, $ids, lock: true);
 
         if ($ids === [] || $items->count() !== count($ids)) {
             throw ValidationException::withMessages(['warranty_claim.items' => 'Pilih item garansi dari nota asal.']);

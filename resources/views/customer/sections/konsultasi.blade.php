@@ -101,6 +101,29 @@
 
                 @csrf
 
+                {{-- OD-04: pilih toko bila cabang aktif lebih dari satu; satu cabang → otomatis. --}}
+                @if (($consultationBranches ?? collect())->count() > 1)
+                    <div class="form-group" data-branch-picker>
+                        <label for="cabang">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/>
+                                <circle cx="12" cy="10" r="2.5"/>
+                            </svg>
+                            Pilih Toko
+                        </label>
+                        <div class="input-wrapper">
+                            <select id="cabang" name="cabang" required>
+                                <option value="" disabled @selected(old('cabang') === null)>Pilih toko terdekat</option>
+                                @foreach ($consultationBranches as $branch)
+                                    <option value="{{ $branch->code }}" @selected(old('cabang') === $branch->code)>
+                                        {{ $branch->name }}{{ $branch->address ? ' — '.$branch->address : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                @endif
+
                 <!-- NAMA -->
                 <div class="form-group">
                     <label for="nama">
