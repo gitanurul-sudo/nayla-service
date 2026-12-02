@@ -10,9 +10,6 @@ use App\Modules\Users\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -26,11 +23,12 @@ use Throwable;
  */
 class OrderIntakeService
 {
-    public const PHOTO_DISK = 'local';
+    public const PHOTO_DISK = OrderPhotoStorage::DISK;
 
     public function __construct(
         private readonly OrderNumberGenerator $numbers,
         private readonly DeviceAccessVault $vault,
+        private readonly OrderPhotoStorage $photoStorage = new OrderPhotoStorage,
     ) {}
 
     /**
@@ -112,17 +110,9 @@ class OrderIntakeService
         return Order::query()->where('submission_token', $token)->first();
     }
 
-    /** Nama file acak (uuid) + ekstensi dari deteksi isi file, di disk privat. */
     protected function storePhoto(Order $order, UploadedFile $photo): string
     {
-        $extension = $photo->guessExtension() === 'png' ? 'png' : 'jpg';
-        $path = Storage::disk(self::PHOTO_DISK)->putFileAs("orders/{$order->getKey()}", $photo, Str::uuid().'.'.$extension);
-
-        if ($path === false) {
-            throw new RuntimeException('Foto gagal disimpan.');
-        }
-
-        return $path;
+        return $this->photoStorage->store($order, $photo);
     }
 
     /**
@@ -130,8 +120,6 @@ class OrderIntakeService
      */
     private function deleteFiles(array $paths): void
     {
-        if ($paths !== []) {
-            Storage::disk(self::PHOTO_DISK)->delete($paths);
-        }
+        $this->photoStorage->delete($paths);
     }
 }

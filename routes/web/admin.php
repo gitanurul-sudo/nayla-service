@@ -3,8 +3,11 @@
 use App\Modules\Consultations\Controllers\AdminConsultationController;
 use App\Modules\Customers\Controllers\CustomerController;
 use App\Modules\Orders\Controllers\CustomerServiceHistoryController;
+use App\Modules\Orders\Controllers\DeviceAccessController;
 use App\Modules\Orders\Controllers\OrderController;
+use App\Modules\Orders\Controllers\OrderCorrectionController;
 use App\Modules\Orders\Controllers\OrderIntakeController;
+use App\Modules\Orders\Controllers\OrderPhotoController;
 use App\Modules\Orders\Controllers\OrderStatusController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
@@ -35,6 +38,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->name('pesanan.store');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])
         ->whereNumber('order')->name('pesanan.show');
+
+    // Fase 3.2.5 — koreksi beralasan (G12/G12a), foto tambahan (G14a/O5), lihat nilai akses (G1/TS-3).
+    // Sengaja tanpa PUT/PATCH/DELETE pada /pesanan/{order} dan tanpa hapus/ganti foto (G12, D2).
+    Route::get('/pesanan/{order}/koreksi', [OrderCorrectionController::class, 'edit'])
+        ->whereNumber('order')->name('pesanan.koreksi');
+    Route::post('/pesanan/{order}/koreksi', [OrderCorrectionController::class, 'update'])
+        ->whereNumber('order')->name('pesanan.koreksi.store');
+    Route::post('/pesanan/{order}/foto', [OrderPhotoController::class, 'store'])
+        ->whereNumber('order')->name('pesanan.foto.store');
+    Route::get('/pesanan/{order}/foto/{photo}', [OrderPhotoController::class, 'show'])
+        ->whereNumber(['order', 'photo'])->name('pesanan.foto');
+    Route::post('/pesanan/{order}/akses', [DeviceAccessController::class, 'reveal'])
+        ->whereNumber('order')->name('pesanan.akses');
 
     // Riwayat servis profil — milik Orders, hanya cabang login (H1, H2).
     Route::get('/pelanggan/{customer}/riwayat', CustomerServiceHistoryController::class)

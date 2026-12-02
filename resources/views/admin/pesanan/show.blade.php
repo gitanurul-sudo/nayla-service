@@ -1,66 +1,62 @@
 @extends('admin.pesanan.layout')
 
+@php($tz = config('orders.number_timezone'))
+@php($fmt = fn ($date) => $date->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i'))
+@php($fieldLabels = [
+    'device_brand' => 'Merek', 'device_model' => 'Model', 'initial_need' => 'Kebutuhan awal',
+    'complaint' => 'Keluhan', 'accessories' => 'Kelengkapan', 'physical_condition' => 'Kondisi fisik',
+    'service_category_id' => 'Kategori', 'service_mode' => 'Mode layanan',
+    'alt_phone' => 'Nomor alternatif', 'alt_contact_name' => 'Nama kontak alternatif',
+])
+@php($showValue = function ($field, $value) use ($categoryNames) {
+    if ($value === null || $value === '') return '—';
+    return match ($field) {
+        'service_category_id' => $categoryNames[$value] ?? "#{$value}",
+        'service_mode' => \App\Modules\Orders\Enums\ServiceMode::tryFrom($value)?->label() ?? $value,
+        'alt_phone' => \App\Support\WhatsApp\WhatsAppNumber::display($value),
+        default => $value,
+    };
+})
+
 @section('title', 'Pesanan '.$order->order_number)
 @section('heading', 'Detail Pesanan')
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ route('admin.pesanan') }}" class="customer-back">← Daftar Pesanan</a>
-        <p class="eyebrow">NOMOR NOTA</p>
-        <h2>{{ $order->order_number }}</h2>
-        <p class="customers-description">
-            Data penerimaan terkunci. Detail lengkap, foto, dan koreksi tersedia di tahap berikutnya.
-        </p>
+    <section class="customers-heading customers-heading-row">
+        <div>
+            <a href="{{ route('admin.pesanan') }}" class="customer-back">← Daftar Pesanan</a>
+            <p class="eyebrow">NOMOR NOTA</p>
+            <h2>{{ $order->order_number }}</h2>
+            <p class="customers-description">
+                Data penerimaan terkunci. Perubahan hanya lewat koreksi beralasan dan tercatat di riwayat.
+            </p>
+        </div>
+        <a href="{{ route('admin.pesanan.koreksi', $order) }}" class="customer-btn ghost">
+            <i data-lucide="pencil-line"></i>
+            <span>Koreksi Data</span>
+        </a>
     </section>
+
+    @if ($errors->any())
+        <div class="customer-alert" role="alert">{{ $errors->first() }}</div>
+    @endif
 
     <section class="customers-card customer-detail-card">
         <dl class="customer-detail">
-            <div>
-                <dt>Status</dt>
-                <dd>{{ $order->service_status->label() }}</dd>
-            </div>
-            <div>
-                <dt>Prioritas</dt>
-                <dd>{{ $order->priority->label() }}</dd>
-            </div>
+            <div><dt>Status</dt><dd>{{ $order->service_status->label() }}</dd></div>
+            <div><dt>Prioritas</dt><dd>{{ $order->priority->label() }}</dd></div>
             <div>
                 <dt>Pelanggan</dt>
-                <dd>{{ $order->customer->name }} · {{ $order->customer->displayPhone() }}</dd>
+                <dd><a href="{{ route('admin.pelanggan.show', $order->customer) }}">{{ $order->customer->name }}</a> · {{ $order->customer->displayPhone() }}</dd>
             </div>
-            <div>
-                <dt>Perangkat</dt>
-                <dd>{{ $order->device_brand }} {{ $order->device_model }}</dd>
-            </div>
-            <div class="wide">
-                <dt>Kebutuhan awal</dt>
-                <dd>{{ $order->initial_need }}</dd>
-            </div>
-            <div>
-                <dt>Kategori</dt>
-                <dd>{{ $order->serviceCategory?->name ?? '—' }}</dd>
-            </div>
-            <div>
-                <dt>Mode layanan</dt>
-                <dd>{{ $order->service_mode?->label() ?? '—' }}</dd>
-            </div>
-            <div class="wide">
-                <dt>Keluhan</dt>
-                <dd>{{ $order->complaint }}</dd>
-            </div>
-            <div>
-                <dt>Kelengkapan</dt>
-                <dd>{{ $order->accessories }}</dd>
-            </div>
-            <div>
-                <dt>Kondisi fisik</dt>
-                <dd>{{ $order->physical_condition }}</dd>
-            </div>
-            <div>
-                <dt>Akses perangkat</dt>
-                {{-- Hanya metode; nilai rahasia tidak pernah dikirim di HTML (G1). --}}
-                <dd>{{ $order->deviceAccess?->method->label() ?? '—' }}</dd>
-            </div>
+            <div><dt>Perangkat</dt><dd>{{ $order->device_brand }} {{ $order->device_model }}</dd></div>
+            <div class="wide"><dt>Kebutuhan awal</dt><dd>{{ $order->initial_need }}</dd></div>
+            <div><dt>Kategori</dt><dd>{{ $order->serviceCategory?->name ?? '—' }}</dd></div>
+            <div><dt>Mode layanan</dt><dd>{{ $order->service_mode?->label() ?? '—' }}</dd></div>
+            <div class="wide"><dt>Keluhan</dt><dd>{{ $order->complaint }}</dd></div>
+            <div><dt>Kelengkapan</dt><dd>{{ $order->accessories }}</dd></div>
+            <div><dt>Kondisi fisik</dt><dd>{{ $order->physical_condition }}</dd></div>
             <div>
                 <dt>Kontak alternatif</dt>
                 <dd>
@@ -72,18 +68,159 @@
                     @endif
                 </dd>
             </div>
-            <div>
-                <dt>Foto penerimaan</dt>
-                <dd>{{ $order->photos_count }} foto</dd>
-            </div>
-            <div>
-                <dt>Diterima</dt>
+            <div><dt>Diterima</dt><dd>{{ $fmt($order->created_at) }} WIB oleh {{ $order->receiver->name }}</dd></div>
+            <div class="wide">
+                <dt>Akses perangkat</dt>
                 <dd>
-                    {{ $order->created_at->copy()->setTimezone(config('orders.number_timezone'))->locale('id')->translatedFormat('j F Y, H:i') }} WIB
-                    oleh {{ $order->receiver->name }}
+                    {{ $order->deviceAccess?->method->label() ?? '—' }}
+                    @if ($order->deviceAccess?->cleared_at)
+                        <small>(nilai sudah dikosongkan {{ $fmt($order->deviceAccess->cleared_at) }})</small>
+                    @endif
+                    @if ($hasSecret)
+                        {{-- Nilai tidak ada di HTML; diambil lewat POST no-store saat tombol ditekan (G1, AC-50). --}}
+                        <button type="button" class="customer-btn ghost small" id="revealAccess"
+                                data-url="{{ route('admin.pesanan.akses', $order) }}">
+                            <i data-lucide="eye"></i> <span>Lihat</span>
+                        </button>
+                        <code id="accessValue" hidden></code>
+                        <small class="form-hint">Setiap kali dilihat, aksi dicatat di audit keamanan.</small>
+                    @endif
                 </dd>
             </div>
         </dl>
     </section>
 
+    {{-- FOTO: awal vs tambahan dibedakan (D2, G14, AC-49) --}}
+    <section class="customers-card customer-form-card">
+        <p class="field-label">FOTO PENERIMAAN ({{ $order->photos->count() }}/{{ \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS }})</p>
+        <div class="photo-grid">
+            @foreach ($order->photos as $photo)
+                <figure class="photo-item">
+                    <a href="{{ route('admin.pesanan.foto', [$order, $photo]) }}" target="_blank" rel="noopener">
+                        <img src="{{ route('admin.pesanan.foto', [$order, $photo]) }}" alt="Foto {{ $photo->is_initial ? 'awal' : 'tambahan' }} {{ $loop->iteration }}" loading="lazy">
+                    </a>
+                    <figcaption>
+                        <span @class(['photo-badge', 'is-initial' => $photo->is_initial])>{{ $photo->is_initial ? 'Foto awal' : 'Foto tambahan' }}</span>
+                        <small>{{ $fmt($photo->created_at) }} · {{ $photo->uploader->name }}</small>
+                    </figcaption>
+                </figure>
+            @endforeach
+        </div>
+
+        @if ($order->photos->count() < \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS)
+            <form method="POST" action="{{ route('admin.pesanan.foto.store', $order) }}" enctype="multipart/form-data" class="lookup-form" style="margin-top:16px">
+                @csrf
+                <div class="form-field">
+                    <label for="photos">Tambah foto (maks 5 sekali unggah, JPG/PNG ≤ 5 MB)</label>
+                    <input type="file" id="photos" name="photos[]" accept="image/jpeg,image/png" multiple required>
+                    @error('photos') <p class="field-error">{{ $message }}</p> @enderror
+                    @foreach ($errors->get('photos.*') as $messages)
+                        <p class="field-error">{{ $messages[0] }}</p>
+                    @endforeach
+                </div>
+                <button type="submit" class="customer-btn">Unggah Foto Tambahan</button>
+            </form>
+        @endif
+    </section>
+
+    {{-- RIWAYAT: status, prioritas, koreksi (tanpa audit keamanan, tanpa nilai akses) --}}
+    <section class="customers-card customer-form-card">
+        <p class="field-label">RIWAYAT STATUS</p>
+        <table class="history-table">
+            <thead><tr><th>Waktu</th><th>Perubahan</th><th>Oleh</th><th>Catatan</th></tr></thead>
+            <tbody>
+                @foreach ($order->statusHistories as $history)
+                    <tr>
+                        <td>{{ $fmt($history->created_at) }}</td>
+                        <td>{{ $history->from_status?->label() ?? 'Dibuat' }} → {{ $history->to_status->label() }}</td>
+                        <td>{{ $history->changer->name }}</td>
+                        <td>{{ $history->note ?? '—' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        @if ($order->priorityChanges->isNotEmpty())
+            <p class="field-label" style="margin-top:20px">RIWAYAT PRIORITAS</p>
+            <table class="history-table">
+                <thead><tr><th>Waktu</th><th>Perubahan</th><th>Oleh</th></tr></thead>
+                <tbody>
+                    @foreach ($order->priorityChanges as $change)
+                        <tr>
+                            <td>{{ $fmt($change->created_at) }}</td>
+                            <td>{{ $change->from_priority->label() }} → {{ $change->to_priority->label() }}</td>
+                            <td>{{ $change->changer->name }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+
+        <p class="field-label" style="margin-top:20px">RIWAYAT KOREKSI</p>
+        @if ($order->corrections->isEmpty())
+            <p class="customers-description">Belum ada koreksi.</p>
+        @else
+            <div class="history-table-wrap">
+                <table class="history-table">
+                    <thead><tr><th>Waktu</th><th>Field</th><th>Sebelum</th><th>Sesudah</th><th>Alasan</th><th>Oleh</th></tr></thead>
+                    <tbody>
+                        @foreach ($order->corrections as $correction)
+                            <tr>
+                                <td>{{ $fmt($correction->created_at) }}</td>
+                                <td>{{ $fieldLabels[$correction->field] ?? $correction->field }}</td>
+                                <td>{{ $showValue($correction->field, $correction->old_value) }}</td>
+                                <td>{{ $showValue($correction->field, $correction->new_value) }}</td>
+                                <td>{{ $correction->reason }}</td>
+                                <td>{{ $correction->corrector->name }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const button = document.getElementById('revealAccess');
+    if (!button) return;
+
+    const output = document.getElementById('accessValue');
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+        || '{{ csrf_token() }}';
+
+    button.addEventListener('click', async function () {
+        if (!output.hidden) {
+            output.hidden = true;
+            output.textContent = '';
+            button.querySelector('span').textContent = 'Lihat';
+            return;
+        }
+
+        button.disabled = true;
+        try {
+            const response = await fetch(button.dataset.url, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            output.textContent = data.value;
+            output.hidden = false;
+            button.querySelector('span').textContent = 'Sembunyikan';
+            // Sembunyikan otomatis agar tidak tertinggal di layar.
+            setTimeout(() => { output.hidden = true; output.textContent = ''; button.querySelector('span').textContent = 'Lihat'; }, 30000);
+        } catch (e) {
+            alert('Nilai akses tidak dapat ditampilkan.');
+        } finally {
+            button.disabled = false;
+        }
+    });
+});
+</script>
+@endpush

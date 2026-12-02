@@ -42,11 +42,18 @@
         </dl>
     </section>
 
-    <section class="customers-card customer-detail-card">
-        <p class="field-label">RIWAYAT SERVIS</p>
-        <p class="customers-description">
-            Riwayat servis lintas cabang akan tampil setelah modul Pesanan Servis tersedia.
-        </p>
-    </section>
+    {{-- Tautan dari modul lain disuntikkan View Composer (AR-2): view ini tidak mengenal route modul lain. --}}
+    @if (! empty($customerDetailLinks))
+        <section class="customers-card customer-detail-card">
+            @foreach ($customerDetailLinks as $link)
+                <p class="field-label">{{ mb_strtoupper($link['label']) }}</p>
+                <p class="customers-description">{{ $link['description'] }}</p>
+                <a href="{{ $link['url'] }}" class="customer-btn ghost small">
+                    <i data-lucide="{{ $link['icon'] }}"></i>
+                    <span>{{ $link['label'] }}</span>
+                </a>
+            @endforeach
+        </section>
+    @endif
 
 @endsection

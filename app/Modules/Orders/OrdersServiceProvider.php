@@ -4,6 +4,7 @@ namespace App\Modules\Orders;
 
 use App\Modules\Orders\Console\GenerateDeviceKeyCommand;
 use App\Modules\Orders\Services\DeviceAccessVault;
+use App\Modules\Orders\ViewComposers\CustomerDetailLinksComposer;
 use App\Modules\Orders\ViewComposers\CustomerLayoutNavigationComposer;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -16,11 +17,11 @@ use Illuminate\Support\ServiceProvider;
  * - View Composer CustomerLayoutNavigationComposer untuk `admin.pelanggan.layout`,
  *   yang mengisi `$moduleNavLinks` (tautan Pesanan, Update Status, Kategori Layanan)
  *   sehingga view Customers tidak menyebut route Orders (AR-2).
+ * - View Composer CustomerDetailLinksComposer untuk `admin.pelanggan.detail` (3.2.5).
  * - DeviceAccessVault dengan DEVICE_SECRET_KEY (TS-2-B, 3.2.3) dan command
  *   `nayla:device-key`.
  *
  * Menyusul sesuai slice (belum ada di sini):
- * - Composer `customerDetailLinks` untuk riwayat servis (3.2.5).
  * - Gate::policy untuk OrderPolicy (3.2.6).
  * - Jadwal command; command terjadwal masih butuh persetujuan T4 (OPEN).
  */
@@ -37,6 +38,7 @@ class OrdersServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(CustomerLayoutNavigationComposer::VIEW, CustomerLayoutNavigationComposer::class);
+        View::composer(CustomerDetailLinksComposer::VIEW, CustomerDetailLinksComposer::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([GenerateDeviceKeyCommand::class]);

@@ -5,6 +5,8 @@ namespace App\Modules\Orders\Services;
 use App\Modules\Orders\Enums\DeviceAccessMethod;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderDeviceAccess;
+use App\Support\Audit\SecurityAudit;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
@@ -22,6 +24,10 @@ use RuntimeException;
 class DeviceAccessVault
 {
     public const CIPHER = 'aes-256-gcm';
+
+    public const AUDIT_SUBJECT = 'order';
+
+    public const AUDIT_VIEWED = 'device_access.viewed';
 
     private ?Encrypter $encrypter = null;
 
@@ -50,6 +56,23 @@ class DeviceAccessVault
     public function reveal(OrderDeviceAccess $access): ?string
     {
         return $access->secret === null ? null : $this->encrypter()->decryptString($access->secret);
+    }
+
+    /**
+     * Aksi "lihat" dari UI: mengembalikan nilai DAN mencatat audit keamanan tanpa
+     * nilai (TS-3, AC-57). Otorisasi dilakukan pemanggil sebelum ini.
+     */
+    public function revealFor(Order $order, Authenticatable $actor): ?string
+    {
+        $access = $order->deviceAccess;
+
+        if ($access === null || $access->secret === null) {
+            return null;
+        }
+
+        app(SecurityAudit::class)->record(self::AUDIT_VIEWED, self::AUDIT_SUBJECT, (int) $order->getKey(), (int) $order->branch_id, $actor);
+
+        return $this->reveal($access);
     }
 
     /** Dipanggil di transaksi transisi ke status terminal (G1, AC-53). */
