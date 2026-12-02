@@ -8,8 +8,10 @@
   `DeviceAccessVault`, T1, T5; keputusan §1.1a); 3.2.4 **IMPLEMENTED** (`c5d9436`; form penerimaan,
   kandidat + ringkasan + riwayat, H3, foto, idempotensi; nomor alternatif memakai aturan WA G3 [R]);
   3.2.5 **IMPLEMENTED** (`44e7685`; daftar & detail dari DB, foto awal/tambahan O5/G14a,
-  koreksi G12a, lihat nilai akses + audit TS-3, tautan riwayat di detail pelanggan); 3.2.6 **IMPLEMENTED,
-  menunggu persetujuan** (penugasan, transisi status, prioritas + PRIO-1a, O8, `OrderPolicy`); 3.2.7–3.2.8 belum.
+  koreksi G12a, lihat nilai akses + audit TS-3, tautan riwayat di detail pelanggan); 3.2.6 **IMPLEMENTED**
+  (`18eff1f`; penugasan, transisi status, prioritas + PRIO-1a, O8, `OrderPolicy`); 3.2.7 **IMPLEMENTED,
+  menunggu persetujuan** (antrean, dashboard terhitung, detail baca-saja, foto + lihat nilai saat
+  penugasan aktif, riwayat G1b; `TechnicianWorkload`, `OrderPolicy::viewAsTechnician`); 3.2.8 belum.
 - **Pembaruan 1 Desember 2026:** usaha punya **3 toko** — data 3 cabang disiapkan (NS01 ITC, NS02
   Serpong, NS03 Cisauk); stok sparepart per cabang; retur ke supplier = tukar barang atau potong nota
   (lihat ADR-001 §8, OPEN-DECISIONS OD-06, OD-36).
@@ -103,9 +105,9 @@ itu ID keputusan Fase 3.2 yang dulu memakai `C1/C2` dan `P1` diganti menjadi `RP
 | **D1 / G13** | Nomor nota `NS01-YYMM-0001`: kode cabang + periode + urut. Unik per cabang (dan unik global karena memuat kode cabang). Reset tiap bulan. Tidak boleh duplikat; nomor terpakai tidak dipakai ulang (termasuk pesanan batal). Lebih dari 9999 → digit bertambah otomatis (`NS01-2611-10000`). | OD-03; CR atas contoh FR-ADM-ORD-04 `NS-YYMM-0001` | 3.2.3 |
 | **D2** | Foto penerimaan wajib 1–5, JPG/JPEG/PNG, ≤ 5 MB per foto, disk privat. Foto penerimaan awal **tidak boleh dihapus atau diganti**. Foto tambahan boleh ditambahkan setelah pesanan dibuat. Foto awal dan tambahan dapat dibedakan dalam riwayat. | OD-10 (bagian penerimaan) | 3.2.4, 3.2.5 |
 | **G14** | Foto boleh ditambah setelah pesanan dibuat; foto penerimaan asli tetap dipertahankan. | — | 3.2.5 |
-| **G1** | Akses perangkat: PIN/password/pola **disimpan sementara** di pesanan terkait (bukan di profil pelanggan), wajib terenkripsi, tanpa plaintext di database. Disembunyikan secara default. Hanya Admin cabang pesanan dan akun Teknisi yang mempunyai **penugasan aktif pada pesanan itu di cabangnya** (D5, AR-4) yang boleh melihat; akses setelah penugasan berakhir = G1b OPEN. Tidak boleh muncul di log, notifikasi, atau riwayat aktivitas. Dihapus saat pesanan `selesai` atau `dibatalkan`. Tidak ada empat pilihan "status akses perangkat" rancangan lama. | Menggantikan D3/D15. Menutup sisi bisnis OD-14. | 3.2.3–3.2.7 |
+| **G1** | Akses perangkat: PIN/password/pola **disimpan sementara** di pesanan terkait (bukan di profil pelanggan), wajib terenkripsi, tanpa plaintext di database. Disembunyikan secara default. Hanya Admin cabang pesanan dan akun Teknisi yang mempunyai **penugasan aktif pada pesanan itu di cabangnya** (D5, AR-4) yang boleh melihat; akses setelah penugasan berakhir mengikuti G1b (§1.1d): nilai ditutup. Tidak boleh muncul di log, notifikasi, atau riwayat aktivitas. Dihapus saat pesanan `selesai` atau `dibatalkan`. Tidak ada empat pilihan "status akses perangkat" rancangan lama. | Menggantikan D3/D15. Menutup sisi bisnis OD-14. | 3.2.3–3.2.7 |
 | **D4** | Nomor alternatif opsional, per pesanan, bukan nomor antrean, tidak mengubah nomor utama profil. Tidak ada fitur antrean atau identitas kontak alternatif tambahan. | OD-12 (nama kontak = G8 FINAL) | 3.2.3 |
-| **D5** | Teknisi hanya melihat pesanan dengan penugasan aktif di cabangnya; riwayat penugasan lama baca-saja. (Isi riwayat dan akses setelah penugasan berakhir = G1b OPEN, §2.11.) | OD-22 opsi (a) | 3.2.7 |
+| **D5** | Teknisi hanya melihat pesanan dengan penugasan aktif di cabangnya; riwayat penugasan lama baca-saja. (Isi riwayat dan akses setelah penugasan berakhir = G1b FINAL, §1.1d, §2.11.) | OD-22 opsi (a) | 3.2.7 |
 | **D6 / D7 / D12** | Kategori layanan opsional, global, katalog boleh kosong. Kebutuhan awal wajib, teks bebas. Kategori sparepart di fase inventori. | OD-07 (kategori layanan), OD-15 (boleh kosong) | 3.2.2 |
 | **D8** | Akun Teknisi tetap dipakai bersama. Nama teknisi individual ditunda. Sistem **tidak boleh mengklaim** dapat membedakan Teknisi A atau B lewat akun bersama. | OD-21 ditunda | — |
 | **G10** | Teknisi A berhalangan, Teknisi B melanjutkan → penugasan sistem **tidak perlu diganti**. Teknisi yang melanjutkan wajib membaca progres sebelumnya. Progres baru = catatan baru; riwayat progres tidak boleh ditimpa atau dihapus. | Menggantikan rekomendasi lama G10 | Catatan progres: Slice 3/5 |
@@ -321,8 +323,8 @@ Profil tanpa pesanan di cabang ini: 0 dan "—".
 - Ciphertext saja di database. Nilai tidak dikirim di HTML awal; ditampilkan setelah pengguna
   berwenang menekan ikon mata (§14.2.1) lewat request terpisah dengan `Cache-Control: no-store` [R].
 - Boleh melihat (G1, D5, AR-4): Admin hanya untuk pesanan di cabangnya; akun Teknisi hanya bila
-  mempunyai penugasan aktif pada pesanan itu di cabangnya. Setelah penugasan berakhir = G1b OPEN
-  (§2.11; rekomendasi bukan keputusan). Selain itu 404.
+  mempunyai penugasan aktif pada pesanan itu di cabangnya. Setelah penugasan berakhir nilai ditutup
+  (G1b FINAL, §2.11). Selain itu 404.
 - Dihapus saat `selesai` atau `dibatalkan`, di transaksi transisi status. Batas penghapusan dari
   backup: §4.9 (TS-2 OPEN).
 - Pola kunci = TS-1. Kunci, penyimpanan, backup = TS-2.
@@ -337,7 +339,7 @@ Dua hal berbeda, jangan dicampur:
 | Boleh di audit keamanan | ❌ | ✅ tanpa nilai: akun/role, aksi, `order_id`, `branch_id`, waktu |
 | Boleh di riwayat aktivitas yang terlihat pengguna (riwayat status, riwayat koreksi, timeline pesanan, riwayat foto) | ❌ | ❌ [R] — audit keamanan tidak ditampilkan di timeline pesanan |
 | Notifikasi, tracking publik, session flash (`old()`), serialisasi model/JSON, payload queue | ❌ | ❌ |
-| Pembaca | Admin cabang pesanan; akun Teknisi dengan penugasan aktif pada pesanan itu di cabangnya (setelah berakhir = G1b OPEN) | [R] Admin cabang (Owner kelak); bukan Teknisi |
+| Pembaca | Admin cabang pesanan; akun Teknisi dengan penugasan aktif pada pesanan itu di cabangnya (setelah berakhir ditutup, G1b) | [R] Admin cabang (Owner kelak); bukan Teknisi |
 
 - Audit keamanan mencatat **akun** Teknisi bersama, bukan identitas individual (D8); UI audit tidak
   boleh menyiratkan "Teknisi A melihat".
@@ -396,21 +398,21 @@ Dua hal berbeda, jangan dicampur:
 FINAL: Admin hanya mengakses pesanan di cabangnya (AR-3, H1); akun Teknisi hanya mengakses pesanan
 yang mempunyai **penugasan aktif** di cabangnya (AR-4, D5); nilai rahasia hanya untuk Admin cabang
 pesanan dan akun Teknisi dengan penugasan aktif pada pesanan itu (G1); riwayat penugasan lama ada dan baca-saja
-(D5). OPEN (G1b): apa isi riwayat itu dan apakah detail/foto/nilai masih terbuka setelah penugasan
-berakhir. Kolom "[R]" di bawah **hanya rekomendasi**.
+(D5). G1b FINAL 2 Des 2026 (§1.1d): setelah penugasan berakhir detail tetap terbuka baca-saja;
+foto, nilai rahasia, dan data pelanggan ditutup.
 
 | Data | Penugasan aktif | Penugasan berakhir (riwayat) | Tidak pernah ditugaskan / cabang lain |
 |---|---|---|---|
 | Muncul di antrean | ✅ (FINAL) | ❌ | ❌ |
-| Detail pesanan | ✅ baca-saja (FINAL) | **G1b OPEN** — [R] ditutup (404) | 404 |
-| Foto | ✅ (FINAL) | **G1b OPEN** — [R] ditutup | 404 |
-| Nilai PIN/password/pola | ✅ bila status belum terminal (FINAL G1) | **G1b OPEN** — [R] ditutup | 404 |
-| Entri riwayat penugasan | — | ✅ ada, baca-saja (FINAL D5); **isi = G1b OPEN** — [R] minimum: nomor nota, merek/model, tanggal mulai/berakhir, alasan berakhir, status pesanan saat ini; tanpa nama/WA pelanggan, foto, catatan internal, atau nilai rahasia | — |
+| Detail pesanan | ✅ baca-saja + data pelanggan (FINAL) | ✅ baca-saja tanpa data pelanggan (G1b) | 404 |
+| Foto | ✅ (FINAL) | ❌ 404 (G1b) | 404 |
+| Nilai PIN/password/pola | ✅ bila status belum terminal (FINAL G1) | ❌ 404 (G1b) | 404 |
+| Entri riwayat penugasan | — | ✅ ada, baca-saja (FINAL D5, G1b): nomor nota, merek/model, tanggal mulai/berakhir, alasan berakhir, status pesanan saat ini; tanpa nama/WA pelanggan, foto, catatan internal, atau nilai rahasia | — |
 
 - Akun Teknisi dipakai bersama (D8): riwayat adalah milik **akun** Teknisi di cabang itu, bukan milik
   orang tertentu. Semua orang yang login dengan akun itu melihat riwayat yang sama; UI tidak boleh
   menyebut "riwayat Anda" seolah individual.
-- Selama G1b OPEN, 3.2.7 tidak dimulai (§8).
+- Diimplementasikan di 3.2.7 (`TechnicianOrderAccessTest`).
 
 ---
 
@@ -619,10 +621,10 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | Daftar & detail pesanan | ✅ cabang sendiri | ❌ (lihat baris Teknisi) | ADR §4.5 |
 | Edit biasa data penerimaan | ❌ (tidak ada) | ❌ | G12 |
 | Koreksi data penerimaan (alasan wajib; field = G12a OPEN) | ✅ cabang sendiri | ❌ | G12 |
-| Lihat foto | ✅ cabang sendiri | ✅ hanya dengan penugasan aktif pada pesanan itu di cabangnya; setelah berakhir = **G1b OPEN** ([R] ditutup) | §14.2.6; D5; §2.11 |
+| Lihat foto | ✅ cabang sendiri | ✅ hanya dengan penugasan aktif pada pesanan itu di cabangnya; setelah berakhir 404 (G1b) | §14.2.6; D5; §2.11 |
 | Tambah foto tambahan | Diizinkan oleh D2/G14; pengunggah di 3.2 = **G14a OPEN** (usulan [R]: Admin) | **G14a OPEN** (usulan [R]: tidak di 3.2) | D2, G14 |
 | Hapus / ganti foto awal | ❌ | ❌ | D2 |
-| Lihat nilai akses perangkat | ✅ hanya pesanan cabang sendiri, status belum terminal | ✅ hanya dengan penugasan aktif pada pesanan itu di cabangnya, status belum terminal; setelah berakhir = **G1b OPEN** ([R] ditutup) | G1, D5, AR-4, §16.12 |
+| Lihat nilai akses perangkat | ✅ hanya pesanan cabang sendiri, status belum terminal | ✅ hanya dengan penugasan aktif pada pesanan itu di cabangnya, status belum terminal; setelah berakhir 404 (G1b) | G1, D5, AR-4, §16.12 |
 | Baca audit keamanan akses nilai (tanpa nilai) | **TS-3 OPEN** ([R] ✅ cabang sendiri) | ❌ [R] | §16.12; §2.6 |
 | Ubah prioritas (+ histori) | ✅ selama belum terminal; pada `selesai`/`dibatalkan` = **PRIO-1a OPEN** ([R] ditolak) | ❌ | D13, PRIO-1, PRIO-1a |
 | Tugaskan / tugaskan ulang | ✅ | ❌ | FR-TEK-ANT-04 |
@@ -630,8 +632,8 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | Batalkan (alasan wajib) | ✅ | ❌ (konfirmasi kondisi sparepart bersama teknisi dicatat Admin) | G11a |
 | CRUD kategori layanan | ✅ | ❌ | §14.4.1 |
 | Antrean (penugasan aktif di cabangnya, urut prioritas lalu waktu dibuat) | — | ✅ | FR-TEK-ANT-01/12 |
-| Detail pesanan yang ditugaskan | — | ✅ baca-saja, hanya selama penugasan aktif pada pesanan itu di cabangnya; setelah berakhir = **G1b OPEN** ([R] 404) | FR-TEK-ANT-12; AR-4 |
-| Riwayat penugasan selesai | — | ✅ daftar baca-saja (D5); isi entri = **G1b OPEN** ([R] informasi minimum, §2.11) | D5, §6.4 |
+| Detail pesanan yang ditugaskan | — | ✅ baca-saja; penugasan aktif: + data pelanggan, foto, nilai; setelah berakhir: baca-saja tanpa data pelanggan/foto/nilai (G1b) | FR-TEK-ANT-12; AR-4 |
+| Riwayat penugasan selesai | — | ✅ daftar baca-saja (D5); isi entri informasi minimum (G1b, §2.11) | D5, §6.4 |
 | Pesanan tanpa penugasan / cabang lain | 404 (cabang lain) | 404 | AT-04 |
 
 ---
@@ -656,7 +658,7 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | AC-14 | Teknisi cabang lain / user bukan teknisi tidak bisa ditugaskan | ADR §4.5 | 3.2.6 |
 | AC-15 | Antrean: penugasan aktif cabangnya, urut `orders.priority` (Tinggi dulu) lalu waktu dibuat | FR-TEK-ANT-01/12; D13 | 3.2.7 |
 | AC-16 | Teknisi membuka pesanan tanpa penugasan lewat URL → 404 | AT-04 | 3.2.7 |
-| AC-17 | Riwayat Teknisi: penugasan selesai tampil baca-saja; isi entri dan akses detail/foto/nilai setelah penugasan berakhir mengikuti G1b setelah diputuskan | D5; AT-16; G1b | 3.2.7 |
+| AC-17 | Riwayat Teknisi: penugasan selesai tampil baca-saja; isi entri minimum; detail tetap baca-saja, foto/nilai/data pelanggan 404 (G1b) | D5; AT-16; G1b | 3.2.7 |
 | AC-18 | Admin cabang A tidak melihat pesanan, foto, riwayat, atau nilai akses cabang B | ADR §4.5; H1 | 3.2.5 |
 | AC-19 | `branch_id` dari input form ditolak/diabaikan | ADR §7.4 | 3.2.3 |
 | AC-20 | Kategori dinonaktifkan tanpa dihapus; pesanan lama tetap menampilkannya | §14.4.1 | 3.2.2 (bagian 1 terpenuhi); bagian 2 menunggu tabel `orders` (3.2.3) dan tampilan pesanan (3.2.5) |
@@ -690,7 +692,7 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | **AC-48** | Foto awal tidak bisa dihapus/diganti (tanpa route; percobaan lewat model ditolak) | D2 | 3.2.5 |
 | **AC-49** | Foto tambahan tersimpan `is_initial = false`, tampil berlabel berbeda dari foto awal; batas sesuai O5; pengunggah sesuai G14a | D2, G14, O5, G14a | 3.2.5 |
 | **AC-50** | Nilai akses tidak ada di HTML awal; hanya muncul lewat aksi lihat oleh pengguna berwenang; respons `no-store` | G1, §14.2.1 | 3.2.5, 3.2.7 |
-| **AC-51** | Nilai akses dapat dilihat Admin cabang pesanan dan akun Teknisi dengan penugasan aktif pada pesanan itu di cabangnya; Admin cabang lain, Teknisi tanpa penugasan aktif, Teknisi cabang lain → 404; guest → login. Akses Teknisi setelah penugasan berakhir mengikuti **G1b OPEN** dan diuji setelah G1b diputuskan | G1, D5, AR-4, G1b | 3.2.5, 3.2.7 |
+| **AC-51** | Nilai akses dapat dilihat Admin cabang pesanan dan akun Teknisi dengan penugasan aktif pada pesanan itu di cabangnya; Admin cabang lain, Teknisi tanpa penugasan aktif, Teknisi cabang lain → 404; guest → login. Teknisi setelah penugasan berakhir → 404 (G1b) | G1, D5, AR-4, G1b | 3.2.5, 3.2.7 |
 | **AC-52** | Nilai akses tidak muncul di log aplikasi/error, notifikasi, session flash setelah validasi gagal, riwayat koreksi/status/aktivitas yang terlihat pengguna, catatan audit keamanan, `toArray()`/JSON model, payload queue | G1, §16.12 | 3.2.4, 3.2.8 |
 | **AC-53** | Masuk `dibatalkan` (3.2) atau `selesai` (Slice 6) → ciphertext NULL + `cleared_at` dalam transaksi yang sama; aksi lihat setelahnya tidak mengembalikan nilai. Penghapusan dari backup mengikuti opsi TS-2 yang disetujui (§4.9); test tidak mengklaim penghapusan dari backup | G1, TS-2 | 3.2.6 |
 | **AC-54** | Urutan ke-10000 dalam satu periode menghasilkan `NS01-YYMM-10000`; tidak ada nomor dipakai ulang setelah pesanan batal | G13 | 3.2.3 |
@@ -801,4 +803,4 @@ akses saat `selesai` diuji ulang di Slice 6.
 | File foto yatim saat proses mati | `orders:prune-orphan-photos` (T4) |
 | Lock nomor nota ditahan selama penulisan foto | Dapat diterima untuk volume toko; dicatat |
 | Akun Teknisi bersama: jejak "siapa" tidak individual | Tidak diklaim (G10, D8); audit keamanan mencatat akun, bukan orang; OD-21 ditunda |
-| Teknisi masih membuka data pesanan setelah penugasan berakhir | G1b OPEN; [R] detail/foto/nilai ditutup (§2.11) |
+| Teknisi masih membuka data pesanan setelah penugasan berakhir | G1b FINAL: detail baca-saja, foto/nilai/data pelanggan 404 (§1.1d, §2.11) |

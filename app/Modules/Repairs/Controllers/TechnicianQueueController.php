@@ -3,16 +3,21 @@
 namespace App\Modules\Repairs\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Orders\Queries\TechnicianWorkload;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 /**
- * Antrean Saya Teknisi (SRS §6.2): tugas diagnosis dan pekerjaan perbaikan.
+ * Antrean akun Teknisi (SRS §6.2; FR-TEK-ANT-01/12; AC-15): penugasan aktif di
+ * cabangnya, Prioritas Tinggi dulu lalu waktu dibuat.
  * Ditempatkan di Repairs dengan alasan yang sama seperti dashboard teknisi.
  */
 class TechnicianQueueController extends Controller
 {
-    public function index(): View
+    public function index(Request $request, TechnicianWorkload $workload): View
     {
-        return view('teknisi.antrean');
+        return view('teknisi.antrean', [
+            'orders' => $workload->queue($request->user()),
+        ]);
     }
 }

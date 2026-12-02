@@ -8,6 +8,7 @@ use App\Modules\Orders\Models\OrderPhoto;
 use App\Modules\Orders\Requests\AddOrderPhotosRequest;
 use App\Modules\Orders\Services\AdditionalPhotoService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -19,6 +20,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class OrderPhotoController extends Controller
 {
     public function show(Order $order, OrderPhoto $photo): StreamedResponse
+    {
+        return $this->stream($order, $photo);
+    }
+
+    /** Akun Teknisi: hanya selama penugasan aktif (D5, G1b); selain itu 404. */
+    public function showForTechnician(Order $order, OrderPhoto $photo): StreamedResponse
+    {
+        Gate::authorize('viewSensitiveAsTechnician', $order);
+
+        return $this->stream($order, $photo);
+    }
+
+    private function stream(Order $order, OrderPhoto $photo): StreamedResponse
     {
         abort_unless((int) $photo->order_id === (int) $order->getKey(), 404);
 

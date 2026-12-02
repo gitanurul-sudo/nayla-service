@@ -2,6 +2,9 @@
 
 use App\Modules\Diagnosis\Controllers\DiagnosisController;
 use App\Modules\Diagnosis\Controllers\WorkHistoryController;
+use App\Modules\Orders\Controllers\DeviceAccessController;
+use App\Modules\Orders\Controllers\OrderPhotoController;
+use App\Modules\Orders\Controllers\TechnicianOrderController;
 use App\Modules\Repairs\Controllers\TechnicianDashboardController;
 use App\Modules\Repairs\Controllers\TechnicianQueueController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +28,15 @@ Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 
 
     Route::get('/riwayat', [WorkHistoryController::class, 'index'])
         ->name('riwayat');
+
+    // Fase 3.2.7 — detail baca-saja (D5, G1b), foto & nilai akses hanya saat penugasan aktif (G1, AR-4).
+    // Sengaja tanpa route ubah: Teknisi tidak mengubah status/penugasan/prioritas di 3.2.
+    Route::get('/pesanan/{order}', [TechnicianOrderController::class, 'show'])
+        ->whereNumber('order')->name('pesanan.show');
+    Route::get('/pesanan/{order}/foto/{photo}', [OrderPhotoController::class, 'showForTechnician'])
+        ->whereNumber(['order', 'photo'])->name('pesanan.foto');
+    Route::post('/pesanan/{order}/akses', [DeviceAccessController::class, 'revealForTechnician'])
+        ->whereNumber('order')->name('pesanan.akses');
 
     Route::get('/diagnosis', [DiagnosisController::class, 'index'])
         ->name('diagnosis');

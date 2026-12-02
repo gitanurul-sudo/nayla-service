@@ -148,8 +148,9 @@ class StaffBranchContextTest extends TestCase
         // + 7 route Kategori Layanan (Fase 3.2.2)
         // + 4 route penerimaan pesanan & riwayat pelanggan (Fase 3.2.4)
         // + 5 route koreksi, foto, dan lihat akses (Fase 3.2.5)
-        // + 3 route penugasan, status, prioritas (Fase 3.2.6).
-        $this->assertSame(34, $checked, 'Seluruh 34 route staf harus diperiksa.');
+        // + 3 route penugasan, status, prioritas (Fase 3.2.6)
+        // + 3 route detail, foto, lihat akses Teknisi (Fase 3.2.7).
+        $this->assertSame(37, $checked, 'Seluruh 37 route staf harus diperiksa.');
     }
 
     public function test_branch_from_request_input_is_never_used(): void
