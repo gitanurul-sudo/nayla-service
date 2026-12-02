@@ -3,6 +3,7 @@
 namespace App\Modules\Orders\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Orders\Enums\PhotoStage;
 use App\Modules\Orders\Enums\Priority;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
@@ -61,7 +62,7 @@ class OrderController extends Controller
             'serviceCategory:id,name',
             'receiver:id,name',
             'deviceAccess:id,order_id,method,cleared_at',
-            'photos' => fn ($query) => $query->orderByDesc('is_initial')->orderBy('id'),
+            'photos' => fn ($query) => $query->where('stage', PhotoStage::Penerimaan)->orderByDesc('is_initial')->orderBy('id'),
             'photos.uploader:id,name',
             'statusHistories' => fn ($query) => $query->latest('created_at')->latest('id'),
             'statusHistories.changer:id,name',

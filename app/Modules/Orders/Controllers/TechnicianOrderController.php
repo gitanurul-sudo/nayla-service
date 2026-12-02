@@ -3,6 +3,7 @@
 namespace App\Modules\Orders\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Orders\Enums\PhotoStage;
 use App\Modules\Orders\Models\Order;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -36,7 +37,7 @@ class TechnicianOrderController extends Controller
             $order->load([
                 'customer:id,name,phone',
                 'deviceAccess:id,order_id,method,cleared_at',
-                'photos' => fn ($query) => $query->orderByDesc('is_initial')->orderBy('id'),
+                'photos' => fn ($query) => $query->where('stage', PhotoStage::Penerimaan)->orderByDesc('is_initial')->orderBy('id'),
             ]);
         }
 

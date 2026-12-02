@@ -53,7 +53,7 @@
                     <span>Riwayat Pekerjaan</span>
                 </a>
 
-                <a href="{{ route('teknisi.diagnosis') }}" class="nav-item">
+                <a href="{{ route('teknisi.diagnosis') }}" @class(['nav-item', 'active' => $section === 'diagnosis']) @if ($section === 'diagnosis') aria-current="page" @endif>
                     <i data-lucide="stethoscope" class="nav-icon"></i>
                     <span>Diagnosis</span>
                 </a>

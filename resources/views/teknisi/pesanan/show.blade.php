@@ -21,6 +21,11 @@
                 Penugasan akun ini sudah berakhir. Foto, PIN/pola, dan data pelanggan tidak ditampilkan.
             @endif
         </p>
+        @if ($isActive)
+            <a href="{{ route('teknisi.diagnosis.show', $order) }}" class="customer-btn primary" style="margin-top:8px">
+                <i data-lucide="stethoscope"></i> <span>Buka Diagnosis</span>
+            </a>
+        @endif
     </section>
 
     <section class="customers-card customer-detail-card">

@@ -43,9 +43,17 @@
                 </a>
 
                 @php($onSparepart = request()->routeIs('admin.sparepart*', 'admin.master-sparepart*'))
-                <a href="{{ route('admin.pesanan') }}" @class(['nav-item', 'active' => ! $onSparepart]) @unless ($onSparepart) aria-current="page" @endunless>
+                @php($onDiagnosis = request()->routeIs('admin.diagnosis*'))
+                @php($onOrders = ! $onSparepart && ! $onDiagnosis)
+                <a href="{{ route('admin.pesanan') }}" @class(['nav-item', 'active' => $onOrders]) @if ($onOrders) aria-current="page" @endif>
                     <i data-lucide="file-text" class="nav-icon"></i>
                     <span>Pesanan</span>
+                </a>
+
+                <a href="{{ route('admin.diagnosis') }}" @class(['nav-item', 'active' => $onDiagnosis]) @if ($onDiagnosis) aria-current="page" @endif>
+                    <i data-lucide="stethoscope" class="nav-icon"></i>
+                    <span>Review Diagnosis</span>
+                    <span class="nav-badge" data-diagnosis-badge data-url="{{ route('admin.diagnosis.jumlah') }}" hidden></span>
                 </a>
 
                 <a href="{{ url('/admin/konsultasi') }}" class="nav-item">
@@ -151,6 +159,31 @@ document.addEventListener('DOMContentLoaded', function () {
         window.addEventListener('load', initializeIcons, { once: true });
     }
 });
+</script>
+
+<script>
+// Badge antrean review diagnosis: cek tiap 60 detik, berhenti saat tab tersembunyi (keputusan 3b).
+(function () {
+    const badge = document.querySelector('[data-diagnosis-badge]');
+    if (!badge) return;
+    let timer = null;
+
+    async function refresh() {
+        try {
+            const response = await fetch(badge.dataset.url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+            if (!response.ok) return;
+            const data = await response.json();
+            badge.textContent = data.count;
+            badge.hidden = data.count < 1;
+        } catch (e) { /* coba lagi di siklus berikutnya */ }
+    }
+
+    function start() { if (!timer) { refresh(); timer = setInterval(refresh, 60000); } }
+    function stop() { clearInterval(timer); timer = null; }
+
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? start() : stop());
+    if (document.visibilityState === 'visible') start();
+})();
 </script>
 
 @stack('scripts')

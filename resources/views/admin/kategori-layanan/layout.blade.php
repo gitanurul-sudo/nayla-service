@@ -46,6 +46,11 @@
                     <span>Pesanan</span>
                 </a>
 
+                <a href="{{ route('admin.diagnosis') }}" class="nav-item">
+                    <i data-lucide="stethoscope" class="nav-icon"></i>
+                    <span>Review Diagnosis</span>
+                </a>
+
                 <a href="{{ url('/admin/konsultasi') }}" class="nav-item">
                     <i data-lucide="message-square" class="nav-icon"></i>
                     <span>Konsultasi</span>

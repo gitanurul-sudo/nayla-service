@@ -32,10 +32,16 @@
                 Data penerimaan terkunci. Perubahan hanya lewat koreksi beralasan dan tercatat di riwayat.
             </p>
         </div>
-        <a href="{{ route('admin.pesanan.koreksi', $order) }}" class="customer-btn ghost">
-            <i data-lucide="pencil-line"></i>
-            <span>Koreksi Data</span>
-        </a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="{{ route('admin.diagnosis.show', $order) }}" class="customer-btn">
+                <i data-lucide="stethoscope"></i>
+                <span>Diagnosis</span>
+            </a>
+            <a href="{{ route('admin.pesanan.koreksi', $order) }}" class="customer-btn ghost">
+                <i data-lucide="pencil-line"></i>
+                <span>Koreksi Data</span>
+            </a>
+        </div>
     </section>
 
     @if ($errors->any())

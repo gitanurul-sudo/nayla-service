@@ -26,6 +26,11 @@
             <nav class="sidebar-nav">
                 <a href="{{ route('admin.dashboard') }}" class="nav-item"><i data-lucide="layout-grid" class="nav-icon"></i><span>Dashboard</span></a>
                 <a href="{{ route('admin.pesanan') }}" class="nav-item"><i data-lucide="file-text" class="nav-icon"></i><span>Pesanan</span></a>
+                <a href="{{ route('admin.diagnosis') }}" class="nav-item">
+                    <i data-lucide="stethoscope" class="nav-icon"></i>
+                    <span>Review Diagnosis</span>
+                </a>
+
                 <a href="{{ route('admin.konsultasi') }}" class="nav-item active" aria-current="page"><i data-lucide="message-square" class="nav-icon"></i><span>Konsultasi</span>@if ($counts['pending'] > 0)<span class="nav-count">{{ $counts['pending'] }}</span>@endif</a>
                 <a href="{{ route('admin.update-status') }}" class="nav-item"><i data-lucide="refresh-cw" class="nav-icon"></i><span>Update Status</span></a>
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item"><i data-lucide="users-round" class="nav-icon"></i><span>Pelanggan</span></a>

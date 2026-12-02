@@ -40,4 +40,16 @@ Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 
 
     Route::get('/diagnosis', [DiagnosisController::class, 'index'])
         ->name('diagnosis');
+
+    // Slice 3A — diagnosis bersama (G11b). Hanya penugasan aktif (404 selain itu); tanpa setujui.
+    Route::get('/pesanan/{order}/diagnosis', [DiagnosisController::class, 'show'])
+        ->whereNumber('order')->name('diagnosis.show');
+    Route::post('/pesanan/{order}/diagnosis/mulai', [DiagnosisController::class, 'start'])
+        ->whereNumber('order')->name('diagnosis.mulai');
+    Route::post('/pesanan/{order}/diagnosis/draft', [DiagnosisController::class, 'draft'])
+        ->whereNumber('order')->name('diagnosis.draft');
+    Route::post('/pesanan/{order}/diagnosis/kirim', [DiagnosisController::class, 'submit'])
+        ->whereNumber('order')->name('diagnosis.kirim');
+    Route::post('/pesanan/{order}/diagnosis/foto', [DiagnosisController::class, 'photos'])
+        ->whereNumber('order')->name('diagnosis.foto');
 });

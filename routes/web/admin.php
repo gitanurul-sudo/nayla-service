@@ -2,6 +2,7 @@
 
 use App\Modules\Consultations\Controllers\AdminConsultationController;
 use App\Modules\Customers\Controllers\CustomerController;
+use App\Modules\Diagnosis\Controllers\AdminDiagnosisController;
 use App\Modules\Inventory\Controllers\CatalogMasterController;
 use App\Modules\Inventory\Controllers\SparePartController;
 use App\Modules\Inventory\Controllers\StockMovementController;
@@ -63,6 +64,28 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('order')->name('pesanan.status');
     Route::post('/pesanan/{order}/prioritas', [OrderWorkflowController::class, 'priority'])
         ->whereNumber('order')->name('pesanan.prioritas');
+
+    // Slice 3A — diagnosis: antrean review (+ jumlah untuk polling 60 detik) dan form bersama.
+    Route::get('/diagnosis', [AdminDiagnosisController::class, 'index'])
+        ->name('diagnosis');
+    Route::get('/diagnosis/jumlah', [AdminDiagnosisController::class, 'count'])
+        ->name('diagnosis.jumlah');
+    Route::get('/pesanan/{order}/diagnosis', [AdminDiagnosisController::class, 'show'])
+        ->whereNumber('order')->name('diagnosis.show');
+    Route::post('/pesanan/{order}/diagnosis/mulai', [AdminDiagnosisController::class, 'start'])
+        ->whereNumber('order')->name('diagnosis.mulai');
+    Route::post('/pesanan/{order}/diagnosis/draft', [AdminDiagnosisController::class, 'draft'])
+        ->whereNumber('order')->name('diagnosis.draft');
+    Route::post('/pesanan/{order}/diagnosis/kirim', [AdminDiagnosisController::class, 'submit'])
+        ->whereNumber('order')->name('diagnosis.kirim');
+    Route::post('/pesanan/{order}/diagnosis/koreksi', [AdminDiagnosisController::class, 'correct'])
+        ->whereNumber('order')->name('diagnosis.koreksi');
+    Route::post('/pesanan/{order}/diagnosis/setujui', [AdminDiagnosisController::class, 'approve'])
+        ->whereNumber('order')->name('diagnosis.setujui');
+    Route::post('/pesanan/{order}/diagnosis/revisi', [AdminDiagnosisController::class, 'revise'])
+        ->whereNumber('order')->name('diagnosis.revisi');
+    Route::post('/pesanan/{order}/diagnosis/foto', [AdminDiagnosisController::class, 'photos'])
+        ->whereNumber('order')->name('diagnosis.foto');
 
     // Riwayat servis profil — milik Orders, hanya cabang login (H1, H2).
     Route::get('/pelanggan/{customer}/riwayat', CustomerServiceHistoryController::class)

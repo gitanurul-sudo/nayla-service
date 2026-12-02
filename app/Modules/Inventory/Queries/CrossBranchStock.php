@@ -8,14 +8,15 @@ use App\Support\Branches\StaffBranchScope;
 use Illuminate\Support\Collection;
 
 /**
- * PENGECUALIAN ISOLASI CABANG yang disetujui pemilik (2 Des 2026; ADR-001 §8):
+ * PENGECUALIAN ISOLASI CABANG yang disetujui pemilik (2 Des 2026; ADR-001 §9):
  * Admin boleh MELIHAT stok tersedia sparepart di semua cabang aktif, mis. LCD
  * habis di ITC → terlihat Serpong punya 2.
  *
  * Batasan (dijaga di sini dan diuji):
  * - Baca saja; tidak ada jalur tulis lintas cabang.
  * - Hanya angka saldo tersedia per cabang aktif; tanpa ledger, petugas, atau alasan.
- * - Dipakai hanya oleh controller Admin (route role:admin).
+ * - Dipakai hanya untuk tampilan Admin (route role:admin): katalog sparepart dan pilihan
+ * sparepart di diagnosis Admin (DiagnosisPage dengan forAdmin = true).
  * - Terdaftar di BYPASS_EXCEPTIONS BranchIsolationArchitectureTest.
  */
 final class CrossBranchStock
