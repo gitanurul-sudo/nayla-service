@@ -146,13 +146,13 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-ADM-REP-01 | Filter laporan (Hari Ini … Tahun Ini, Rentang) | Admin | Reports | Dummy* | Belum | — | rencana `ReportTest` | BELUM |
-| FR-ADM-REP-02 | Pendapatan kas = pembayaran − refund pada periode | Admin | Reports | Dummy | Belum | `payments` | AT-14, AT-38 | BELUM |
-| FR-ADM-REP-03 | Biaya sparepart = modal komponen terpakai | Admin | Reports | Dummy | Belum | `stock_movements` | AT-36 | BELUM |
-| FR-ADM-REP-04 | Laba kotor per pesanan selesai dikerjakan (§15) | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | BELUM — Slice 8B; OD-11 DECIDED: tanggal pesanan Selesai |
-| FR-ADM-REP-05 | Grafik harian/mingguan/bulanan + perbandingan periode | Admin | Reports | Dummy | Belum | — | rencana | BELUM |
-| FR-ADM-REP-06 | Tabel Transaksi Berhasil (pesanan lunas) | Admin | Reports | Dummy | Belum | `payments` | rencana | BELUM |
-| FR-ADM-REP-07 | Ekspor Excel & PDF; inventori terpisah | Admin | Reports | Dummy* (tombol "Ekspor CSV") | Belum | — | rencana | BELUM — Slice 8B; OD-25 DECIDED: CSV + halaman cetak (PDF via browser) |
+| FR-ADM-REP-01 | Filter laporan (Hari Ini … Tahun Ini, Rentang) | Admin | Reports | Implemented | Slice 8B | — | `GrossProfitTest` | IMPLEMENTED (Slice 8B) — partial `reports.period-bar` (sama dengan dashboard) |
+| FR-ADM-REP-02 | Pendapatan kas = pembayaran − refund pada periode | Admin | Reports | Implemented | Slice 8B | `payments` | `GrossProfitTest` (AT-38) | IMPLEMENTED (Slice 8B) |
+| FR-ADM-REP-03 | Biaya sparepart = modal komponen terpakai | Admin | Reports | Implemented | Slice 8B | `stock_movements` | `GrossProfitTest` (AT-36) | IMPLEMENTED (Slice 8B) — `part_usages.unit_cost` × qty bersih setelah retur; tanpa harga → Rp 0 + ditandai |
+| FR-ADM-REP-04 | Laba kotor per pesanan selesai dikerjakan (§15) | Admin | Reports | Implemented | Slice 8B | `quotes`, `stock_movements` | `GrossProfitTest` (AT-35, AT-37) | IMPLEMENTED (Slice 8B) — tanggal riwayat ke Selesai (OD-11); klaim garansi = Rp 0 |
+| FR-ADM-REP-05 | Grafik harian/mingguan/bulanan + perbandingan periode | Admin | Reports | Implemented | Slice 8B | — | `GrossProfitTest` | IMPLEMENTED (Slice 8B) — grafik kas bersih/laba kotor harian/mingguan/bulanan + delta vs periode sebelumnya |
+| FR-ADM-REP-06 | Tabel Transaksi Berhasil (pesanan lunas) | Admin | Reports | Implemented | Slice 8B | `payments` | `GrossProfitTest` | IMPLEMENTED (Slice 8B) |
+| FR-ADM-REP-07 | Ekspor Excel & PDF; inventori terpisah | Admin | Reports | Implemented | Slice 8B | — | `GrossProfitTest` | IMPLEMENTED (Slice 8B) — OD-25: CSV (BOM, `;`, anti CSV injection) laba kotor/kas/inventori + halaman cetak; ekspor tercatat di audit |
 | FR-ADM-INV-01 | CRUD master sparepart | Admin | Inventory | Belum (tidak ada halaman) | Belum | `spare_parts` | AT-26 | TERBLOKIR OD-06, OD-15 |
 | FR-ADM-INV-02 | Stok awal bertahap | Admin | Inventory | Belum | Belum | `spare_parts` | AT-26 | BELUM |
 | FR-ADM-INV-03 | Catat masuk/pemakaian/retur/penyesuaian dengan qty, waktu, alasan, petugas, Order ID | Admin, Teknisi | Inventory | Belum | Belum | `stock_movements` | AT-32, AT-34 | BELUM |
@@ -173,11 +173,9 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §14.4.7 (DEC-32) | Alert stok minimum; status Stok Habis; stok 0 tidak bisa dipilih | Admin, Teknisi | Inventory | Belum | Belum | `spare_parts` | AT-33 | BELUM |
 | §14.4.8 / §14.4.9 (DEC-33) | Hak akses inventori; teknisi tidak melihat harga modal & riwayat pembelian | Admin, Teknisi | Inventory | Belum | Belum | — | AT-31 | BELUM |
 | §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
-| §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
-| §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
-| §15.1–§15.3 (DEC-34) | Laba Kotor = harga servis final − snapshot modal terpakai; tanpa gaji/operasional; terpisah dari Pemasukan Kas | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | BELUM — Slice 8B; OD-11 DECIDED |
-| §14.2.3 (DEC-16) | Pemasukan Kas Hari Ini termasuk DP; bruto vs bersih setelah refund dibedakan | Admin | Reports | Implemented | Slice 8A | `payments` | `AdminDashboardTest` (AT-38) | IMPLEMENTED (Slice 8A) — dashboard; laporan: Slice 8B |
-| §16.13 | Laporan harian/bulanan/tahunan; banding tahun berjalan vs sebelumnya; data lama tidak dihapus | Admin | Reports | Belum | Belum | semua tabel transaksi | §16.16 #16 | BELUM |
+| §15.1–§15.3 (DEC-34) | Laba Kotor = harga servis final − snapshot modal terpakai; tanpa gaji/operasional; terpisah dari Pemasukan Kas | Admin | Reports | Implemented | Slice 8B | `quotes`, `stock_movements` | `GrossProfitTest` (AT-35, AT-37) | IMPLEMENTED (Slice 8B) |
+| §14.2.3 (DEC-16) | Pemasukan Kas Hari Ini termasuk DP; bruto vs bersih setelah refund dibedakan | Admin | Reports | Implemented | Slice 8B | `payments` | `AdminDashboardTest`, `GrossProfitTest` (AT-38) | IMPLEMENTED (Slice 8A dashboard, 8B laporan) |
+| §16.13 | Laporan harian/bulanan/tahunan; banding tahun berjalan vs sebelumnya; data lama tidak dihapus | Admin | Reports | Implemented | Slice 8B | semua tabel transaksi | `AnnualReportTest` (§16.16 #16) | IMPLEMENTED (Slice 8B) — `/admin/laporan/tahunan`, per bulan + s/d bulan ini |
 
 ## 9. Teknisi — Dashboard & Antrean (SRS §6.1, §6.2)
 
@@ -323,10 +321,10 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-32 | Koreksi = transaksi baru merujuk awal | Inventory | `RepairFlowTest` | IMPLEMENTED |
 | AT-33 | Alert minimum; Stok Habis tidak bisa dipilih | Inventory | `StockAlertTest` | BELUM |
 | AT-34 | Cari mutasi per sparepart/Order ID/tanggal; pagination | Inventory | `StockLedgerTest` | BELUM |
-| AT-35 | Laba Kotor setelah servis selesai | Reports | `GrossProfitTest` | BELUM — Slice 8B |
-| AT-36 | Perubahan harga modal tidak mengubah snapshot | Inventory, Reports | `StockMovementTest`, `GrossProfitTest` | BELUM |
-| AT-37 | Gaji/operasional tidak dikurangkan | Reports | `GrossProfitTest` | BELUM |
-| AT-38 | Pemasukan Kas Hari Ini berdasar tanggal bayar, termasuk DP | Reports | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) — dashboard |
+| AT-35 | Laba Kotor setelah servis selesai | Reports | `GrossProfitTest` | IMPLEMENTED (Slice 8B) |
+| AT-36 | Perubahan harga modal tidak mengubah snapshot | Inventory, Reports | `PurchaseFlowTest`, `GrossProfitTest` | IMPLEMENTED (Slice 5A, 8B) |
+| AT-37 | Gaji/operasional tidak dikurangkan | Reports | `GrossProfitTest` | IMPLEMENTED (Slice 8B) |
+| AT-38 | Pemasukan Kas Hari Ini berdasar tanggal bayar, termasuk DP | Reports | `AdminDashboardTest`, `GrossProfitTest` | IMPLEMENTED (Slice 8A, 8B) |
 | §16.16 #1–#2 | Draft diagnosis dilanjutkan Admin/Teknisi; kirim ke Admin; tidak tampil publik | Diagnosis | `DiagnosisDraftTest` | BELUM |
 | §16.16 #3–#4 | Keputusan via komunikasi langsung/WA/telepon; tanpa OTP/login/tombol pelanggan | Diagnosis | `QuoteDecisionTest` | BELUM |
 | §16.16 #5 | Ditunggu & Ditinggal workflow sama | Orders | `OrderIntakeTest` | BELUM |
@@ -335,7 +333,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §16.16 #10–#13 | pcs; pembelian multi-item; pembelian mendadak; stok setelah simpan; retur 3 hasil | Purchases, Inventory | `PurchaseFlowTest`, `SupplierReturnTest` | IMPLEMENTED |
 | §16.16 #14 | Pembatalan setelah dibongkar/dipasang: pemeriksaan + keputusan Admin; tanpa refund otomatis | Orders, Payments | `PaymentFlowTest` | IMPLEMENTED |
 | §16.16 #15 | Akses perangkat terenkripsi, dibatasi, tidak publik, tidak di log, dihapus setelah serah terima | Orders | `DeviceAccessSecretTest` | SPESIFIKASI 3.2.3–3.2.7 — G1; AC-08, AC-50..53; TS-1..3 OPEN |
-| §16.16 #16 | Laporan tahun berjalan vs sebelumnya | Reports | `AnnualReportTest` | BELUM |
+| §16.16 #16 | Laporan tahun berjalan vs sebelumnya | Reports | `AnnualReportTest` | IMPLEMENTED (Slice 8B) |
 | §16.16 #17 | Backup harian/bulanan dapat dipulihkan | Deployment | prosedur restore | BELUM |
 | §16.16 #18 | Struktur Modular Monolith tanpa microservices | Semua | `ModuleDependencyTest` | SELESAI (kerangka) |
 

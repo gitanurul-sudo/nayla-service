@@ -320,11 +320,12 @@ route/controller · status.
 - **Aktor:** Admin.
 - **Requirement:** FR-ADM-DSH-01..07, FR-ADM-REP-01..07, §14.2.3, §15, §16.13, AT-17, AT-35,
   AT-37, AT-38.
-- **Entitas:** tidak punya tabel; query baca `Reports/Queries/DashboardStats`, `CustomerInsightsQuery`
-  (implementasi kontrak `Customers\Contracts\CustomerInsights`), `Support/ReportPeriod`; `ReportsServiceProvider`.
+- **Entitas:** tidak punya tabel; query baca `Reports/Queries/DashboardStats`, `CustomerInsightsQuery`,
+  `FinanceReport`, `InventoryReport`, `Support/CsvExport` (implementasi kontrak `Customers\Contracts\CustomerInsights`), `Support/ReportPeriod`; `ReportsServiceProvider`.
 - **Relasi:** membaca semua modul bisnis; tidak ada modul yang bergantung pada Reports.
-- **Route:** `GET /admin/dashboard`, `GET /admin/laporan` (*ada*); usulan `GET /admin/laporan/ekspor`.
-- **Status:** Slice 8A IMPLEMENTED (dashboard, statistik pelanggan); laporan & ekspor Slice 8B (OD-11, OD-25 DECIDED).
+- **Route:** `GET /admin/dashboard`, `GET /admin/laporan`, `/admin/laporan/tahunan`, `/admin/laporan/cetak`,
+  `/admin/laporan/ekspor` (`?jenis=kas`), `/admin/laporan/ekspor-inventori`.
+- **Status:** IMPLEMENTED — Slice 8A (dashboard, statistik pelanggan), Slice 8B (laporan, tahunan, ekspor).
 
 ### 3.14 Tracking
 - **Tanggung jawab:** draft & publikasi status/pesan untuk pelanggan, halaman tracking publik

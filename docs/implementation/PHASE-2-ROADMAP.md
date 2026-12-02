@@ -275,7 +275,8 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   tampilan dummy diganti halaman server-rendered; dipecah 8A/8B.
 - **8A (selesai):** dashboard Admin (periode, 6 kartu event/snapshot, pemasukan kas bruto/refund/bersih,
   Pesanan Terbaru), statistik & filter pelanggan, kartu + grafik mingguan Teknisi.
-- **8B:** laporan keuangan, laba kotor, grafik, banding tahunan, ekspor.
+- **8B (selesai):** laporan keuangan (kas, laba kotor per pesanan Selesai, transaksi berhasil, grafik +
+  banding periode), laporan tahunan vs tahun lalu, inventori ringkas, ekspor CSV + halaman cetak.
 
 ### 2.10 — Hardening
 - Uji role isolation, versi penawaran, pencegahan duplikat, stok, pembayaran, snapshot historis

@@ -28,6 +28,9 @@ final class AuditActions
         'warranty.claimed' => 'Klaim garansi dibuat',
         'warranty.claim_valid' => 'Klaim garansi valid (gratis)',
         'warranty.claim_invalid' => 'Klaim garansi tidak valid',
+        'report.exported' => 'Laporan keuangan diekspor (CSV)',
+        'report.printed' => 'Laporan keuangan dicetak',
+        'report.inventory_exported' => 'Laporan inventori diekspor (CSV)',
     ];
 
     /** @var array<string, string> */
@@ -39,6 +42,7 @@ final class AuditActions
         'handover' => 'Serah terima',
         'supplier_return' => 'Retur supplier',
         'warranty' => 'Garansi',
+        'report' => 'Laporan',
     ];
 
     public static function label(string $action): string

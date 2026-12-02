@@ -231,6 +231,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');
+    // Slice 8B — laporan tahunan, cetak (PDF via browser) & ekspor CSV (OD-25).
+    Route::get('/laporan/tahunan', [ReportController::class, 'annual'])
+        ->name('laporan.tahunan');
+    Route::get('/laporan/cetak', [ReportController::class, 'print'])
+        ->name('laporan.cetak');
+    Route::get('/laporan/ekspor', [ReportController::class, 'export'])
+        ->name('laporan.ekspor');
+    Route::get('/laporan/ekspor-inventori', [ReportController::class, 'exportInventory'])
+        ->name('laporan.ekspor-inventori');
 
     // Halaman dummy Update Status dihapus (follow-up): status diubah dari detail pesanan.
     // URL & nama lama dipertahankan sebagai redirect permanen agar bookmark tidak rusak.

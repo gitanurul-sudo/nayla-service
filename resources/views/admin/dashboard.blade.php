@@ -4,7 +4,6 @@
 @php
     use App\Modules\Orders\Enums\ServiceStatus;
     use App\Modules\Payments\Models\Payment;
-    use App\Modules\Reports\Support\ReportPeriod;
 
     $tz = config('orders.number_timezone');
     // Pencarian tabel ikut dibawa saat ganti periode, dan sebaliknya (FR-ADM-DSH-06).
@@ -27,31 +26,7 @@
         </a>
     </section>
 
-    {{-- Filter periode: tab preset + rentang manual dalam satu bar. --}}
-    <section class="period-bar" aria-label="Filter periode">
-        <nav class="period-tabs" aria-label="Pilih periode">
-            @foreach (ReportPeriod::PRESETS as $key => $label)
-                @continue($key === 'rentang')
-                <a href="{{ route('admin.dashboard', ['periode' => $key] + $tableQuery) }}"
-                   @class(['period-tab', 'is-active' => $period->preset === $key])
-                   @if ($period->preset === $key) aria-current="true" @endif>{{ $label }}</a>
-            @endforeach
-        </nav>
-
-        <form method="GET" action="{{ route('admin.dashboard') }}" @class(['period-range', 'is-active' => $period->preset === 'rentang'])>
-            <input type="hidden" name="periode" value="rentang">
-            @foreach ($tableQuery as $name => $value)
-                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
-            @endforeach
-            <i data-lucide="calendar-range" class="period-range-icon" aria-hidden="true"></i>
-            <label class="sr-only" for="dari">Dari tanggal</label>
-            <input type="date" id="dari" name="dari" value="{{ $period->from->toDateString() }}" required>
-            <span class="period-range-sep" aria-hidden="true">–</span>
-            <label class="sr-only" for="sampai">Sampai tanggal</label>
-            <input type="date" id="sampai" name="sampai" value="{{ $period->to->toDateString() }}" required>
-            <button type="submit" class="period-apply">Terapkan</button>
-        </form>
-    </section>
+    @include('reports.period-bar', ['route' => 'admin.dashboard', 'carry' => $tableQuery])
 
     <div class="section-caption">
         <span>STATUS PESANAN</span>

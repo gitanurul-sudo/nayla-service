@@ -404,3 +404,84 @@
     .table-toolbar-form,
     .toolbar-search { width: 100%; }
 }
+
+/* ===== Slice 8B: laporan ===== */
+.report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.delta { font-weight: 600; }
+.delta-up { color: #7fc99a; }
+.delta-down { color: #e38a7f; }
+.delta-flat { color: #8b8986; }
+
+.report-note {
+    margin: -12px 0 20px;
+    padding: 10px 14px;
+    border: 1px solid rgba(237, 174, 80, .35);
+    border-radius: 10px;
+    color: #ddd9d4;
+    font-size: 12px;
+}
+
+.report-chart-card { margin-bottom: 24px; padding-bottom: 12px; }
+
+.report-chart,
+.report-chart-axis {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 2px;
+    padding: 0 16px;
+}
+
+.report-chart { height: 220px; margin-top: 16px; }
+
+.report-chart-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    cursor: default;
+}
+
+.report-chart-col:hover { background: rgba(255, 255, 255, .03); border-radius: 4px; }
+
+.report-chart-pos,
+.report-chart-neg { display: flex; justify-content: center; min-height: 0; }
+
+.report-chart-pos { align-items: flex-end; border-bottom: 1px solid #3a3b3b; }
+.report-chart-neg { align-items: flex-start; }
+
+.report-chart-bar {
+    width: 70%;
+    max-width: 28px;
+    background: #edae50;
+    border-radius: 4px 4px 0 0;
+}
+
+.report-chart-bar.is-negative { background: #d9776b; border-radius: 0 0 4px 4px; }
+
+.report-chart-axis span {
+    margin-top: 6px;
+    color: #8b8986;
+    font-size: 11px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: visible;
+}
+
+.report-chart-legend { margin: 10px 16px 0; color: #6f6e6c; font-size: 12px; }
+
+.history-table .num { text-align: right; white-space: nowrap; }
+.history-table .muted { color: #8b8986; }
+
+.badge-soft {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(237, 174, 80, .14);
+    color: #edae50;
+    font-size: 10px;
+    letter-spacing: .06em;
+}
+
+.annual-table tfoot td,
+.annual-table tfoot th { border-top: 1px solid #3a3b3b; font-weight: 700; }

@@ -65,6 +65,26 @@ final class ReportPeriod
         return new self('rentang', $from->setTimezone(self::timezone())->startOfDay(), $to->setTimezone(self::timezone())->startOfDay());
     }
 
+    /** Periode pembanding: panjang sama, tepat sebelum periode ini (FR-ADM-REP-05). */
+    public function previous(): self
+    {
+        $days = (int) $this->from->diffInDays($this->to) + 1;
+
+        return new self('rentang', $this->from->subDays($days), $this->from->subDay());
+    }
+
+    public static function year(int $year): self
+    {
+        $first = CarbonImmutable::create($year, 1, 1, 0, 0, 0, self::timezone());
+
+        return new self('rentang', $first, $first->endOfYear()->startOfDay());
+    }
+
+    public function days(): int
+    {
+        return (int) $this->from->diffInDays($this->to) + 1;
+    }
+
     public function start(): CarbonImmutable
     {
         return $this->from->utc();
