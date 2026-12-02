@@ -7,8 +7,9 @@
   tabel `orders`); 3.2.3 **IMPLEMENTED** (`5bac028`; skema 8 tabel, enum, model, `OrderNumberGenerator`,
   `DeviceAccessVault`, T1, T5; keputusan §1.1a); 3.2.4 **IMPLEMENTED** (`c5d9436`; form penerimaan,
   kandidat + ringkasan + riwayat, H3, foto, idempotensi; nomor alternatif memakai aturan WA G3 [R]);
-  3.2.5 **IMPLEMENTED, menunggu persetujuan** (daftar & detail dari DB, foto awal/tambahan O5/G14a,
-  koreksi G12a, lihat nilai akses + audit TS-3, tautan riwayat di detail pelanggan); 3.2.6–3.2.8 belum.
+  3.2.5 **IMPLEMENTED** (`44e7685`; daftar & detail dari DB, foto awal/tambahan O5/G14a,
+  koreksi G12a, lihat nilai akses + audit TS-3, tautan riwayat di detail pelanggan); 3.2.6 **IMPLEMENTED,
+  menunggu persetujuan** (penugasan, transisi status, prioritas + PRIO-1a, O8, `OrderPolicy`); 3.2.7–3.2.8 belum.
 - **Pembaruan 1 Desember 2026:** usaha punya **3 toko** — data 3 cabang disiapkan (NS01 ITC, NS02
   Serpong, NS03 Cisauk); stok sparepart per cabang; retur ke supplier = tukar barang atau potong nota
   (lihat ADR-001 §8, OPEN-DECISIONS OD-06, OD-36).
@@ -46,7 +47,7 @@ tidak berubah** — hanya labelnya.
 | Seri kanonik | Arti | Catatan |
 |---|---|---|
 | D1–D15 | Keputusan bisnis/arsitektur Fase 3.2 putaran awal | D3/D15 SUPERSEDED oleh G1 |
-| G1–G14 (+ sufiks `a`/`b`) | Nomor pertanyaan audit 3.2. ID menunjuk **topik**; status (OPEN/FINAL/SUPERSEDED) melekat pada topik itu | G1, G1a, G2, G3, G6, G8, G10, G11a, G11b, G12, G12a, G13, G14, G14a FINAL; G1b, G3a OPEN |
+| G1–G14 (+ sufiks `a`/`b`) | Nomor pertanyaan audit 3.2. ID menunjuk **topik**; status (OPEN/FINAL/SUPERSEDED) melekat pada topik itu | G1, G1a, G1b, G2, G3, G6, G8, G10, G11a, G11b, G12, G12a, G13, G14, G14a FINAL; G3a OPEN |
 | N1–N4, H1–H3a | Keputusan profil dan riwayat pelanggan | — |
 | RP-1, RP-2 | Ringkasan riwayat pelanggan (sebelumnya C1/C2) | — |
 | PRIO-1, PRIO-1a | PRIO-1 = histori prioritas (FINAL, sebelumnya P1); PRIO-1a = prioritas pada status terminal (OPEN) | — |
@@ -164,6 +165,12 @@ Dipilih pemilik sesuai rekomendasi [R], ditinjau satu per satu.
 | **O8** | Penugasan aktif **ditutup otomatis** saat pesanan dibatalkan, dalam transaksi yang sama (`end_reason = pesanan_dibatalkan`). | 3.2.6 |
 | **PRIO-1a** | Prioritas **tidak boleh** diubah saat pesanan `selesai`/`dibatalkan`: ditolak dengan pesan jelas, histori tidak ditulis. | 3.2.6 |
 
+### 1.1d Keputusan pemilik 2 Desember 2026 (blocker 3.2.7)
+
+| ID | Keputusan | Slice |
+|---|---|---|
+| **G1b** | Setelah penugasan berakhir (diganti, pesanan dibatalkan, atau kelak selesai), akun Teknisi **masih boleh membuka detail pesanan itu secara baca-saja** (perangkat, kebutuhan awal, keluhan, kelengkapan, kondisi fisik, status, tanggal mulai/berakhir penugasan, alasan berakhir). **Ditutup:** foto, nilai PIN/password/pola, dan data pelanggan (nama, WA, nomor/nama alternatif). Selama penugasan aktif aturan G1/D5 tetap (detail + foto + nilai akses). | 3.2.7 |
+
 ### 1.2 Keputusan arsitektur FINAL
 
 | ID | Keputusan |
@@ -226,7 +233,7 @@ commit `2a44ac5`. Status T3: disetujui; `OrdersServiceProvider` terdaftar di `bo
 | **O7** | Kebijakan refund bila batal setelah pemeriksaan. | Slice 6 | Ikuti §16.10: tanpa rumus otomatis, refund manual transaksi terpisah; §14.3.6 refund DP penuh tetap berlaku untuk penolakan sebelum perbaikan. |
 | **O8** — FINAL 2 Des 2026, lihat §1.1c | Penugasan aktif ditutup otomatis saat pesanan dibatalkan? | 3.2.6 | Ya, dalam transaksi yang sama (`end_reason = pesanan_dibatalkan`). |
 | **G1a** — FINAL 1 Des 2026, lihat §1.1a | Pilihan metode akses SRS §14.2.1 (tidak memerlukan akses / dibuka pelanggan sendiri / PIN / password / pola) dan pencatatan "pelanggan tidak bersedia" (§16.12) tetap ada? Keputusan G1 menghapus "empat pilihan status" rancangan lama, bukan pilihan metode SRS. | 3.2.3 | Pertahankan pilihan metode SRS sebagai field non-rahasia (`tidak_perlu`, `dibuka_pelanggan`, `tidak_bersedia`, `pin`, `password`, `pola`); nilai rahasia hanya untuk `pin`/`password`/`pola`. |
-| **G1b** | Setelah penugasan berakhir, apa yang masih boleh diakses akun Teknisi: detail pesanan, foto, nilai akses, dan isi entri riwayat penugasan? (rinci §2.11) | 3.2.7 | Detail, foto, dan nilai rahasia **hanya selama penugasan aktif**. Setelah berakhir: detail dan nilai rahasia ditutup (404), foto ditutup. Riwayat penugasan hanya informasi minimum (nomor nota, merek/model, tanggal mulai/berakhir, alasan berakhir, status pesanan saat ini) tanpa data pelanggan, foto, atau nilai rahasia. |
+| **G1b** — FINAL 2 Des 2026 (opsi detail baca-saja), lihat §1.1d | Setelah penugasan berakhir, apa yang masih boleh diakses akun Teknisi: detail pesanan, foto, nilai akses, dan isi entri riwayat penugasan? (rinci §2.11) | 3.2.7 | Detail, foto, dan nilai rahasia **hanya selama penugasan aktif**. Setelah berakhir: detail dan nilai rahasia ditutup (404), foto ditutup. Riwayat penugasan hanya informasi minimum (nomor nota, merek/model, tanggal mulai/berakhir, alasan berakhir, status pesanan saat ini) tanpa data pelanggan, foto, atau nilai rahasia. |
 | **PRIO-1a** — FINAL 2 Des 2026, lihat §1.1c | Prioritas boleh diubah setelah pesanan `selesai` atau `dibatalkan`? | 3.2.6 | Tidak: tolak dengan pesan jelas, histori tidak ditulis. Alasan: prioritas hanya mengatur urutan antrean; pesanan terminal tidak ada di antrean, jadi perubahan tidak berdampak dan hanya menambah histori yang membingungkan. Dampak ke 3.2.6: hanya **perilaku dan pengujian perubahan prioritas pada status terminal** yang menunggu PRIO-1a. Bagian 3.2.6 lain (penugasan, transisi status, histori prioritas pada status aktif, batal dengan alasan, `OrderPolicy`) boleh dikerjakan bila dependency lain sudah selesai. 3.2.6 **tidak boleh dinyatakan selesai** sebelum PRIO-1a diputuskan dan perilakunya diuji. Bila [R] disetujui → `PriorityService` memeriksa status + test penolakan; bila pemilik memilih "boleh" → tanpa pemeriksaan status, histori tetap ditulis. |
 | **G12a** — FINAL 1 Des 2026, lihat §1.1b | Field penerimaan yang boleh dikoreksi. | 3.2.5 | Merek, model, keluhan, kelengkapan, kondisi fisik, kebutuhan awal, kategori, mode layanan, nomor/nama alternatif. Bukan: nomor nota, cabang, foto awal, nilai akses (punya alur sendiri), status, prioritas (alur sendiri). Ganti profil pelanggan → OPEN terpisah bila dibutuhkan. |
 | **G14a** — FINAL 1 Des 2026, lihat §1.1b | Siapa yang boleh menambah foto tambahan di 3.2, dan tahapnya? | 3.2.5 | Admin saja, tahap `penerimaan` (`is_initial = false`). Tahap diagnosis/proses/setelah di slicenya masing-masing. |
@@ -752,8 +759,8 @@ pemilik** sebelum slice berikutnya. Migration development hanya setelah persetuj
 | **3.2.2** — **IMPLEMENTED** (`2a44ac5`) | `service_categories` + CRUD; `OrdersServiceProvider` + composer navigasi Customers (AR-2) | 20 (bagian 1; bagian 2 → 3.2.3/3.2.5) | T2 (disetujui, diimplementasikan), T3 (disetujui) |
 | **3.2.3** — **IMPLEMENTED** (`5bac028`) | Skema: `order_number_sequences`, `orders`, `order_status_histories`, `order_assignments`, `order_photos`, `order_priority_changes`, `order_corrections`, `order_device_accesses`; enum, model, factory; `OrderNumberGenerator`; `DeviceAccessVault`; pendaftaran test arsitektur | 01, 02, 08, 19, 37, 54 | T1, T5, G2, G6, G8, G1a, TS-1, TS-2 — **semua FINAL** (1 Des 2026) |
 | **3.2.4** — **IMPLEMENTED** (`c5d9436`) | Form penerimaan: kandidat + ringkasan + 10 riwayat, profil baru + H3, `submission_token`, `OrderIntakeService` (foto + cleanup), input akses perangkat | 03, 06, 07, 09, 21, 25–27, 29–36, 39–43, 52 | (RP-1/RP-2 FINAL) |
-| **3.2.5** — **IMPLEMENTED, menunggu persetujuan** | Daftar & detail `admin/pesanan` dari DB; foto berlabel awal/tambahan; tambah foto; koreksi beralasan; lihat nilai akses (Admin); riwayat lengkap; composer tautan detail pelanggan | 04, 18, 22, 28, 46–51, 57 | O5, G12a, G14a, TS-3 — **semua FINAL** (1 Des 2026) |
-| **3.2.6** | `AssignmentService`, `StatusTransitionService` (termasuk hapus nilai akses saat terminal), `PriorityService` + histori, batal dengan alasan, `OrderPolicy` | 10–14, 38, 53 | **O8**; TS-2 (cara penghapusan, AC-53). **PRIO-1a** menghalangi penyelesaian slice, bukan awal pengerjaan (lihat catatan di bawah) |
+| **3.2.5** — **IMPLEMENTED** (`44e7685`) | Daftar & detail `admin/pesanan` dari DB; foto berlabel awal/tambahan; tambah foto; koreksi beralasan; lihat nilai akses (Admin); riwayat lengkap; composer tautan detail pelanggan | 04, 18, 22, 28, 46–51, 57 | O5, G12a, G14a, TS-3 — **semua FINAL** (1 Des 2026) |
+| **3.2.6** — **IMPLEMENTED, menunggu persetujuan** | `AssignmentService`, `StatusTransitionService` (termasuk hapus nilai akses saat terminal), `PriorityService` + histori, batal dengan alasan, `OrderPolicy` | 10–14, 38, 53 | **O8**; TS-2 (cara penghapusan, AC-53). **PRIO-1a** menghalangi penyelesaian slice, bukan awal pengerjaan (lihat catatan di bawah) |
 | **3.2.7** | Teknisi: antrean, detail baca-saja, lihat nilai akses saat penugasan aktif, riwayat baca-saja, kartu dashboard yang bisa dihitung | 15–17, 50, 51, 55 | **G1b** |
 | **3.2.8** | Hardening: isolasi lengkap, AC-24, uji kebocoran rahasia, `orders:prune-orphan-photos` + jadwal, sinkronisasi docs | 24, 44, 52 | **T4** |
 

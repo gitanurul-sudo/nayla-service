@@ -3,9 +3,12 @@
 namespace App\Modules\Orders;
 
 use App\Modules\Orders\Console\GenerateDeviceKeyCommand;
+use App\Modules\Orders\Models\Order;
+use App\Modules\Orders\Policies\OrderPolicy;
 use App\Modules\Orders\Services\DeviceAccessVault;
 use App\Modules\Orders\ViewComposers\CustomerDetailLinksComposer;
 use App\Modules\Orders\ViewComposers\CustomerLayoutNavigationComposer;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,8 +24,9 @@ use Illuminate\Support\ServiceProvider;
  * - DeviceAccessVault dengan DEVICE_SECRET_KEY (TS-2-B, 3.2.3) dan command
  *   `nayla:device-key`.
  *
+ * - Gate::policy OrderPolicy (3.2.6).
+ *
  * Menyusul sesuai slice (belum ada di sini):
- * - Gate::policy untuk OrderPolicy (3.2.6).
  * - Jadwal command; command terjadwal masih butuh persetujuan T4 (OPEN).
  */
 class OrdersServiceProvider extends ServiceProvider
@@ -37,6 +41,8 @@ class OrdersServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Order::class, OrderPolicy::class);
+
         View::composer(CustomerLayoutNavigationComposer::VIEW, CustomerLayoutNavigationComposer::class);
         View::composer(CustomerDetailLinksComposer::VIEW, CustomerDetailLinksComposer::class);
 

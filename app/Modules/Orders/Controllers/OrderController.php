@@ -3,9 +3,13 @@
 namespace App\Modules\Orders\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Orders\Enums\Priority;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\ServiceCategory;
+use App\Modules\Orders\Services\StatusTransitionService;
+use App\Modules\Users\Enums\Role;
+use App\Modules\Users\Models\User;
 use App\Support\WhatsApp\WhatsAppNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,6 +69,8 @@ class OrderController extends Controller
             'priorityChanges.changer:id,name',
             'corrections' => fn ($query) => $query->latest('created_at')->latest('id'),
             'corrections.corrector:id,name',
+            'assignments' => fn ($query) => $query->latest('started_at')->latest('id'),
+            'assignments.technician:id,name',
         ]);
 
         // Nilai akses TIDAK dimuat di sini; hanya penanda ada/tidaknya (G1, AC-50).
@@ -80,6 +86,16 @@ class OrderController extends Controller
             'order' => $order,
             'hasSecret' => $hasSecret && ! $order->service_status->isTerminal(),
             'categoryNames' => $categoryNames,
+            'activeAssignment' => $order->assignments->firstWhere('ended_at', null),
+            // Teknisi aktif cabang pesanan saja (AC-14).
+            'technicians' => $order->service_status->isTerminal() ? collect() : User::query()
+                ->where('role', Role::Teknisi)
+                ->where('is_active', true)
+                ->where('branch_id', $order->branch_id)
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            'nextStatuses' => StatusTransitionService::nextStatuses($order->service_status),
+            'priorities' => Priority::cases(),
         ]);
     }
 

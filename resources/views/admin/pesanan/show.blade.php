@@ -90,6 +90,95 @@
         </dl>
     </section>
 
+    {{-- AKSI ADMIN (3.2.6): penugasan, status, prioritas --}}
+    <section class="customers-card customer-form-card">
+        <p class="field-label">PENUGASAN & STATUS</p>
+
+        <p class="customers-description">
+            Teknisi aktif:
+            <strong>{{ $activeAssignment?->technician->name ?? 'Belum ditugaskan' }}</strong>
+            @if ($activeAssignment) <small>sejak {{ $fmt($activeAssignment->started_at) }}</small> @endif
+        </p>
+
+        @error('technician_id') <p class="field-error">{{ $message }}</p> @enderror
+        @error('status') <p class="field-error">{{ $message }}</p> @enderror
+        @error('note') <p class="field-error">{{ $message }}</p> @enderror
+        @error('priority') <p class="field-error">{{ $message }}</p> @enderror
+
+        <div class="form-grid">
+            @if ($technicians->isNotEmpty())
+                <form method="POST" action="{{ route('admin.pesanan.penugasan', $order) }}" class="lookup-form">
+                    @csrf
+                    <div class="form-field">
+                        <label for="technician_id">{{ $activeAssignment ? 'Ganti teknisi' : 'Tugaskan teknisi' }}</label>
+                        <select id="technician_id" name="technician_id" required>
+                            <option value="">— Pilih —</option>
+                            @foreach ($technicians as $technician)
+                                <option value="{{ $technician->id }}" @disabled($activeAssignment?->technician_id === $technician->id)>{{ $technician->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="customer-btn">Simpan</button>
+                </form>
+            @elseif (! $order->service_status->isTerminal())
+                <p class="customers-description">Belum ada akun Teknisi aktif di cabang ini.</p>
+            @endif
+
+            @unless ($order->service_status->isTerminal())
+                <form method="POST" action="{{ route('admin.pesanan.prioritas', $order) }}" class="lookup-form">
+                    @csrf
+                    <div class="form-field">
+                        <label for="priority_select">Prioritas</label>
+                        <select id="priority_select" name="priority">
+                            @foreach ($priorities as $priority)
+                                <option value="{{ $priority->value }}" @selected($order->priority === $priority)>{{ $priority->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="customer-btn">Ubah</button>
+                </form>
+            @endunless
+        </div>
+
+        @foreach ($nextStatuses as $next)
+            @if ($next === \App\Modules\Orders\Enums\ServiceStatus::Dibatalkan)
+                <form method="POST" action="{{ route('admin.pesanan.status', $order) }}" class="lookup-form" style="margin-top:14px"
+                      onsubmit="return confirm('Batalkan pesanan ini? Penugasan ditutup dan PIN dikosongkan.');">
+                    @csrf
+                    <input type="hidden" name="status" value="{{ $next->value }}">
+                    <div class="form-field">
+                        <label for="cancel_note">Alasan pembatalan <span aria-hidden="true">*</span></label>
+                        <input type="text" id="cancel_note" name="note" maxlength="1000" required value="{{ old('note') }}">
+                    </div>
+                    <button type="submit" class="customer-btn ghost">Batalkan Pesanan</button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('admin.pesanan.status', $order) }}" style="margin-top:14px">
+                    @csrf
+                    <input type="hidden" name="status" value="{{ $next->value }}">
+                    <button type="submit" class="customer-btn primary">Ubah ke {{ $next->label() }}</button>
+                </form>
+            @endif
+        @endforeach
+
+        @if ($order->assignments->isNotEmpty())
+            <p class="field-label" style="margin-top:20px">RIWAYAT PENUGASAN</p>
+            <table class="history-table">
+                <thead><tr><th>Teknisi</th><th>Mulai</th><th>Berakhir</th><th>Alasan</th></tr></thead>
+                <tbody>
+                    @foreach ($order->assignments as $assignment)
+                        <tr>
+                            <td>{{ $assignment->technician->name }}</td>
+                            <td>{{ $fmt($assignment->started_at) }}</td>
+                            <td>{{ $assignment->ended_at ? $fmt($assignment->ended_at) : 'Aktif' }}</td>
+                            <td>{{ $assignment->end_reason ? str_replace('_', ' ', $assignment->end_reason) : '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </section>
+
     {{-- FOTO: awal vs tambahan dibedakan (D2, G14, AC-49) --}}
     <section class="customers-card customer-form-card">
         <p class="field-label">FOTO PENERIMAAN ({{ $order->photos->count() }}/{{ \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS }})</p>

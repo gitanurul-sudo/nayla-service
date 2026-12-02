@@ -9,6 +9,7 @@ use App\Modules\Orders\Controllers\OrderCorrectionController;
 use App\Modules\Orders\Controllers\OrderIntakeController;
 use App\Modules\Orders\Controllers\OrderPhotoController;
 use App\Modules\Orders\Controllers\OrderStatusController;
+use App\Modules\Orders\Controllers\OrderWorkflowController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
@@ -51,6 +52,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber(['order', 'photo'])->name('pesanan.foto');
     Route::post('/pesanan/{order}/akses', [DeviceAccessController::class, 'reveal'])
         ->whereNumber('order')->name('pesanan.akses');
+
+    // Fase 3.2.6 — penugasan (D14), transisi status (D11/G11a/O8), prioritas (PRIO-1/1a).
+    Route::post('/pesanan/{order}/penugasan', [OrderWorkflowController::class, 'assign'])
+        ->whereNumber('order')->name('pesanan.penugasan');
+    Route::post('/pesanan/{order}/status', [OrderWorkflowController::class, 'transition'])
+        ->whereNumber('order')->name('pesanan.status');
+    Route::post('/pesanan/{order}/prioritas', [OrderWorkflowController::class, 'priority'])
+        ->whereNumber('order')->name('pesanan.prioritas');
 
     // Riwayat servis profil — milik Orders, hanya cabang login (H1, H2).
     Route::get('/pelanggan/{customer}/riwayat', CustomerServiceHistoryController::class)

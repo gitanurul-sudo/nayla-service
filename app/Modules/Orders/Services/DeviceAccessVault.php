@@ -29,6 +29,8 @@ class DeviceAccessVault
 
     public const AUDIT_VIEWED = 'device_access.viewed';
 
+    public const AUDIT_CLEARED = 'device_access.cleared';
+
     private ?Encrypter $encrypter = null;
 
     public function __construct(
@@ -73,6 +75,26 @@ class DeviceAccessVault
         app(SecurityAudit::class)->record(self::AUDIT_VIEWED, self::AUDIT_SUBJECT, (int) $order->getKey(), (int) $order->branch_id, $actor);
 
         return $this->reveal($access);
+    }
+
+    /**
+     * Kosongkan nilai saat pesanan terminal + catat audit tanpa nilai (G1, TS-3, AC-53).
+     * Dipanggil di dalam transaksi StatusTransitionService.
+     */
+    public function clearFor(Order $order, Authenticatable $actor): void
+    {
+        $access = $order->deviceAccess()->first();
+
+        if ($access === null || $access->cleared_at !== null) {
+            return;
+        }
+
+        $hadSecret = $access->secret !== null;
+        $this->clear($access);
+
+        if ($hadSecret) {
+            app(SecurityAudit::class)->record(self::AUDIT_CLEARED, self::AUDIT_SUBJECT, (int) $order->getKey(), (int) $order->branch_id, $actor);
+        }
     }
 
     /** Dipanggil di transaksi transisi ke status terminal (G1, AC-53). */
