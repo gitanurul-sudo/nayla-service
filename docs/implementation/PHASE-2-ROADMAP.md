@@ -197,7 +197,10 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 
 ### 2.4 — Slice 3: Diagnosis bersama, review, penawaran, keputusan pelanggan
 - **Dipecah (2 Des 2026):** **3A** diagnosis bersama + review Admin — **IMPLEMENTED, menunggu
-  persetujuan** (OD-13, OD-23 FINAL); **3B** penawaran + keputusan pelanggan — berikutnya.
+  persetujuan** (OD-13, OD-23 FINAL); **3B** penawaran + keputusan pelanggan — **IMPLEMENTED, menunggu
+  persetujuan**: penawaran dari diagnosis Disetujui (harga boleh diubah), kirim via WhatsApp →
+  Menunggu Persetujuan; Admin mencatat Setuju → Dalam Perbaikan / Tolak (alasan wajib) → Dibatalkan;
+  harga berubah → versi baru; tanpa biaya cek saat ditolak (diatur Slice 6).
 - **Requirement:** §6.3, §6.4, §7.2, §16.5–§16.7, FR-ADM-STS-02..05, 07; FR-TEK-DSH-10/11;
   FR-TEK-ANT-06/07/09/11; FR-PUB-11; APPROVAL-01.
 - **Tabel:** `diagnoses`, `diagnosis_versions`, `diagnosis_part_needs`, `quotes`, `quote_decisions`.

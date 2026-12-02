@@ -271,8 +271,8 @@ commit `2a44ac5`. Status T3: disetujui; `OrdersServiceProvider` terdaftar di `bo
 | (baru) → `baru_dicatat` | Pesanan dibuat | Admin | 3.2.4 |
 | `baru_dicatat` → `dalam_pemeriksaan` | Penugasan aktif | Admin | 3.2.6 |
 | `baru_dicatat` / `dalam_pemeriksaan` → `dibatalkan` | Sebelum perbaikan (§16.10 butir 2); alasan wajib (G11a, FR-ADM-STS-09) | Admin | 3.2.6 |
-| `dalam_pemeriksaan` → `menunggu_persetujuan` | Penawaran disampaikan (§16.5) | Admin | Slice 3 |
-| `menunggu_persetujuan` → `dalam_perbaikan` / `dibatalkan` | Keputusan pelanggan tercatat (§9.1, FR-ADM-STS-09) | Admin | Slice 3/5 |
+| `dalam_pemeriksaan` → `menunggu_persetujuan` | Penawaran disampaikan (§16.5); hanya lewat `QuoteWorkflow` (`transitionByQuote`) | Admin | Slice 3B ✔ |
+| `menunggu_persetujuan` → `dalam_perbaikan` / `dibatalkan` | Keputusan pelanggan tercatat (§9.1, FR-ADM-STS-09); tolak = alasan wajib; hanya lewat `QuoteWorkflow` | Admin | Slice 3B ✔ |
 | `dalam_perbaikan` → `menunggu_persetujuan` / `siap_diambil` | Revisi lingkup (§16.6) / pekerjaan teknis selesai | Admin | Slice 5 |
 | `dalam_perbaikan` → `dibatalkan` | Aturan G11a (§2.10): alasan + kondisi sparepart setelah uji coba, dikonfirmasi bersama teknisi; boleh hanya bila sparepart masih utuh, layak digunakan kembali, dan dapat dikembalikan; pembatalan berdasarkan kondisi sparepart ditolak bila sparepart rusak / sudah digunakan secara permanen / tidak dapat dikembalikan / tidak dapat digunakan kembali. Uji coba ≠ penggunaan permanen. Pesanan tanpa sparepart = O6 (OPEN) | Admin | Slice 5/6 |
 | `siap_diambil` → `selesai` | Lunas + serah terima (§9.1, FR-ADM-STS-11) | Sistem/Admin | Slice 6 |

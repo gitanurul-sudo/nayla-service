@@ -2,6 +2,7 @@
 
 namespace App\Modules\Diagnosis\Controllers;
 
+use App\Modules\Diagnosis\Models\Quote;
 use App\Modules\Diagnosis\Queries\DiagnosisPage;
 use App\Modules\Diagnosis\Queries\DiagnosisReviewQueue;
 use App\Modules\Diagnosis\Requests\SaveDiagnosisRequest;
@@ -11,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 /**
  * Diagnosis dari sisi Admin (Slice 3A; keputusan 2a, 3b).
@@ -34,7 +36,13 @@ class AdminDiagnosisController extends DiagnosisActionsController
     {
         $this->authorizeWork($order);
 
-        return view('admin.diagnosis.show', $page->build($order, $this->workflow->find($order), true));
+        return view('admin.diagnosis.show', $page->build($order, $this->workflow->find($order), true) + [
+            'quotes' => Quote::query()->where('order_id', $order->getKey())
+                ->with(['decision.recorder:id,name', 'sender:id,name'])
+                ->orderByDesc('version_number')
+                ->get(),
+            'quoteToken' => (string) Str::uuid(),
+        ]);
     }
 
     public function correct(SaveDiagnosisRequest $request, Order $order): RedirectResponse|JsonResponse

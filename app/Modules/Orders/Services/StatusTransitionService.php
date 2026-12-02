@@ -16,6 +16,11 @@ use Illuminate\Validation\ValidationException;
  * - baru_dicatat / dalam_pemeriksaan → dibatalkan  (alasan wajib, AC-12)
  * Transisi lain milik slice berikutnya → ditolak (AC-11).
  *
+ * Slice 3B — transisi alur penawaran, HANYA lewat transitionByQuote() (dipanggil QuoteWorkflow),
+ * tidak muncul di pilihan ubah status manual:
+ * - dalam_pemeriksaan → menunggu_persetujuan  (penawaran dikirim, §16.5)
+ * - menunggu_persetujuan → dalam_perbaikan / dibatalkan  (keputusan pelanggan, §9.1)
+ *
  * Masuk status terminal, dalam transaksi yang sama: penugasan aktif ditutup (O8)
  * dan nilai akses perangkat dikosongkan + diaudit (G1, AC-53).
  */
@@ -27,6 +32,12 @@ class StatusTransitionService
         'dalam_pemeriksaan' => ['dibatalkan'],
     ];
 
+    /** @var array<string, list<string>> */
+    private const QUOTE_FLOW = [
+        'dalam_pemeriksaan' => ['menunggu_persetujuan'],
+        'menunggu_persetujuan' => ['dalam_perbaikan', 'dibatalkan'],
+    ];
+
     public function __construct(
         private readonly AssignmentService $assignments,
         private readonly DeviceAccessVault $vault,
@@ -34,13 +45,27 @@ class StatusTransitionService
 
     public function transition(Order $order, ServiceStatus $to, User $admin, ?string $note = null): Order
     {
+        return $this->apply($order, $to, $admin, $note, self::ALLOWED);
+    }
+
+    /** Hanya untuk alur penawaran (Slice 3B). Dipanggil di dalam transaksi QuoteWorkflow. */
+    public function transitionByQuote(Order $order, ServiceStatus $to, User $admin, ?string $note = null): Order
+    {
+        return $this->apply($order, $to, $admin, $note, self::QUOTE_FLOW);
+    }
+
+    /**
+     * @param  array<string, list<string>>  $allowed
+     */
+    private function apply(Order $order, ServiceStatus $to, User $admin, ?string $note, array $allowed): Order
+    {
         $note = $note !== null && trim($note) !== '' ? trim($note) : null;
 
-        return DB::transaction(function () use ($order, $to, $admin, $note) {
+        return DB::transaction(function () use ($order, $to, $admin, $note, $allowed) {
             $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
             $from = $order->service_status;
 
-            if (! in_array($to->value, self::ALLOWED[$from->value] ?? [], true)) {
+            if (! in_array($to->value, $allowed[$from->value] ?? [], true)) {
                 throw ValidationException::withMessages([
                     'status' => "Perubahan status {$from->label()} → {$to->label()} belum tersedia di tahap ini.",
                 ]);

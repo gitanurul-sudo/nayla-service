@@ -3,6 +3,7 @@
 use App\Modules\Consultations\Controllers\AdminConsultationController;
 use App\Modules\Customers\Controllers\CustomerController;
 use App\Modules\Diagnosis\Controllers\AdminDiagnosisController;
+use App\Modules\Diagnosis\Controllers\QuoteController;
 use App\Modules\Inventory\Controllers\CatalogMasterController;
 use App\Modules\Inventory\Controllers\SparePartController;
 use App\Modules\Inventory\Controllers\StockMovementController;
@@ -86,6 +87,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('order')->name('diagnosis.revisi');
     Route::post('/pesanan/{order}/diagnosis/foto', [AdminDiagnosisController::class, 'photos'])
         ->whereNumber('order')->name('diagnosis.foto');
+
+    // Slice 3B — penawaran (kirim via WhatsApp) dan keputusan pelanggan dicatat Admin.
+    Route::post('/pesanan/{order}/penawaran', [QuoteController::class, 'send'])
+        ->whereNumber('order')->name('penawaran.kirim');
+    Route::post('/pesanan/{order}/penawaran/{quote}/keputusan', [QuoteController::class, 'decide'])
+        ->whereNumber(['order', 'quote'])->name('penawaran.keputusan');
 
     // Riwayat servis profil — milik Orders, hanya cabang login (H1, H2).
     Route::get('/pelanggan/{customer}/riwayat', CustomerServiceHistoryController::class)
