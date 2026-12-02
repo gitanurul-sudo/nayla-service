@@ -59,11 +59,11 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
 | FR-PUB-01 | Company profile & informasi layanan | Pelanggan | Publik (OD-20) | Ada (statis) | Ada (route + view statis) | — | `RouteRegressionTest` (ada) | STATIS |
-| FR-PUB-02 | Form konsultasi: nama, WA, model HP, deskripsi, foto opsional | Pelanggan | Consultations | Ada | Parsial — validasi `StoreConsultationRequest` (WA: G3 lewat `App\Support\WhatsApp\WhatsAppNumber` — hanya nomor HP Indonesia `08`/`62`/`+62` diikuti `8`, batas panjang G3a OPEN; foto jpg/jpeg/png ≤5 MB, persetujuan); belum disimpan | `consultations` | `RouteRegressionTest`, `PublicConsultationWhatsAppTest` (ada); rencana `ConsultationSubmissionTest` | FRONTEND SAJA — validasi WA G3 IMPLEMENTED; saat penyimpanan dibuat: simpan `+62`, tampil `08` |
-| FR-PUB-03 | Simpan ke `consultations` + konfirmasi | Pelanggan | Consultations | Ada (halaman sukses) | Belum — POST tidak menyimpan | `consultations` | AT-01 | BELUM |
-| FR-PUB-04 | Admin melihat data persis sesuai kiriman, termasuk foto & waktu | Admin | Consultations | Dummy (localStorage) | Belum | `consultations` + file privat | AT-01 | TERBLOKIR OD-10 (foto) |
-| FR-PUB-05 | Admin menghubungi via WhatsApp di luar sistem | Admin | Consultations | Dummy | Belum | — | §16.16 #6 | BELUM |
-| FR-PUB-06 | Konsultasi tidak otomatis menjadi pelanggan/pesanan | Sistem | Consultations | — | Belum | — | AT-01 | BELUM |
+| FR-PUB-02 | Form konsultasi: nama, WA, model HP, deskripsi, foto opsional | Pelanggan | Consultations | Ada | Parsial — validasi `StoreConsultationRequest` (WA: G3 lewat `App\Support\WhatsApp\WhatsAppNumber` — hanya nomor HP Indonesia `08`/`62`/`+62` diikuti `8`, batas panjang G3a OPEN; foto jpg/jpeg/png ≤5 MB, persetujuan); belum disimpan | `consultations` | `RouteRegressionTest`, `PublicConsultationWhatsAppTest` (ada); rencana `ConsultationSubmissionTest` | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
+| FR-PUB-03 | Simpan ke `consultations` + konfirmasi | Pelanggan | Consultations | Ada (halaman sukses) | Belum — POST tidak menyimpan | `consultations` | AT-01 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
+| FR-PUB-04 | Admin melihat data persis sesuai kiriman, termasuk foto & waktu | Admin | Consultations | Dummy (localStorage) | Belum | `consultations` + file privat | AT-01 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
+| FR-PUB-05 | Admin menghubungi via WhatsApp di luar sistem | Admin | Consultations | Dummy | Belum | — | §16.16 #6 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
+| FR-PUB-06 | Konsultasi tidak otomatis menjadi pelanggan/pesanan | Sistem | Consultations | — | Belum | — | AT-01 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
 | FR-PUB-07 | Tracking dengan nomor nota tanpa login | Pelanggan | Tracking | Dummy (localStorage) | Belum | `orders`, `order_publications` | rencana `PublicTrackingTest` | BELUM (lihat OD-32) |
 | FR-PUB-08 | Tracking hanya menampilkan yang sudah dipublikasikan | Pelanggan | Tracking | Dummy | Belum | `order_publications` | AT-08 | BELUM |
 | FR-PUB-09 | Pelanggan hanya melihat total penawaran; modal/biaya internal/kredensial tersembunyi | Pelanggan | Tracking, Diagnosis | Dummy | Belum | `quotes` | AT-10 | BELUM |
@@ -101,12 +101,12 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-ADM-CON-01 | Menu Konsultasi menampilkan daftar dari website | Admin | Consultations | Dummy (localStorage) | Belum | `consultations` | AT-01 | BELUM |
-| FR-ADM-CON-02 | Detail: nama, WA, model, deskripsi, foto, waktu kirim | Admin | Consultations | Dummy | Belum | `consultations` | AT-01 | TERBLOKIR OD-10 |
-| FR-ADM-CON-03 | Kontak manual via WhatsApp | Admin | Consultations | Dummy | Belum | — | §16.16 #6 | BELUM |
+| FR-ADM-CON-01 | Menu Konsultasi menampilkan daftar dari website | Admin | Consultations | Dummy (localStorage) | Belum | `consultations` | AT-01 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
+| FR-ADM-CON-02 | Detail: nama, WA, model, deskripsi, foto, waktu kirim | Admin | Consultations | Dummy | Belum | `consultations` | AT-01 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
+| FR-ADM-CON-03 | Kontak manual via WhatsApp | Admin | Consultations | Dummy | Belum | — | §16.16 #6 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
 | FR-ADM-CON-04 | Tidak wajib live chat/balasan di website | — | — | — | — | — | — | TIDAK PERLU (V1) |
-| §16.8 | Kartu Konsultasi Masuk / Belum Dihubungi / Sudah Dihubungi; daftar (kode, nama, WA, perangkat, ringkasan, tanggal, status, aksi); cari & filter | Admin | Consultations | Dummy | Belum | `consultations` (+status) | §16.16 #7 | TERBLOKIR OD-19 (kode) |
-| §16.8 (CONSULT-01) | Klik "Hubungi via WhatsApp" → status Sudah Dihubungi, catat waktu & Admin, buka WA; klik ulang tidak mengembalikan status | Admin | Consultations | Dummy (localStorage) | Belum | `consultations`* + riwayat upaya kontak* | §16.16 #6 | TERBLOKIR OD-19 |
+| §16.8 | Kartu Konsultasi Masuk / Belum Dihubungi / Sudah Dihubungi; daftar (kode, nama, WA, perangkat, ringkasan, tanggal, status, aksi); cari & filter | Admin | Consultations | Dummy | Belum | `consultations` (+status) | §16.16 #7 | IMPLEMENTED (Slice 2) |
+| §16.8 (CONSULT-01) | Klik "Hubungi via WhatsApp" → status Sudah Dihubungi, catat waktu & Admin, buka WA; klik ulang tidak mengembalikan status | Admin | Consultations | Dummy (localStorage) | Belum | `consultations`* + riwayat upaya kontak* | §16.16 #6 | IMPLEMENTED (Slice 2) |
 | §16.8 | Nomor WA di Konsultasi/Pesanan/Update Status/Pelanggan dapat menjadi tautan WA | Admin | Support (helper) | Parsial | Belum | — | rencana | BELUM |
 | §16.8 | Ikon tambah foto di desain tidak diasumsikan sebagai fitur unggah Admin | — | — | — | — | — | — | JANGAN DIIMPLEMENTASIKAN tanpa keputusan |
 

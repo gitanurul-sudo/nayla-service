@@ -3,15 +3,18 @@
 namespace Tests\Feature\Consultations;
 
 use App\Support\WhatsApp\WhatsAppNumber;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
  * G3 pada formulir konsultasi publik (FR-PUB-02): aturan nomor WhatsApp sama dengan profil
- * pelanggan. Konsultasi belum disimpan ke database, sehingga yang diuji adalah validasi.
+ * pelanggan. Kiriman valid kini disimpan (Slice 2), jadi memakai RefreshDatabase.
  */
 class PublicConsultationWhatsAppTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * @return array<string, string>
      */

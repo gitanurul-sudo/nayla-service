@@ -1,4 +1,8 @@
-
+{{-- Konsultasi Admin dari database (Slice 2; §16.8, CONSULT-01). Data hanya cabang login. --}}
+@php($tz = config('consultations.timezone'))
+@php($local = fn ($date) => $date->copy()->setTimezone($tz)->locale('id'))
+@php($badge = fn ($status) => $status === \App\Modules\Consultations\Enums\ConsultationStatus::BelumDihubungi ? 'belum' : 'sudah')
+@php($filters = array_filter(['q' => $keyword, 'status' => $status?->value, 'tanggal' => $date, 'page' => $consultations->currentPage() > 1 ? $consultations->currentPage() : null]))
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -21,8 +25,8 @@
             <p class="sidebar-label">ADMIN CONSOLE</p>
             <nav class="sidebar-nav">
                 <a href="{{ route('admin.dashboard') }}" class="nav-item"><i data-lucide="layout-grid" class="nav-icon"></i><span>Dashboard</span></a>
-                <a href="{{ route('admin.pesanan') }}" class="nav-item"><i data-lucide="file-text" class="nav-icon"></i><span>Pesanan</span><span class="nav-count">5</span></a>
-                <a href="{{ url('/admin/konsultasi') }}" class="nav-item active" aria-current="page"><i data-lucide="message-square" class="nav-icon"></i><span>Konsultasi</span></a>
+                <a href="{{ route('admin.pesanan') }}" class="nav-item"><i data-lucide="file-text" class="nav-icon"></i><span>Pesanan</span></a>
+                <a href="{{ route('admin.konsultasi') }}" class="nav-item active" aria-current="page"><i data-lucide="message-square" class="nav-icon"></i><span>Konsultasi</span>@if ($counts['pending'] > 0)<span class="nav-count">{{ $counts['pending'] }}</span>@endif</a>
                 <a href="{{ route('admin.update-status') }}" class="nav-item"><i data-lucide="refresh-cw" class="nav-icon"></i><span>Update Status</span></a>
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item"><i data-lucide="users-round" class="nav-icon"></i><span>Pelanggan</span></a>
                 <a href="{{ route('admin.kategori-layanan') }}" class="nav-item"><i data-lucide="tags" class="nav-icon"></i><span>Kategori Layanan</span></a>
@@ -33,41 +37,122 @@
     </aside>
     <div class="main-area">
         <header class="topbar">
-            <div class="topbar-left"><button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button><div><p class="top-date" id="currentTopDate"></p><h1>Konsultasi</h1></div></div>
+            <div class="topbar-left"><button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button><div><p class="top-date">{{ mb_strtoupper(now()->locale('id')->translatedFormat('l, j F Y')) }}</p><h1>Konsultasi</h1></div></div>
             <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
         </header>
         <main class="consult-page">
             <section class="consult-intro">
-                <div><p class="consult-eyebrow">KELOLA KONSULTASI</p><h2>Konsultasi</h2><p>Kelola konsultasi customer yang masuk dari website.</p></div>
+                <div><p class="consult-eyebrow">KELOLA KONSULTASI</p><h2>Konsultasi</h2><p>Konsultasi dari form website untuk cabang ini. Data tampil persis sesuai kiriman.</p></div>
                 <div class="consult-source"><i data-lucide="laptop"></i><span>Dari Form Konsultasi Website</span></div>
             </section>
+
             <section class="consult-stats" aria-label="Ringkasan konsultasi">
-                <article class="consult-stat"><span class="consult-stat-icon"><i data-lucide="message-square"></i></span><div><p>Konsultasi Masuk</p><strong id="totalCount">0</strong></div></article>
-                <article class="consult-stat"><span class="consult-stat-icon"><i data-lucide="clock-3"></i></span><div><p>Belum Dihubungi</p><strong id="pendingCount">0</strong></div></article>
-                <article class="consult-stat"><span class="consult-stat-icon is-green"><i data-lucide="phone"></i></span><div><p>Sudah Dihubungi</p><strong id="doneCount">0</strong></div></article>
+                <article class="consult-stat"><span class="consult-stat-icon"><i data-lucide="message-square"></i></span><div><p>Konsultasi Masuk</p><strong data-count="total">{{ $counts['total'] }}</strong></div></article>
+                <article class="consult-stat"><span class="consult-stat-icon"><i data-lucide="clock-3"></i></span><div><p>Belum Dihubungi</p><strong data-count="pending">{{ $counts['pending'] }}</strong></div></article>
+                <article class="consult-stat"><span class="consult-stat-icon is-green"><i data-lucide="phone"></i></span><div><p>Sudah Dihubungi</p><strong data-count="done">{{ $counts['done'] }}</strong></div></article>
             </section>
+
             <section class="consult-workspace">
                 <article class="consult-panel consult-list">
-                    <div class="consult-panel-title"><h3>Daftar Konsultasi</h3><p>Semua data konsultasi yang masuk dari form di website.</p></div>
-                    <div class="consult-filters">
-                        <label class="consult-search"><i data-lucide="search"></i><input id="searchInput" type="search" placeholder="Cari nama, no. WA, atau perangkat..." aria-label="Cari konsultasi"></label>
-                        <select id="statusFilter" aria-label="Filter status"><option value="all">Semua Status</option><option value="belum">Belum Dihubungi</option><option value="sudah">Sudah Dihubungi</option></select>
-                        <input id="dateFilter" type="date" aria-label="Filter tanggal" title="Semua tanggal jika kosong">
-                        <button type="button" id="resetFilter" class="consult-filter-button"><i data-lucide="list-filter"></i><span>Reset</span></button>
+                    <div class="consult-panel-title"><h3>Daftar Konsultasi</h3><p>Terbaru di atas.</p></div>
+
+                    <form method="GET" action="{{ route('admin.konsultasi') }}" class="consult-filters">
+                        <label class="consult-search"><i data-lucide="search"></i><input name="q" type="search" value="{{ $keyword }}" maxlength="100" placeholder="Cari kode, nama, no. WA, atau perangkat..." aria-label="Cari konsultasi"></label>
+                        <select name="status" aria-label="Filter status">
+                            <option value="">Semua Status</option>
+                            @foreach ($statuses as $option)
+                                <option value="{{ $option->value }}" @selected($status === $option)>{{ $option->label() }}</option>
+                            @endforeach
+                        </select>
+                        <input name="tanggal" type="date" value="{{ $date }}" aria-label="Filter tanggal" title="Semua tanggal jika kosong">
+                        <button type="submit" class="consult-filter-button"><i data-lucide="list-filter"></i><span>Terapkan</span></button>
+                        @if ($filters)
+                            <a href="{{ route('admin.konsultasi') }}" class="consult-filter-button"><span>Reset</span></a>
+                        @endif
+                    </form>
+
+                    <div class="consult-table-wrap">
+                        <table class="consult-table">
+                            <thead><tr><th>KD KONSULTASI</th><th>PELANGGAN</th><th>WHATSAPP</th><th>PERANGKAT</th><th>KELUHAN</th><th>TANGGAL</th><th>STATUS</th><th>AKSI</th></tr></thead>
+                            <tbody>
+                                @foreach ($consultations as $item)
+                                    <tr @class(['is-selected' => $selected?->is($item)])>
+                                        <td class="consult-id">{{ $item->code }}</td>
+                                        <td class="consult-name">{{ $item->name }}</td>
+                                        <td>{{ $item->displayWhatsapp() }}</td>
+                                        <td>{{ $item->device_model }}</td>
+                                        <td><span class="consult-truncate" title="{{ $item->complaint }}">{{ \Illuminate\Support\Str::limit($item->complaint, 60) }}</span></td>
+                                        <td>{{ $local($item->created_at)->translatedFormat('j M Y') }}<span class="consult-time">{{ $local($item->created_at)->format('H:i') }}</span></td>
+                                        <td><span class="consult-badge {{ $badge($item->status) }}"><span class="consult-dot"></span>{{ $item->status->label() }}</span></td>
+                                        <td><a href="{{ route('admin.konsultasi', [...$filters, 'pilih' => $item->id]) }}" class="consult-row-action">Lihat Detail <i data-lucide="arrow-right"></i></a></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
-                    <div class="consult-table-wrap"><table class="consult-table"><thead><tr><th>KD KONSULTASI</th><th>PELANGGAN</th><th>WHATSAPP</th><th>PERANGKAT</th><th>KELUHAN</th><th>TANGGAL</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="consultationRows"></tbody></table></div>
-                    <p id="emptyMessage" class="consult-empty" hidden>Tidak ada konsultasi yang sesuai dengan filter.</p>
+
+                    @if ($consultations->isEmpty())
+                        <p class="consult-empty">{{ $filters ? 'Tidak ada konsultasi yang sesuai dengan filter.' : 'Belum ada konsultasi masuk.' }}</p>
+                    @endif
+
+                    @if ($consultations->hasPages())
+                        <nav class="consult-filters" aria-label="Navigasi halaman konsultasi">
+                            @unless ($consultations->onFirstPage())
+                                <a href="{{ $consultations->previousPageUrl() }}" class="consult-filter-button" rel="prev">Sebelumnya</a>
+                            @endunless
+                            <span>Halaman {{ $consultations->currentPage() }} dari {{ $consultations->lastPage() }}</span>
+                            @if ($consultations->hasMorePages())
+                                <a href="{{ $consultations->nextPageUrl() }}" class="consult-filter-button" rel="next">Berikutnya</a>
+                            @endif
+                        </nav>
+                    @endif
                 </article>
+
                 <article class="consult-panel consult-detail">
                     <div class="consult-detail-heading"><span class="consult-detail-icon"><i data-lucide="info"></i></span><div><h3>Detail Konsultasi</h3><p>Data ini berasal dari form konsultasi di website.</p></div></div>
-                    <div class="consult-detail-row"><span><i data-lucide="hash"></i> KD Konsultasi</span><strong id="detailId"></strong></div>
-                    <div class="consult-detail-row"><span><i data-lucide="user-round"></i> Nama</span><strong id="detailName"></strong></div>
-                    <div class="consult-detail-row"><span><i data-lucide="message-circle"></i> WhatsApp</span><strong id="detailPhone"></strong></div>
-                    <div class="consult-detail-row"><span><i data-lucide="smartphone"></i> Perangkat</span><strong id="detailDevice"></strong></div>
-                    <div class="consult-detail-description"><label><i data-lucide="file-text"></i> Deskripsi Masalah</label><p id="detailProblem"></p></div>
-                    <div class="consult-detail-photos"><label><i data-lucide="image"></i> Lampiran Foto</label><div id="photoContainer" class="consult-photos"></div></div>
-                    <div class="consult-detail-status"><span><i data-lucide="flag"></i> Status</span><span id="detailStatus"></span></div>
-                    <button type="button" id="whatsappButton" class="consult-wa-button"><i data-lucide="message-circle"></i><span id="whatsappButtonLabel">Hubungi via WhatsApp</span><i id="whatsappButtonArrow" data-lucide="arrow-right"></i></button>
+
+                    @if ($selected)
+                        <div class="consult-detail-row"><span><i data-lucide="hash"></i> KD Konsultasi</span><strong>{{ $selected->code }}</strong></div>
+                        <div class="consult-detail-row"><span><i data-lucide="user-round"></i> Nama</span><strong>{{ $selected->name }}</strong></div>
+                        <div class="consult-detail-row"><span><i data-lucide="message-circle"></i> WhatsApp</span><strong>{{ $selected->displayWhatsapp() }}</strong></div>
+                        <div class="consult-detail-row"><span><i data-lucide="smartphone"></i> Perangkat</span><strong>{{ $selected->device_model }}</strong></div>
+                        <div class="consult-detail-row"><span><i data-lucide="calendar"></i> Dikirim</span><strong>{{ $local($selected->created_at)->translatedFormat('j M Y, H:i') }} WIB</strong></div>
+                        <div class="consult-detail-description"><label><i data-lucide="file-text"></i> Deskripsi Masalah</label><p style="white-space:pre-line">{{ $selected->complaint }}</p></div>
+                        <div class="consult-detail-photos">
+                            <label><i data-lucide="image"></i> Lampiran Foto</label>
+                            <div class="consult-photos">
+                                @if ($selected->hasPhoto())
+                                    <a href="{{ route('admin.konsultasi.foto', $selected) }}" target="_blank" rel="noopener">
+                                        <img src="{{ route('admin.konsultasi.foto', $selected) }}" alt="Lampiran konsultasi {{ $selected->code }}" loading="lazy">
+                                    </a>
+                                @else
+                                    <div class="consult-photo-empty">Tidak ada lampiran foto</div>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="consult-detail-status"><span><i data-lucide="flag"></i> Status</span><span class="consult-badge {{ $badge($selected->status) }}"><span class="consult-dot"></span>{{ $selected->status->label() }}</span></div>
+
+                        @if ($selected->contactAttempts->isNotEmpty())
+                            <div class="consult-detail-description">
+                                <label><i data-lucide="history"></i> Riwayat Kontak ({{ $selected->contactAttempts->count() }})</label>
+                                @foreach ($selected->contactAttempts as $attempt)
+                                    <p>{{ $local($attempt->created_at)->translatedFormat('j M Y, H:i') }} · {{ $attempt->contactor->name }}</p>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        {{-- POST mencatat kontak lalu redirect ke wa.me di tab baru (CONSULT-01). --}}
+                        <form method="POST" action="{{ route('admin.konsultasi.hubungi', $selected) }}" target="_blank" id="contactForm">
+                            @csrf
+                            <button type="submit" @class(['consult-wa-button', 'is-contacted' => $badge($selected->status) === 'sudah'])>
+                                <i data-lucide="message-circle"></i>
+                                <span>{{ $badge($selected->status) === 'belum' ? 'Hubungi via WhatsApp' : 'Hubungi Lagi via WhatsApp' }}</span>
+                                <i data-lucide="{{ $badge($selected->status) === 'belum' ? 'arrow-right' : 'external-link' }}"></i>
+                            </button>
+                        </form>
+                    @else
+                        <p class="consult-empty">Pilih konsultasi untuk melihat detail.</p>
+                    @endif
                 </article>
             </section>
         </main>
@@ -76,104 +161,19 @@
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const initial = [
-        {id:'KS-241109-01',name:'Dinda Aulia',phone:'0812 3456 8890',device:'iPhone 13 Pro',problem:'Layar berkedip dan touch kadang tidak responsif.',date:'2024-11-18',time:'09:24',status:'belum',photo:null},
-        {id:'KS-241109-02',name:'Rafi Maulana',phone:'0813 9876 1122',device:'Samsung S23',problem:'Baterai cepat habis, padahal penggunaan normal.',date:'2024-11-18',time:'08:57',status:'sudah',photo:null},
-        {id:'KS-241108-01',name:'Salsa Putri',phone:'0812 6677 9900',device:'iPhone 11',problem:'Kamera belakang blur dan tidak bisa fokus.',date:'2024-11-17',time:'16:43',status:'sudah',photo:null},
-        {id:'KS-241108-02',name:'Kevin Wijaya',phone:'0857 1122 3344',device:'Xiaomi 13T',problem:'Port charging longgar, kadang tidak mengisi daya.',date:'2024-11-17',time:'14:20',status:'sudah',photo:null},
-        {id:'KS-241107-01',name:'Arga Pratama',phone:'0819 2233 4455',device:'Oppo Reno 10',problem:'Layar retak dan ingin tanya biaya penggantian.',date:'2024-11-16',time:'11:08',status:'belum',photo:null}
-    ];
-    const storageKey = 'nayla-admin-consultation-status-v1';
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (_) { saved = {}; }
-    const data = initial.map(item => ({...item, status: saved[item.id] === 'sudah' ? 'sudah' : item.status}));
-    let selectedId = data[0].id;
-    const el = id => document.getElementById(id);
-    const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;',"'":'&#39;'}[ch]));
-    const dateLabel = date => new Intl.DateTimeFormat('id-ID', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));
-    const badge = status => `<span class="consult-badge ${status}"><span class="consult-dot"></span>${status === 'belum' ? 'Belum Dihubungi' : 'Sudah Dihubungi'}</span>`;
     const icons = () => { if (window.lucide) window.lucide.createIcons(); };
-    const topDate = el('currentTopDate');
-    if (topDate) topDate.textContent = new Intl.DateTimeFormat('id-ID', {weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()).toUpperCase();
+    if (window.lucide) icons(); else window.addEventListener('load', icons, { once: true });
 
-    function renderDetail() {
-        const item = data.find(row => row.id === selectedId);
-        if (!item) return;
-        el('detailId').textContent = item.id;
-        el('detailName').textContent = item.name;
-        el('detailPhone').textContent = item.phone;
-        el('detailDevice').textContent = item.device;
-        el('detailProblem').textContent = item.problem;
-        el('detailStatus').innerHTML = badge(item.status);
-        el('photoContainer').replaceChildren();
-        if (item.photo) {
-            const img = document.createElement('img'); img.src = item.photo; img.alt = 'Lampiran konsultasi'; el('photoContainer').append(img);
-        } else {
-            const empty = document.createElement('div'); empty.className = 'consult-photo-empty'; empty.textContent = 'Tidak ada lampiran foto'; el('photoContainer').append(empty);
-        }
-        el('whatsappButton').classList.toggle('is-contacted', item.status === 'sudah');
-        el('whatsappButtonLabel').textContent = item.status === 'belum' ? 'Hubungi via WhatsApp' : 'Lihat Pesan di WhatsApp';
-        el('whatsappButtonArrow').setAttribute('data-lucide', item.status === 'belum' ? 'arrow-right' : 'external-link');
-        icons();
-    }
-    function render() {
-        const search = el('searchInput').value.trim().toLowerCase();
-        const status = el('statusFilter').value;
-        const date = el('dateFilter').value;
-        const filtered = data.filter(item =>
-            [item.id,item.name,item.phone,item.device,item.problem].some(value => value.toLowerCase().includes(search)) &&
-            (status === 'all' || item.status === status) && (!date || item.date === date)
-        );
-        el('totalCount').textContent = data.length;
-        el('pendingCount').textContent = data.filter(item => item.status === 'belum').length;
-        el('doneCount').textContent = data.filter(item => item.status === 'sudah').length;
-        el('consultationRows').innerHTML = filtered.map(item => `
-            <tr data-id="${safe(item.id)}" class="${item.id === selectedId ? 'is-selected' : ''}" tabindex="0" aria-label="Detail konsultasi ${safe(item.name)}">
-                <td class="consult-id">${safe(item.id)}</td><td class="consult-name">${safe(item.name)}</td><td>${safe(item.phone)}</td><td>${safe(item.device)}</td>
-                <td><span class="consult-truncate" title="${safe(item.problem)}">${safe(item.problem)}</span></td>
-                <td>${dateLabel(item.date)}<span class="consult-time">${safe(item.time)}</span></td><td>${badge(item.status)}</td>
-                <td><button type="button" class="consult-row-action ${item.status === 'belum' ? 'is-pending' : ''}" data-action="${item.status === 'belum' ? 'contact' : 'detail'}" data-id="${safe(item.id)}">${item.status === 'belum' ? '<i data-lucide="message-circle"></i> Hubungi WA' : 'Lihat Detail <i data-lucide="arrow-right"></i>'}</button></td>
-            </tr>`).join('');
-        el('emptyMessage').hidden = filtered.length > 0;
-        renderDetail();
-        icons();
-    }
-    function contact() {
-        const item = data.find(row => row.id === selectedId);
-        if (!item) return;
-        let number = item.phone.replace(/\D/g,'');
-        if (number.startsWith('0')) number = '62' + number.slice(1);
-        const newTab = window.open('https://wa.me/' + number, '_blank');
-        if (!newTab) { alert('Izinkan pop-up untuk membuka WhatsApp. Status belum diubah.'); return; }
-        try { newTab.opener = null; } catch (_) {}
-        if (item.status === 'belum') {
-            item.status = 'sudah'; saved[item.id] = 'sudah';
-            try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
-            render();
-        }
-    }
-    el('consultationRows').addEventListener('click', event => {
-        const row = event.target.closest('tr[data-id]');
-        if (!row) return;
-        selectedId = row.dataset.id;
-        const action = event.target.closest('button[data-action]')?.dataset.action;
-        render();
-        if (action === 'contact') contact();
-    });
-    el('consultationRows').addEventListener('keydown', event => {
-        if (event.target.matches('tr[data-id]') && (event.key === 'Enter' || event.key === ' ')) {
-            event.preventDefault(); selectedId = event.target.dataset.id; render();
-        }
-    });
-    el('whatsappButton').addEventListener('click', contact);
-    ['searchInput','statusFilter','dateFilter'].forEach(id => el(id).addEventListener('input', render));
-    el('resetFilter').addEventListener('click', () => {el('searchInput').value='';el('statusFilter').value='all';el('dateFilter').value='';render();});
-    const sidebar = el('sidebar'); const overlay = el('sidebarOverlay'); const mobile = el('mobileMenuBtn');
-    const setMenu = open => {sidebar.classList.toggle('open',open);overlay.classList.toggle('show',open);mobile.setAttribute('aria-expanded',String(open));};
+    // Setelah WhatsApp terbuka di tab baru, muat ulang agar status & riwayat terbaru tampil.
+    document.getElementById('contactForm')?.addEventListener('submit', () => setTimeout(() => window.location.reload(), 1500));
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const mobile = document.getElementById('mobileMenuBtn');
+    const setMenu = open => { sidebar.classList.toggle('open', open); overlay.classList.toggle('show', open); mobile.setAttribute('aria-expanded', String(open)); };
     mobile.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
     overlay.addEventListener('click', () => setMenu(false));
-    document.addEventListener('keydown', event => {if(event.key==='Escape')setMenu(false);});
-    render();
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
 });
 </script>
 </body>

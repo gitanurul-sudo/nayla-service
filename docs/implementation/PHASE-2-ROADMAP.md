@@ -190,6 +190,10 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   (ganti localStorage dengan data DB).
 - **Test:** AT-01, §16.16 #6–#7, throttle, foto privat hanya untuk staf.
 - **Pemblokir:** OD-04, OD-10, OD-19.
+- **Status 2 Des 2026: IMPLEMENTED, menunggu persetujuan.** OD-04 V1 (satu cabang aktif), OD-19
+  (`KS-NS01-YYMM-0001` + riwayat kontak), OD-10(4) (1 foto privat), §9.3 (throttle 5/10 menit/IP +
+  honeypot). Tabel `consultations`, `consultation_number_sequences`, `consultation_contact_attempts`.
+  Test: `ConsultationFlowTest`. Catatan: aktivasi cabang kedua butuh pemilih cabang publik dulu (OD-04).
 
 ### 2.4 — Slice 3: Diagnosis bersama, review, penawaran, keputusan pelanggan
 - **Requirement:** §6.3, §6.4, §7.2, §16.5–§16.7, FR-ADM-STS-02..05, 07; FR-TEK-DSH-10/11;

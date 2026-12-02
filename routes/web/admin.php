@@ -107,4 +107,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
     // Sebelumnya tanpa nama; nama ditambahkan, URL tetap sama.
     Route::get('/konsultasi', [AdminConsultationController::class, 'index'])
         ->name('konsultasi');
+
+    // Slice 2 — foto lampiran (privat, no-store) dan catat kontak WhatsApp (CONSULT-01, OD-19).
+    // Sengaja tanpa edit/hapus: data konsultasi tampil persis sesuai kiriman (FR-PUB-04).
+    Route::get('/konsultasi/{consultation}/foto', [AdminConsultationController::class, 'photo'])
+        ->whereNumber('consultation')->name('konsultasi.foto');
+    Route::post('/konsultasi/{consultation}/hubungi', [AdminConsultationController::class, 'contact'])
+        ->whereNumber('consultation')->name('konsultasi.hubungi');
 });

@@ -12,8 +12,9 @@ use Illuminate\Foundation\Http\FormRequest;
  * Nomor WhatsApp mengikuti G3 (sama dengan profil pelanggan): hanya nomor HP Indonesia
  * berawalan 08, 62, +62 yang diikuti angka 8; telepon tetap, nomor luar negeri, dan nomor
  * tanpa awalan ditolak. Validasi memakai App\Support\WhatsApp\WhatsAppNumber (satu aturan
- * bersama). Konsultasi belum disimpan; saat penyimpanan dibuat, simpan hasil
- * WhatsAppNumber::normalize() (+62) dan tampilkan dengan WhatsAppNumber::display() (08).
+ * bersama). Disimpan kanonik lewat WhatsAppNumber::normalize() (+62), tampil 08 (Slice 2).
+ *
+ * Honeypot `website` (§9.3): field tersembunyi; manusia membiarkannya kosong.
  */
 class StoreConsultationRequest extends FormRequest
 {
@@ -51,7 +52,16 @@ class StoreConsultationRequest extends FormRequest
             ],
 
             'persetujuan' => ['accepted'],
+
+            // Honeypot: tidak divalidasi ketat agar bot tidak mendapat petunjuk.
+            'website' => ['nullable', 'string', 'max:255'],
         ];
+    }
+
+    /** Honeypot terisi = kiriman otomatis (§9.3). */
+    public function isBot(): bool
+    {
+        return trim((string) $this->input('website')) !== '';
     }
 
     /**

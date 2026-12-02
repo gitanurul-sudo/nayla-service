@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\customer\homeController;
+use App\Modules\Consultations\ConsultationsServiceProvider;
 use App\Modules\Consultations\Controllers\PublicConsultationController;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
@@ -44,7 +45,9 @@ Route::redirect('/customer/status', '/#cek-status')
     ->name('customer.status');
 
 // Memproses formulir konsultasi
+// Throttle 5 kiriman / 10 menit / IP + honeypot di request (§9.3, Slice 2).
 Route::post('/customer/konsultasi', [PublicConsultationController::class, 'store'])
+    ->middleware('throttle:'.ConsultationsServiceProvider::RATE_LIMITER)
     ->name('customer.konsultasi.submit');
 
 // Halaman konfirmasi konsultasi

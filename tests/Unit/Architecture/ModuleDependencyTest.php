@@ -29,7 +29,8 @@ class ModuleDependencyTest extends TestCase
         'Authentication' => ['Users'],
         'Users' => [],
         'Customers' => [],
-        'Consultations' => [],
+        // Slice 2: pencatat kontak (users) untuk riwayat upaya kontak (OD-19).
+        'Consultations' => ['Users'],
         'Orders' => ['Customers', 'Users'],
         'Diagnosis' => ['Orders', 'Users', 'Inventory'],
         'Tracking' => ['Orders', 'Diagnosis'],
@@ -58,6 +59,9 @@ class ModuleDependencyTest extends TestCase
         'password_reset_tokens' => 'Authentication',
         'customers' => 'Customers',
         'consultations' => 'Consultations',
+        // Slice 2 (OD-19): urutan kode KS per cabang + riwayat upaya kontak.
+        'consultation_number_sequences' => 'Consultations',
+        'consultation_contact_attempts' => 'Consultations',
         'order_number_sequences' => 'Orders',
         'orders' => 'Orders',
         'order_photos' => 'Orders',

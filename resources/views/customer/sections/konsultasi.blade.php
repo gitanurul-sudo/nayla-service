@@ -226,6 +226,12 @@
 
                 <p id="fileError" class="file-error" role="alert" hidden></p>
 
+                {{-- Honeypot anti-spam (§9.3): disembunyikan dari manusia & pembaca layar. --}}
+                <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+                    <label for="website">Website</label>
+                    <input type="text" id="website" name="website" value="" tabindex="-1" autocomplete="off">
+                </div>
+
                 <!-- FOOTER FORM -->
                 <div class="form-footer">
 

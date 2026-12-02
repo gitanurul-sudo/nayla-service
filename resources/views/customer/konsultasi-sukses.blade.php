@@ -91,6 +91,10 @@
                     
                 </p>
 
+                @if ($code)
+                    <p>Kode konsultasi: <strong>{{ $code }}</strong></p>
+                @endif
+
                 <a href="{{ route('customer.home') }}"
                    class="back-button">
                     Kembali ke Beranda

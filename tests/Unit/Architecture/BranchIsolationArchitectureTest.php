@@ -41,6 +41,8 @@ class BranchIsolationArchitectureTest extends TestCase
         'purchases',
         'supplier_returns',
         'consultations',
+        // Slice 2 (OD-19): urutan kode konsultasi per cabang.
+        'consultation_number_sequences',
     ];
 
     /**
