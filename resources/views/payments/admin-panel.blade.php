@@ -145,6 +145,9 @@
                     <label for="condition_note">Kondisi / kelengkapan</label>
                     <input type="text" id="condition_note" name="condition_note" maxlength="1000" placeholder="Contoh: HP + charger, layar mulus, dites menyala">
                 </div>
+                @if ($status === ServiceStatus::SiapDiambil)
+                    @include('warranties.handover-fields', ['order' => $order])
+                @endif
                 <button type="submit" class="customer-btn primary">Simpan Serah Terima</button>
             </form>
         @endif

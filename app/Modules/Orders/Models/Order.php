@@ -65,6 +65,7 @@ class Order extends Model
             'priority' => Priority::class,
             'service_mode' => ServiceMode::class,
             'cancellation_fee' => 'integer',
+            'warranty_of_order_id' => 'integer',
         ];
     }
 
@@ -132,6 +133,16 @@ class Order extends Model
     public function handover(): HasOne
     {
         return $this->hasOne(DeviceHandover::class);
+    }
+
+    /**
+     * Nota asal bila pesanan ini klaim garansi (Slice 7B).
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function warrantyOf(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'warranty_of_order_id');
     }
 
     protected static function newFactory(): OrderFactory

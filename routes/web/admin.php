@@ -24,6 +24,7 @@ use App\Modules\Repairs\Controllers\AdminRepairController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
 use App\Modules\Tracking\Controllers\AdminPublicationController;
+use App\Modules\Warranties\Controllers\WarrantyClaimController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -121,6 +122,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
     Route::post('/pesanan/{order}/serah-terima', [PaymentController::class, 'handover'])
         ->whereNumber('order')->name('pesanan.serah-terima');
 
+    // Slice 7B — keputusan klaim garansi (valid → Rp 0 / tidak valid → servis berbayar atau batal).
+    Route::post('/pesanan/{order}/klaim-garansi', [WarrantyClaimController::class, 'decide'])
+        ->whereNumber('order')->name('pesanan.klaim-garansi');
+
     // Slice 3B — penawaran (kirim via WhatsApp) dan keputusan pelanggan dicatat Admin.
     Route::post('/pesanan/{order}/penawaran', [QuoteController::class, 'send'])
         ->whereNumber('order')->name('penawaran.kirim');
@@ -185,6 +190,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->name('master-sparepart.kategori.store');
     Route::patch('/master-sparepart/kategori/{category}', [CatalogMasterController::class, 'toggleCategory'])
         ->whereNumber('category')->name('master-sparepart.kategori.toggle');
+    // Slice 7B (OD-18): masa garansi default per kategori sparepart.
+    Route::patch('/master-sparepart/kategori/{category}/garansi', [CatalogMasterController::class, 'categoryWarranty'])
+        ->whereNumber('category')->name('master-sparepart.kategori.garansi');
     Route::post('/master-sparepart/model', [CatalogMasterController::class, 'storeDeviceModel'])
         ->name('master-sparepart.model.store');
     Route::patch('/master-sparepart/model/{deviceModel}', [CatalogMasterController::class, 'toggleDeviceModel'])

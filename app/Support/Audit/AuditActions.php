@@ -25,6 +25,9 @@ final class AuditActions
         'handover.recorded' => 'Serah terima HP dicatat',
         'supplier_return.sent' => 'Retur dikirim ke supplier',
         'supplier_return.resolved' => 'Hasil retur supplier dicatat',
+        'warranty.claimed' => 'Klaim garansi dibuat',
+        'warranty.claim_valid' => 'Klaim garansi valid (gratis)',
+        'warranty.claim_invalid' => 'Klaim garansi tidak valid',
     ];
 
     /** @var array<string, string> */
@@ -35,6 +38,7 @@ final class AuditActions
         'payment' => 'Pembayaran',
         'handover' => 'Serah terima',
         'supplier_return' => 'Retur supplier',
+        'warranty' => 'Garansi',
     ];
 
     public static function label(string $action): string

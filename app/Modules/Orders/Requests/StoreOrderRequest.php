@@ -76,6 +76,13 @@ class StoreOrderRequest extends FormRequest
             'alt_phone' => ['nullable', 'string', 'max:20', $this->whatsAppRule()],
             'alt_contact_name' => ['nullable', 'string', 'max:100'],
 
+            // Slice 7B: pesanan klaim garansi tertaut nota asal (cabang ini, pelanggan sama, Selesai).
+            'warranty_of_order_id' => ['nullable', 'integer', 'required_with:warranty_claim'],
+            'warranty_claim' => ['nullable', 'array'],
+            'warranty_claim.items' => ['required_with:warranty_of_order_id', 'array', 'min:1', 'max:50'],
+            'warranty_claim.items.*' => ['integer'],
+            'warranty_claim.exception_reason' => ['nullable', 'string', 'max:500'],
+
             'device_access_method' => ['required', Rule::enum(DeviceAccessMethod::class)],
             self::SECRET_FIELD => ['nullable', 'string', 'max:255'],
 
@@ -163,6 +170,8 @@ class StoreOrderRequest extends FormRequest
             'priority' => Priority::from($data['priority'] ?? Priority::Normal->value),
             'access_method' => $method,
             'access_secret' => $method->requiresSecret() ? (string) $this->input(self::SECRET_FIELD) : null,
+            'warranty_of_order_id' => isset($data['warranty_of_order_id']) ? (int) $data['warranty_of_order_id'] : null,
+            'warranty_claim' => $data['warranty_claim'] ?? [],
         ];
     }
 

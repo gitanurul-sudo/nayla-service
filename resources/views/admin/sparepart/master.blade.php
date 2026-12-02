@@ -27,12 +27,23 @@
             <button type="submit" class="customer-btn">Tambah</button>
         </form>
         <table class="history-table" style="margin-top:12px">
-            <thead><tr><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>Nama</th><th>Status</th><th>Garansi default</th><th>Aksi</th></tr></thead>
             <tbody>
                 @foreach ($categories as $category)
                     <tr>
                         <td>{{ $category->name }}</td>
                         <td>{{ $category->is_active ? 'Aktif' : 'Nonaktif' }}</td>
+                        <td>
+                            <form method="POST" action="{{ route('admin.master-sparepart.kategori.garansi', $category) }}" style="display:flex;gap:6px">
+                                @csrf @method('PATCH')
+                                <select name="warranty_days" aria-label="Garansi default {{ $category->name }}">
+                                    @foreach (config('warranties.day_options') as $days)
+                                        <option value="{{ $days }}" @selected($category->warranty_days === $days)>{{ $days ? $days.' hari' : 'Tanpa garansi' }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="customer-btn ghost small">Simpan</button>
+                            </form>
+                        </td>
                         <td>
                             <form method="POST" action="{{ route('admin.master-sparepart.kategori.toggle', $category) }}">
                                 @csrf @method('PATCH')

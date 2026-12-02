@@ -43,6 +43,16 @@ class CatalogMasterController extends Controller
         return back()->with('status', 'Kategori "'.$category->name.'" '.($category->is_active ? 'diaktifkan.' : 'dinonaktifkan.'));
     }
 
+    /** Masa garansi default kategori (Slice 7B, OD-18). Garansi yang sudah tersimpan tidak berubah. */
+    public function categoryWarranty(Request $request, SparePartCategory $category): RedirectResponse
+    {
+        $data = $request->validate(['warranty_days' => ['required', 'integer', Rule::in(config('warranties.day_options'))]]);
+
+        $category->forceFill(['warranty_days' => (int) $data['warranty_days']])->save();
+
+        return back()->with('status', 'Garansi default "'.$category->name.'" = '.($category->warranty_days ?: 'tanpa').($category->warranty_days ? ' hari.' : ' garansi.'));
+    }
+
     public function storeDeviceModel(Request $request): RedirectResponse
     {
         $request->merge(['brand' => self::clean($request->input('brand')), 'name' => self::clean($request->input('name'))]);

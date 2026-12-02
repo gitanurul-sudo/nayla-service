@@ -127,16 +127,22 @@
                     @endif
                 @endif
 
+                @if ($warrantyOf)
+                    {{-- Slice 7B: klaim garansi; item & klaim ke-N diisi modul Warranties (view composer). --}}
+                    <input type="hidden" name="warranty_of_order_id" value="{{ $warrantyOf->id }}">
+                    @include('warranties.intake-claim', ['warrantyOf' => $warrantyOf])
+                @endif
+
                 <p class="form-section-title">PERANGKAT</p>
                 <div class="form-grid">
                     <div class="form-field">
                         <label for="device_brand">Merek <span aria-hidden="true">*</span></label>
-                        <input type="text" id="device_brand" name="device_brand" maxlength="100" required value="{{ old('device_brand') }}">
+                        <input type="text" id="device_brand" name="device_brand" maxlength="100" required value="{{ old('device_brand', $warrantyOf?->device_brand) }}">
                         @error('device_brand') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="form-field">
                         <label for="device_model">Model <span aria-hidden="true">*</span></label>
-                        <input type="text" id="device_model" name="device_model" maxlength="100" required value="{{ old('device_model') }}">
+                        <input type="text" id="device_model" name="device_model" maxlength="100" required value="{{ old('device_model', $warrantyOf?->device_model) }}">
                         @error('device_model') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="form-field wide">

@@ -18,7 +18,7 @@ class SparePartCategory extends Model
      */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'warranty_days' => 'integer'];
     }
 
     protected static function booted(): void

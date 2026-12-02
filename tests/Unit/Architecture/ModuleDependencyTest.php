@@ -43,7 +43,8 @@ class ModuleDependencyTest extends TestCase
         'SupplierReturns' => ['Purchases', 'Inventory'],
         // Slice 6: pencatat transaksi/serah terima (users).
         'Payments' => ['Orders', 'Diagnosis', 'Users'],
-        'Warranties' => ['Orders', 'Inventory', 'Diagnosis'],
+        // Slice 7B: sparepart terpakai (Repairs), penawaran Rp 0 (Diagnosis), pencatat (Users).
+        'Warranties' => ['Orders', 'Inventory', 'Diagnosis', 'Repairs', 'Users'],
         // Reports hanya membaca data dari modul lain.
         'Reports' => [
             'Users', 'Customers', 'Consultations', 'Orders', 'Diagnosis',
@@ -96,6 +97,8 @@ class ModuleDependencyTest extends TestCase
         'purchase_items' => 'Purchases',
         'supplier_returns' => 'Purchases',
         'supplier_return_outcomes' => 'Purchases',
+        'warranty_items' => 'Warranties',
+        'warranty_claims' => 'Warranties',
         'repairs' => 'Repairs',
         'repair_logs' => 'Repairs',
         'part_usages' => 'Repairs',

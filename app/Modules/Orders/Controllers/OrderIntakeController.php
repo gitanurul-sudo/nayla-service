@@ -7,6 +7,7 @@ use App\Modules\Customers\Queries\CustomersByPhone;
 use App\Modules\Orders\Enums\DeviceAccessMethod;
 use App\Modules\Orders\Enums\Priority;
 use App\Modules\Orders\Enums\ServiceMode;
+use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Queries\ActiveServiceCategories;
 use App\Modules\Orders\Queries\CustomerServiceHistory;
@@ -49,6 +50,14 @@ class OrderIntakeController extends Controller
 
         $isNew = $phone !== null && $selected === null && ($request->boolean('baru') || old('new_customer_phone') !== null);
 
+        // Slice 7B: klaim garansi dari nota asal (pelanggan sama, Selesai, cabang ini). Item klaim
+        // dipilih di partial modul Warranties.
+        $warrantyOfId = (int) $request->query('garansi', old('warranty_of_order_id', 0));
+        $warrantyOf = $selected !== null && $warrantyOfId > 0
+            ? Order::query()->whereKey($warrantyOfId)->where('customer_id', $selected->id)
+                ->where('service_status', ServiceStatus::Selesai)->whereNull('warranty_of_order_id')->first()
+            : null;
+
         return view('admin.pesanan.create', [
             'rawPhone' => $rawPhone,
             'phone' => $phone,
@@ -64,6 +73,7 @@ class OrderIntakeController extends Controller
             'priorities' => Priority::cases(),
             'accessMethods' => DeviceAccessMethod::cases(),
             'submissionToken' => old('submission_token', (string) Str::uuid()),
+            'warrantyOf' => $warrantyOf,
         ]);
     }
 

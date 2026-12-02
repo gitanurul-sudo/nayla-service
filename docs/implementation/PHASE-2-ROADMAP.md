@@ -254,6 +254,9 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   modul Purchases — kirim dari stok rusak atau stok tersedia (barang keluar dari saldo asal),
   jawaban supplier dipecah per jumlah: tukar (stok tersedia +), potong nota / uang kembali (nominal),
   ditolak (kembali ke saldo asal, alasan wajib). Append-only, idempoten, diaudit.
+- **7B IMPLEMENTED, menunggu persetujuan (2 Des 2026):** modul Warranties — garansi tersimpan per item saat
+  serah terima (event DeviceHandedOver), klaim lewat form penerimaan (event OrderReceived), keputusan
+  valid = penawaran Rp 0 otomatis disetujui. Default garansi kategori diatur di Master Sparepart.
 - **7B keputusan (2 Des 2026; 3a 4a 5a):** garansi default per kategori sparepart + dropdown per item
   (Tanpa/7/14/30/60/90 hari) + garansi jasa; klaim = pesanan baru bertanda GARANSI tertaut nota asal,
   tagihan Rp 0, stok/modal tetap dicatat; "Klaim ke-N" per item, default 1x, klaim berikutnya wajib

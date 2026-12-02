@@ -6,6 +6,7 @@ use App\Modules\Payments\PaymentsServiceProvider;
 use App\Modules\Purchases\PurchasesServiceProvider;
 use App\Modules\Repairs\RepairsServiceProvider;
 use App\Modules\Tracking\TrackingServiceProvider;
+use App\Modules\Warranties\WarrantiesServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
@@ -16,4 +17,5 @@ return [
     PurchasesServiceProvider::class,
     RepairsServiceProvider::class,
     PaymentsServiceProvider::class,
+    WarrantiesServiceProvider::class,
 ];

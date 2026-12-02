@@ -36,9 +36,13 @@ class PaymentController extends Controller
             'receiver_name' => ['required', 'string', 'max:100'],
             'condition_note' => ['nullable', 'string', 'max:1000'],
             'handed_at' => ['required', 'date_format:Y-m-d\TH:i'],
+            'warranty' => ['nullable', 'array', 'max:50'],
         ], ['receiver_name.required' => 'Nama penerima wajib diisi.']);
 
-        $handover = $handovers->handOver($order, $data['receiver_name'], $data['condition_note'] ?? null, self::localTime($data['handed_at']), $request->user());
+        $handover = $handovers->handOver(
+            $order, $data['receiver_name'], $data['condition_note'] ?? null, self::localTime($data['handed_at']), $request->user(),
+            $data['warranty'] ?? [],
+        );
 
         return $this->back($order, $handover->kind === 'diambil'
             ? 'Serah terima tercatat. Pesanan Selesai; PIN/pola perangkat dihapus.'

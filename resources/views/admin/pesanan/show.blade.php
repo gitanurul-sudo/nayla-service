@@ -200,6 +200,9 @@
     {{-- Slice 6: pembayaran & serah terima (modul Payments, view composer). --}}
     @include('payments.admin-panel')
 
+    {{-- Slice 7B: garansi & klaim (modul Warranties, view composer). --}}
+    @include('warranties.order-panel')
+
     {{-- Slice 4: update untuk pelanggan; data dari modul Tracking lewat view composer. --}}
     @include('tracking.admin-publications')
 

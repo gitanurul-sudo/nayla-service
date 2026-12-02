@@ -3,6 +3,7 @@
 namespace App\Modules\Payments\Services;
 
 use App\Modules\Orders\Enums\ServiceStatus;
+use App\Modules\Orders\Events\DeviceHandedOver;
 use App\Modules\Orders\Models\DeviceHandover;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Services\StatusTransitionService;
@@ -33,7 +34,8 @@ class HandoverService
         private readonly SecurityAudit $audit,
     ) {}
 
-    public function handOver(Order $order, string $receiverName, ?string $conditionNote, CarbonInterface $handedAt, User $admin): DeviceHandover
+    /** @param array<string, mixed> $warrantyChoices diteruskan ke modul Warranties lewat event */
+    public function handOver(Order $order, string $receiverName, ?string $conditionNote, CarbonInterface $handedAt, User $admin, array $warrantyChoices = []): DeviceHandover
     {
         $receiverName = trim(preg_replace('/\s+/', ' ', $receiverName) ?? '');
         $conditionNote = $conditionNote !== null && trim($conditionNote) !== '' ? trim($conditionNote) : null;
@@ -46,7 +48,7 @@ class HandoverService
             throw ValidationException::withMessages(['handed_at' => 'Waktu serah terima tidak boleh di masa depan.']);
         }
 
-        return DB::transaction(function () use ($order, $receiverName, $conditionNote, $handedAt, $admin) {
+        return DB::transaction(function () use ($order, $receiverName, $conditionNote, $handedAt, $admin, $warrantyChoices) {
             $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
 
             if ($order->handover()->exists()) {
@@ -78,6 +80,8 @@ class HandoverService
             $this->audit->record(self::AUDIT_RECORDED, 'order', (int) $order->getKey(), (int) $order->branch_id, $admin);
 
             if ($kind === DeviceHandover::DIAMBIL) {
+                // Garansi tersimpan per item saat serah terima (Slice 7B) — listener di Warranties.
+                event(new DeviceHandedOver($order, $handover, $warrantyChoices));
                 $this->status->transitionBySettlement($order, ServiceStatus::Selesai, $admin, "Lunas dan diserahkan ke {$receiverName}.");
             }
 

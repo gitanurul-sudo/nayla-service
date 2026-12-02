@@ -5,11 +5,13 @@ namespace App\Modules\Orders\Services;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Orders\Enums\PhotoStage;
 use App\Modules\Orders\Enums\ServiceStatus;
+use App\Modules\Orders\Events\OrderReceived;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -50,6 +52,8 @@ class OrderIntakeService
             $order = DB::transaction(function () use ($data, $photos, $admin, &$stored) {
                 $customerId = $data['customer_id'] ?? Customer::query()->create($data['new_customer'] + ['address' => null])->getKey();
 
+                $warrantyOf = $this->warrantySource($data['warranty_of_order_id'] ?? null, $data['customer_id'] ?? null);
+
                 $order = new Order($data['order']);
                 $order->forceFill([
                     'order_number' => $this->numbers->next(),
@@ -58,6 +62,7 @@ class OrderIntakeService
                     'service_status' => ServiceStatus::BaruDicatat,
                     'submission_token' => $data['submission_token'],
                     'received_by' => $admin->getKey(),
+                    'warranty_of_order_id' => $warrantyOf?->getKey(),
                 ])->save();
 
                 $order->statusHistories()->create([
@@ -83,6 +88,9 @@ class OrderIntakeService
                     ]);
                 }
 
+                // Klaim garansi (Slice 7B): Warranties memvalidasi & mencatat item klaim; gagal → rollback.
+                event(new OrderReceived($order, $admin, $data['warranty_claim'] ?? []));
+
                 return $order;
             });
         } catch (UniqueConstraintViolationException $e) {
@@ -103,6 +111,27 @@ class OrderIntakeService
         }
 
         return [$order, true];
+    }
+
+    /**
+     * Nota asal klaim garansi: cabang ini (scope), pelanggan sama, sudah Selesai (Slice 7B, OD-09).
+     */
+    private function warrantySource(?int $orderId, ?int $customerId): ?Order
+    {
+        if ($orderId === null) {
+            return null;
+        }
+
+        $source = Order::query()->whereKey($orderId)->first();
+        if ($source === null || $source->service_status !== ServiceStatus::Selesai || $source->customer_id !== $customerId) {
+            throw ValidationException::withMessages(['warranty_of_order_id' => 'Nota asal klaim harus pesanan Selesai milik pelanggan yang sama di cabang ini.']);
+        }
+
+        if ($source->warranty_of_order_id !== null) {
+            throw ValidationException::withMessages(['warranty_of_order_id' => 'Klaim dibuat dari nota asal, bukan dari nota klaim.']);
+        }
+
+        return $source;
     }
 
     protected function findByToken(string $token): ?Order

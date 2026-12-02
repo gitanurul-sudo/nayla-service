@@ -245,8 +245,8 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §14.2.6 (DEC-20) | Foto per tahap: penerimaan wajib; diagnosis/proses/setelah opsional; internal saja; pengunggah & waktu | Admin, Teknisi | Orders | Belum | Belum | `order_photos` (+`is_initial`) | AT-23, AT-24 | Tahap penerimaan: SPESIFIKASI 3.2.4/3.2.5 (D2, G14; foto awal tidak dihapus/diganti; O5, G14a OPEN; AC-03, AC-04, AC-48, AC-49). Tahap lain: OPEN (OD-10) |
 | §16.10 | Pembatalan setelah pengerjaan dimulai: pemeriksaan teknisi, keputusan Admin, refund manual tanpa rumus | Admin, Teknisi | Orders, Payments | Implemented | Slice 6 | `orders.cancellation_fee`, `payments` | §16.16 #14 (`PaymentFlowTest`) | IMPLEMENTED |
 | §14.3.6 (DEC-24) | Refund penuh DP jika menolak sebelum perbaikan; refund transaksi terpisah | Admin | Payments | Implemented | Slice 6 | `payments` | AT-14 (`PaymentFlowTest`) | IMPLEMENTED |
-| §14.3.1–§14.3.4 (DEC-21, DEC-22) | Masa garansi standar per komponen; LCD via dropdown; masa tersimpan per item | Admin, Teknisi | Warranties | Belum | Belum | garansi item* | rencana | TERBLOKIR OD-18 |
-| §14.3.5 (DEC-23), §16.11 | Klaim garansi: Order ID asal, item, pemeriksaan teknisi, keputusan Admin, gratis bagi pelanggan, biaya & stok tetap dicatat | Admin, Teknisi | Warranties | Belum | Belum | klaim garansi* | AT-25 | BELUM |
+| §14.3.1–§14.3.4 (DEC-21, DEC-22) | Masa garansi standar per komponen; LCD via dropdown; masa tersimpan per item | Admin | Warranties, Inventory | Implemented | Slice 7B | `warranty_items`, `spare_part_categories.warranty_days` | `WarrantyClaimTest` | IMPLEMENTED |
+| §14.3.5 (DEC-23), §16.11 | Klaim garansi: Order ID asal, item, pemeriksaan teknisi, keputusan Admin, gratis bagi pelanggan, biaya & stok tetap dicatat | Admin, Teknisi | Warranties | Implemented | Slice 7B | `warranty_claims`, `orders.warranty_of_order_id` | AT-25 (`WarrantyClaimTest`) | IMPLEMENTED |
 | §14.2.1 / §16.12 (DEC-14) | Akses perangkat: persetujuan pelanggan, terenkripsi (dapat dibaca kembali), masked, akses dicatat tanpa nilai, tidak publik/log, dihapus setelah serah terima/pengembalian | Admin, Teknisi | Orders | Belum | Belum | `order_device_accesses`* (usulan TS-2) | §16.16 #15 | SPESIFIKASI 3.2.3–3.2.7 — G1 FINAL: hapus saat `selesai`/`dibatalkan` (CR-3.2-4); dilihat hanya Admin cabang pesanan dan akun Teknisi dengan penugasan aktif (D5/AR-4); akses dicatat tanpa nilai di audit keamanan terpisah dari riwayat aktivitas (rancangan TS-3 OPEN; AC-57); penghapusan dari backup = TS-2 OPEN; G1a, G1b, TS-1 OPEN |
 
 ## 13. Integritas, Keuangan, Keamanan (SRS §9, §16.15) — Non-functional & business rules
@@ -313,7 +313,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-22 | Teknisi diagnosis ≠ teknisi perbaikan; histori penugasan | Orders | `OrderAssignmentTest` | SPESIFIKASI 3.2.6 — AC-13 |
 | AT-23 | Pesanan tidak tersimpan tanpa foto penerimaan | Orders | `OrderIntakeTest` | SPESIFIKASI 3.2.4 — AC-03 |
 | AT-24 | Foto tahap lain opsional; foto internal tidak tampil publik | Orders, Tracking | `OrderPhotoTest`, `PublicTrackingTest` | TERBLOKIR OD-10 |
-| AT-25 | Klaim garansi valid gratis; stok/modal tetap dicatat | Warranties | `WarrantyClaimTest` | BELUM |
+| AT-25 | Klaim garansi valid gratis; stok/modal tetap dicatat | Warranties | `WarrantyClaimTest` | IMPLEMENTED |
 | AT-26 | Sparepart stok 0; katalog bertahap | Inventory | `SparePartTest` | BELUM |
 | AT-27 | Pembelian menambah stok, perbarui harga modal tanpa ubah snapshot lama | Purchases | `PurchaseFlowTest` | IMPLEMENTED |
 | AT-28 | Satu order banyak sparepart; bertahap | Repairs/Inventory | `RepairFlowTest` | IMPLEMENTED |
