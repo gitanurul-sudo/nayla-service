@@ -61,6 +61,14 @@ class BranchIsolationArchitectureTest extends TestCase
             'reason' => 'Admin melihat saldo stok tersedia sparepart di semua cabang aktif (baca saja).',
             'branch_scoped' => true,
         ],
+        // Follow-up 2 Des 2026: pembersihan teknis foto konsultasi yatim (console, terjadwal).
+        // Wajib melihat SEMUA cabang termasuk nonaktif agar foto cabang nonaktif tidak terhapus;
+        // hanya membaca photo_path, tidak menampilkan data. SystemBranchContext tidak cocok
+        // (hanya cabang aktif). Diuji di Tests\Feature\Security\FollowUpHardeningTest.
+        'app/Modules/Consultations/Console/PruneOrphanConsultationPhotosCommand.php' => [
+            'reason' => 'Cek keberadaan path foto konsultasi di semua cabang sebelum menghapus file yatim.',
+            'branch_scoped' => true,
+        ],
     ];
 
     /**

@@ -25,12 +25,14 @@ class CustomerLayoutNavigationComposer
         $view->with('moduleNavLinks', [
             'after-dashboard' => [
                 $this->link('Pesanan', 'admin.pesanan', 'file-text'),
-            ],
-            'after-konsultasi' => [
-                $this->link('Update Status', 'admin.update-status', 'refresh-cw'),
+                $this->link('Review Diagnosis', 'admin.diagnosis', 'stethoscope'),
             ],
             'after-pelanggan' => [
+                $this->link('Sparepart', 'admin.sparepart', 'package'),
                 $this->link('Kategori Layanan', 'admin.kategori-layanan', 'tags'),
+            ],
+            'after-laporan' => [
+                $this->link('Audit Log', 'admin.audit', 'shield-check'),
             ],
         ]);
     }

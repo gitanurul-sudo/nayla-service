@@ -116,7 +116,7 @@ class CustomerViewsOrdersIndependenceTest extends TestCase
     {
         $routes = self::ordersRoutes();
 
-        foreach (['admin.pesanan', 'admin.update-status', 'admin.kategori-layanan'] as $name) {
+        foreach (['admin.pesanan', 'admin.audit', 'admin.kategori-layanan'] as $name) {
             $this->assertContains($name, $routes['names']);
         }
 
@@ -175,8 +175,8 @@ class CustomerViewsOrdersIndependenceTest extends TestCase
 
         $offset = 0;
 
-        foreach (['admin.dashboard', 'admin.pesanan', 'admin.konsultasi', 'admin.update-status',
-            'admin.pelanggan', 'admin.kategori-layanan', 'admin.laporan'] as $name) {
+        foreach (['admin.dashboard', 'admin.pesanan', 'admin.diagnosis', 'admin.konsultasi',
+            'admin.pelanggan', 'admin.sparepart', 'admin.kategori-layanan', 'admin.laporan', 'admin.audit'] as $name) {
             $needle = 'href="'.route($name).'"';
             $position = strpos($sidebar, $needle, $offset);
             $this->assertNotFalse($position, "Tautan {$name} tidak ditemukan sesuai urutan sidebar.");

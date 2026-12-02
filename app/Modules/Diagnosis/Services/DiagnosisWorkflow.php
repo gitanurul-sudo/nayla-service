@@ -9,6 +9,7 @@ use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
+use App\Support\Audit\SecurityAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -26,7 +27,20 @@ class DiagnosisWorkflow
 {
     public const STALE_MESSAGE = 'Diagnosis sudah diubah orang lain. Muat ulang halaman untuk melihat versi terbaru.';
 
-    public function __construct(private readonly PartNeedSync $parts) {}
+    public const AUDIT_STARTED = 'diagnosis.started';
+
+    public const AUDIT_SUBMITTED = 'diagnosis.submitted';
+
+    public const AUDIT_CORRECTED = 'diagnosis.corrected';
+
+    public const AUDIT_APPROVED = 'diagnosis.approved';
+
+    public const AUDIT_REVISION = 'diagnosis.revision_requested';
+
+    public function __construct(
+        private readonly PartNeedSync $parts,
+        private readonly SecurityAudit $audit,
+    ) {}
 
     public function find(Order $order): ?Diagnosis
     {
@@ -53,6 +67,7 @@ class DiagnosisWorkflow
             ])->save();
 
             $this->newDraft($diagnosis, $actor, null);
+            $this->log($order, self::AUDIT_STARTED, $actor);
 
             return $diagnosis;
         });
@@ -116,6 +131,7 @@ class DiagnosisWorkflow
                 'submitted_at' => now(),
                 'lock_version' => $diagnosis->lock_version + 1,
             ])->save();
+            $this->log($order, self::AUDIT_SUBMITTED, $actor);
 
             return $diagnosis;
         });
@@ -143,6 +159,7 @@ class DiagnosisWorkflow
 
             $version->forceFill(['is_draft' => false, 'version_number' => $this->nextNumber($diagnosis)])->save();
             $diagnosis->forceFill(['lock_version' => $diagnosis->lock_version + 1])->save();
+            $this->log($order, self::AUDIT_CORRECTED, $admin);
 
             return $diagnosis;
         });
@@ -163,13 +180,14 @@ class DiagnosisWorkflow
                 'revision_note' => null,
                 'lock_version' => $diagnosis->lock_version + 1,
             ])->save();
+            $this->log($order, self::AUDIT_APPROVED, $admin);
 
             return $diagnosis;
         });
     }
 
-    /** Minta revisi dari Menunggu Review, atau buka lagi yang sudah Disetujui (2a). Aktor Admin dicek di controller. */
-    public function requestRevision(Order $order, string $note, int $lockVersion): Diagnosis
+    /** Minta revisi dari Menunggu Review, atau buka lagi yang sudah Disetujui (2a). Peran Admin dicek di controller. */
+    public function requestRevision(Order $order, string $note, int $lockVersion, User $admin): Diagnosis
     {
         $this->assertInspecting($order);
 
@@ -177,7 +195,7 @@ class DiagnosisWorkflow
             throw ValidationException::withMessages(['note' => 'Catatan revisi wajib diisi.']);
         }
 
-        return DB::transaction(function () use ($order, $note, $lockVersion) {
+        return DB::transaction(function () use ($order, $note, $lockVersion, $admin) {
             $diagnosis = $this->lock($order, $lockVersion);
 
             if (! in_array($diagnosis->status, [DiagnosisStatus::MenungguReview, DiagnosisStatus::Disetujui], true)) {
@@ -191,9 +209,16 @@ class DiagnosisWorkflow
                 'approved_by' => null,
                 'lock_version' => $diagnosis->lock_version + 1,
             ])->save();
+            $this->log($order, self::AUDIT_REVISION, $admin);
 
             return $diagnosis;
         });
+    }
+
+    /** Hanya aksi + id pesanan; isi diagnosis tidak masuk audit. Simpan draft tidak dicatat. */
+    private function log(Order $order, string $action, User $actor): void
+    {
+        $this->audit->record($action, 'order', (int) $order->getKey(), (int) $order->branch_id, $actor);
     }
 
     private function assertInspecting(Order $order): void

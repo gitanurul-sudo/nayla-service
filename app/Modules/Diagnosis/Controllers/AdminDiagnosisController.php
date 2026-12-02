@@ -71,7 +71,7 @@ class AdminDiagnosisController extends DiagnosisActionsController
         ], ['note.required' => 'Catatan revisi wajib diisi.']);
 
         return $this->respond($request, $order, 'Diagnosis dikembalikan ke Teknisi untuk direvisi.', fn () => $this->workflow->requestRevision(
-            $order, $data['note'], (int) $data['lock_version'],
+            $order, $data['note'], (int) $data['lock_version'], $request->user(),
         ));
     }
 

@@ -10,8 +10,11 @@ use App\Modules\Orders\Services\DeviceAccessVault;
 use App\Modules\Orders\ViewComposers\CustomerDetailLinksComposer;
 use App\Modules\Orders\ViewComposers\CustomerLayoutNavigationComposer;
 use App\Modules\Orders\ViewComposers\TechnicianNavigationComposer;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -46,9 +49,18 @@ class OrdersServiceProvider extends ServiceProvider
         ));
     }
 
+    public const DEVICE_ACCESS_LIMITER = 'device-access';
+
+    public const DEVICE_ACCESS_PER_MINUTE = 10;
+
     public function boot(): void
     {
         Gate::policy(Order::class, OrderPolicy::class);
+
+        // Lihat nilai akses perangkat: maks 10 kali/menit per akun (follow-up keamanan, AR-4).
+        // Per akun, bukan per IP: tidak menyimpan IP dan akun Teknisi bersama tetap dibatasi.
+        RateLimiter::for(self::DEVICE_ACCESS_LIMITER, fn (Request $request) => Limit::perMinute(self::DEVICE_ACCESS_PER_MINUTE)
+            ->by('device-access|'.$request->user()?->getAuthIdentifier()));
 
         View::composer(CustomerLayoutNavigationComposer::VIEW, CustomerLayoutNavigationComposer::class);
         View::composer(CustomerDetailLinksComposer::VIEW, CustomerDetailLinksComposer::class);

@@ -11,6 +11,7 @@ use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Services\StatusTransitionService;
 use App\Modules\Users\Models\User;
+use App\Support\Audit\SecurityAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -26,7 +27,16 @@ use Illuminate\Validation\ValidationException;
  */
 class QuoteWorkflow
 {
-    public function __construct(private readonly StatusTransitionService $status) {}
+    public const AUDIT_SENT = 'quote.sent';
+
+    public const AUDIT_ACCEPTED = 'quote.accepted';
+
+    public const AUDIT_REJECTED = 'quote.rejected';
+
+    public function __construct(
+        private readonly StatusTransitionService $status,
+        private readonly SecurityAudit $audit,
+    ) {}
 
     public function send(Order $order, int $total, string $duration, ?string $note, string $token, User $admin): Quote
     {
@@ -69,6 +79,8 @@ class QuoteWorkflow
                 'submission_token' => $token,
             ])->save();
 
+            $this->audit->record(self::AUDIT_SENT, 'order', (int) $order->getKey(), (int) $order->branch_id, $admin);
+
             if ($order->service_status === ServiceStatus::DalamPemeriksaan) {
                 $this->status->transitionByQuote($order, ServiceStatus::MenungguPersetujuan, $admin, "Penawaran versi {$number} dikirim ({$quote->formattedTotal()}).");
             }
@@ -107,6 +119,8 @@ class QuoteWorkflow
 
             $approved = $decision === QuoteDecision::SETUJU;
             $quote->forceFill(['status' => $approved ? QuoteStatus::Disetujui : QuoteStatus::Ditolak])->save();
+
+            $this->audit->record($approved ? self::AUDIT_ACCEPTED : self::AUDIT_REJECTED, 'order', (int) $order->getKey(), (int) $order->branch_id, $admin);
 
             $label = "penawaran versi {$quote->version_number} ({$quote->formattedTotal()})";
             $this->status->transitionByQuote(

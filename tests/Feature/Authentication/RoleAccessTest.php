@@ -26,7 +26,7 @@ class RoleAccessTest extends TestCase
             'pesanan' => '/admin/pesanan',
             'pelanggan' => '/admin/pelanggan',
             'laporan' => '/admin/laporan',
-            'update-status' => '/admin/update-status',
+            'audit-log' => '/admin/audit-log',
             'konsultasi' => '/admin/konsultasi',
         ]);
     }

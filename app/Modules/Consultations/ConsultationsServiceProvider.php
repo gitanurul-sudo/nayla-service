@@ -2,7 +2,9 @@
 
 namespace App\Modules\Consultations;
 
+use App\Modules\Consultations\Console\PruneOrphanConsultationPhotosCommand;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -12,10 +14,13 @@ use Illuminate\Support\ServiceProvider;
  *
  * - Rate limiter `consultations` untuk POST form publik (§9.3): default 5 per
  *   10 menit per IP. IP hanya kunci limiter, tidak disimpan di database.
+ * - Pembersihan foto konsultasi yatim harian 03:15 WIB (setelah foto pesanan 03:00).
  */
 class ConsultationsServiceProvider extends ServiceProvider
 {
     public const RATE_LIMITER = 'consultations';
+
+    public const PRUNE_PHOTOS_AT = '03:15';
 
     public function boot(): void
     {
@@ -24,6 +29,18 @@ class ConsultationsServiceProvider extends ServiceProvider
                 (int) config('consultations.throttle.decay_minutes'),
                 (int) config('consultations.throttle.max_attempts'),
             )->by('consultation|'.$request->ip());
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PruneOrphanConsultationPhotosCommand::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command(PruneOrphanConsultationPhotosCommand::class)
+                ->dailyAt(self::PRUNE_PHOTOS_AT)
+                ->timezone(config('consultations.timezone'))
+                ->withoutOverlapping()
+                ->onOneServer();
         });
     }
 }

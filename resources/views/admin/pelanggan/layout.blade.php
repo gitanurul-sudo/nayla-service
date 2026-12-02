@@ -62,6 +62,8 @@
                     <span>Laporan</span>
                 </a>
 
+                @include('admin.pelanggan.partials.module-nav-links', ['links' => $moduleNavLinks['after-laporan'] ?? []])
+
             </nav>
         </div>
 

@@ -36,7 +36,7 @@ Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 
     Route::get('/pesanan/{order}/foto/{photo}', [OrderPhotoController::class, 'showForTechnician'])
         ->whereNumber(['order', 'photo'])->name('pesanan.foto');
     Route::post('/pesanan/{order}/akses', [DeviceAccessController::class, 'revealForTechnician'])
-        ->whereNumber('order')->name('pesanan.akses');
+        ->whereNumber('order')->middleware('throttle:device-access')->name('pesanan.akses');
 
     Route::get('/diagnosis', [DiagnosisController::class, 'index'])
         ->name('diagnosis');

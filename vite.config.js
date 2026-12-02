@@ -23,18 +23,10 @@ export default defineConfig({
 
                 // Halaman admin Nayla Service
                 'resources/css/admin-dashboard.css',
-                'resources/css/admin-pesanan.css',
                 'resources/css/admin-pesanan-form.css',
                 'resources/css/admin-pelanggan.css',
                 'resources/css/admin-laporan.css',
-                'resources/css/admin-update-status.css',
                 'resources/css/admin-konsultasi.css',
-
-                // Halaman Teknisi 
-                'resources/css/teknisi-dashboard.css',
-                'resources/css/teknisi-antrean.css',
-                'resources/css/teknisi-riwayat.css',
-                'resources/css/teknisi-diagnosis.css',
             ],
             refresh: true,
         }),

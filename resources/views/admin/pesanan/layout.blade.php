@@ -44,7 +44,8 @@
 
                 @php($onSparepart = request()->routeIs('admin.sparepart*', 'admin.master-sparepart*'))
                 @php($onDiagnosis = request()->routeIs('admin.diagnosis*'))
-                @php($onOrders = ! $onSparepart && ! $onDiagnosis)
+                @php($onAudit = request()->routeIs('admin.audit'))
+                @php($onOrders = ! $onSparepart && ! $onDiagnosis && ! $onAudit)
                 <a href="{{ route('admin.pesanan') }}" @class(['nav-item', 'active' => $onOrders]) @if ($onOrders) aria-current="page" @endif>
                     <i data-lucide="file-text" class="nav-icon"></i>
                     <span>Pesanan</span>
@@ -61,10 +62,6 @@
                     <span>Konsultasi</span>
                 </a>
 
-                <a href="{{ route('admin.update-status') }}" class="nav-item">
-                    <i data-lucide="refresh-cw" class="nav-icon"></i>
-                    <span>Update Status</span>
-                </a>
 
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item">
                     <i data-lucide="users-round" class="nav-icon"></i>
@@ -84,6 +81,11 @@
                 <a href="{{ route('admin.laporan') }}" class="nav-item">
                     <i data-lucide="chart-no-axes-column" class="nav-icon"></i>
                     <span>Laporan</span>
+                </a>
+
+                <a href="{{ route('admin.audit') }}" @class(['nav-item', 'active' => $onAudit]) @if ($onAudit) aria-current="page" @endif>
+                    <i data-lucide="shield-check" class="nav-icon"></i>
+                    <span>Audit Log</span>
                 </a>
 
             </nav>

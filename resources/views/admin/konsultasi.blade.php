@@ -32,11 +32,15 @@
                 </a>
 
                 <a href="{{ route('admin.konsultasi') }}" class="nav-item active" aria-current="page"><i data-lucide="message-square" class="nav-icon"></i><span>Konsultasi</span>@if ($counts['pending'] > 0)<span class="nav-count">{{ $counts['pending'] }}</span>@endif</a>
-                <a href="{{ route('admin.update-status') }}" class="nav-item"><i data-lucide="refresh-cw" class="nav-icon"></i><span>Update Status</span></a>
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item"><i data-lucide="users-round" class="nav-icon"></i><span>Pelanggan</span></a>
                 <a href="{{ route('admin.sparepart') }}" class="nav-item"><i data-lucide="package" class="nav-icon"></i><span>Sparepart</span></a>
                 <a href="{{ route('admin.kategori-layanan') }}" class="nav-item"><i data-lucide="tags" class="nav-icon"></i><span>Kategori Layanan</span></a>
                 <a href="{{ route('admin.laporan') }}" class="nav-item"><i data-lucide="chart-no-axes-column" class="nav-icon"></i><span>Laporan</span></a>
+
+                <a href="{{ route('admin.audit') }}" class="nav-item">
+                    <i data-lucide="shield-check" class="nav-icon"></i>
+                    <span>Audit Log</span>
+                </a>
             </nav>
         </div>
         <div class="sidebar-footer"><span class="admin-avatar">{{ auth()->user()->initials() }}</span><div class="admin-identity"><strong>{{ auth()->user()->name }}</strong><span>Administrator</span></div>@include('partials.staff-logout')</div>

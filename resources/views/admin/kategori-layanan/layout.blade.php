@@ -56,10 +56,6 @@
                     <span>Konsultasi</span>
                 </a>
 
-                <a href="{{ route('admin.update-status') }}" class="nav-item">
-                    <i data-lucide="refresh-cw" class="nav-icon"></i>
-                    <span>Update Status</span>
-                </a>
 
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item">
                     <i data-lucide="users-round" class="nav-icon"></i>
@@ -75,6 +71,11 @@
                 <a href="{{ route('admin.laporan') }}" class="nav-item">
                     <i data-lucide="chart-no-axes-column" class="nav-icon"></i>
                     <span>Laporan</span>
+                </a>
+
+                <a href="{{ route('admin.audit') }}" class="nav-item">
+                    <i data-lucide="shield-check" class="nav-icon"></i>
+                    <span>Audit Log</span>
                 </a>
 
             </nav>

@@ -11,9 +11,10 @@
   koreksi G12a, lihat nilai akses + audit TS-3, tautan riwayat di detail pelanggan); 3.2.6 **IMPLEMENTED**
   (`18eff1f`; penugasan, transisi status, prioritas + PRIO-1a, O8, `OrderPolicy`); 3.2.7 **IMPLEMENTED**
   (`e879421`; antrean, dashboard terhitung, detail baca-saja, foto + lihat nilai saat penugasan aktif,
-  riwayat G1b; `TechnicianWorkload`, `OrderPolicy::viewAsTechnician`); 3.2.8 **IMPLEMENTED, menunggu
-  persetujuan** (`orders:prune-orphan-photos` + jadwal 03:00 WIB T4, uji AC-24 semua route Orders,
-  uji kebocoran AC-52).
+  riwayat G1b; `TechnicianWorkload`, `OrderPolicy::viewAsTechnician`); 3.2.8 **IMPLEMENTED**
+  (`7f9a453`; `orders:prune-orphan-photos` + jadwal 03:00 WIB T4, uji AC-24 semua route Orders,
+  uji kebocoran AC-52). **Fase 3.2 selesai.** Follow-up (2 Des 2026): throttle lihat nilai akses
+  10/menit per akun, halaman Audit Log Admin, halaman dummy Update Status → redirect ke daftar pesanan.
 - **Pembaruan 1 Desember 2026:** usaha punya **3 toko** — data 3 cabang disiapkan (NS01 ITC, NS02
   Serpong, NS03 Cisauk); stok sparepart per cabang; retur ke supplier = tukar barang atau potong nota
   (lihat ADR-001 §8, OPEN-DECISIONS OD-06, OD-36).

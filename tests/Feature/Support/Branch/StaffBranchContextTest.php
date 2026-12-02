@@ -20,6 +20,9 @@ class StaffBranchContextTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** Middleware tambahan yang boleh dipasang setelah staff.branch (follow-up 2 Des 2026). */
+    private const ALLOWED_EXTRA_MIDDLEWARE = ['throttle:device-access'];
+
     private function ns01(): Branch
     {
         return Branch::query()->where('code', 'NS01')->firstOrFail();
@@ -136,10 +139,19 @@ class StaffBranchContextTest extends TestCase
                 continue;
             }
 
+            $middleware = $route->gatherMiddleware();
+
+            // Lima middleware wajib selalu di depan, urutannya tetap.
             $this->assertSame(
                 ['web', 'auth', 'auth.session', "role:{$area}", 'staff.branch'],
-                $route->gatherMiddleware(),
+                array_slice($middleware, 0, 5),
                 "Urutan middleware route {$name} tidak sesuai ADR-001 §7.3 A."
+            );
+            // Tambahan hanya boleh SETELAH staff.branch dan dari daftar yang disetujui.
+            $this->assertSame(
+                [],
+                array_values(array_diff(array_slice($middleware, 5), self::ALLOWED_EXTRA_MIDDLEWARE)),
+                "Route {$name} memakai middleware tambahan yang belum disetujui."
             );
             $checked++;
         }
@@ -151,8 +163,10 @@ class StaffBranchContextTest extends TestCase
         // + 3 route penugasan, status, prioritas (Fase 3.2.6)
         // + 3 route detail, foto, lihat akses Teknisi (Fase 3.2.7)
         // + 2 route foto & hubungi konsultasi (Slice 2)
-        // + 12 route sparepart, stok, data master (Inventori Dasar).
-        $this->assertSame(68, $checked, 'Seluruh 68 route staf harus diperiksa.');
+        // + 12 route sparepart, stok, data master (Inventori Dasar)
+        // + 15 route diagnosis (Slice 3A) + 2 route penawaran (Slice 3B)
+        // + 1 route audit log (follow-up; update-status kini redirect, tetap dihitung).
+        $this->assertSame(69, $checked, 'Seluruh 69 route staf harus diperiksa.');
     }
 
     public function test_branch_from_request_input_is_never_used(): void

@@ -36,7 +36,7 @@ class RouteRegressionTest extends TestCase
             'admin.pesanan' => ['admin.pesanan', '/admin/pesanan', 'admin.pesanan', 'admin'],
             'admin.pelanggan' => ['admin.pelanggan', '/admin/pelanggan', 'admin.pelanggan', 'admin'],
             'admin.laporan' => ['admin.laporan', '/admin/laporan', 'admin.laporan', 'admin'],
-            'admin.update-status' => ['admin.update-status', '/admin/update-status', 'admin.update-status', 'admin'],
+            'admin.audit' => ['admin.audit', '/admin/audit-log', 'admin.audit-log', 'admin'],
             'admin.konsultasi' => ['admin.konsultasi', '/admin/konsultasi', 'admin.konsultasi', 'admin'],
             'teknisi.dashboard' => ['teknisi.dashboard', '/teknisi/dashboard', 'teknisi.dashboard', 'teknisi'],
             'teknisi.antrean' => ['teknisi.antrean', '/teknisi/antrean', 'teknisi.antrean', 'teknisi'],
@@ -57,6 +57,14 @@ class RouteRegressionTest extends TestCase
         }
 
         $this->get($uri)->assertOk()->assertViewIs($view);
+    }
+
+    public function test_old_update_status_url_redirects_permanently_to_orders(): void
+    {
+        $this->assertSame('/admin/update-status', route('admin.update-status', absolute: false));
+        $this->actingAs(User::factory()->admin()->make());
+
+        $this->get('/admin/update-status')->assertStatus(301)->assertRedirect('/admin/pesanan');
     }
 
     public function test_register_url_and_name_are_kept_but_redirect_to_login(): void
