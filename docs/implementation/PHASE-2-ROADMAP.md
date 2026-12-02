@@ -271,7 +271,11 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **Requirement:** FR-ADM-DSH-01..07; FR-ADM-CUS-02..07; FR-ADM-REP-01..07; §14.2.3; §15; §16.13;
   FR-TEK-DSH-02/05/06/07 (card dan grafik teknisi dari data).
 - **Test:** AT-17, AT-35, AT-37, AT-38, §16.16 #16.
-- **Pemblokir:** OD-11, OD-25.
+- **Keputusan (2 Des 2026):** OD-11 = tanggal pesanan Selesai; OD-25 = CSV + halaman cetak, tanpa package;
+  tampilan dummy diganti halaman server-rendered; dipecah 8A/8B.
+- **8A (selesai):** dashboard Admin (periode, 6 kartu event/snapshot, pemasukan kas bruto/refund/bersih,
+  Pesanan Terbaru), statistik & filter pelanggan, kartu + grafik mingguan Teknisi.
+- **8B:** laporan keuangan, laba kotor, grafik, banding tahunan, ekspor.
 
 ### 2.10 — Hardening
 - Uji role isolation, versi penawaran, pencegahan duplikat, stok, pembayaran, snapshot historis

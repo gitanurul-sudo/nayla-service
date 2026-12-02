@@ -32,6 +32,18 @@
                 <dd>{{ $customer->address ?: '—' }}</dd>
             </div>
             <div>
+                <dt>Perangkat Terakhir</dt>
+                <dd data-last-device>{{ $summary['device'] ?? '—' }}</dd>
+            </div>
+            <div>
+                <dt>Status Terbaru</dt>
+                <dd data-last-status>{{ $summary['status'] ?? '—' }}</dd>
+            </div>
+            <div>
+                <dt>Total Pembayaran Bersih (cabang ini)</dt>
+                <dd data-net-paid>Rp {{ number_format($summary['net_paid'] ?? 0, 0, ',', '.') }}</dd>
+            </div>
+            <div>
                 <dt>Terdaftar</dt>
                 <dd>{{ $customer->created_at?->locale('id')->translatedFormat('j F Y, H:i') }}</dd>
             </div>

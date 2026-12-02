@@ -19,9 +19,26 @@
         </a>
     </section>
 
+    {{-- Statistik dari kontrak CustomerInsights (FR-ADM-CUS-02..05). Aktif/Repeat dihitung dari pesanan cabang ini. --}}
+    @php($segments = ['' => ['Total Pelanggan', 'total', 'profil unik, semua cabang'], 'aktif' => ['Pelanggan Aktif', 'active', 'punya pesanan belum tuntas'], 'repeat' => ['Repeat Order', 'repeat', '≥2 pesanan selesai'], 'tidak_aktif' => ['Tidak Aktif', 'inactive', 'tanpa pesanan berjalan']])
+    <section class="customer-stats stats-row" aria-label="Statistik pelanggan">
+        @foreach ($segments as $key => [$label, $stat, $hint])
+            <a href="{{ route('admin.pelanggan', array_filter(['segmen' => $key, 'q' => $keyword])) }}"
+               @class(['customer-stat-card', 'active' => $segment === $key]) style="text-decoration:none;color:inherit;{{ $segment === $key ? 'outline:2px solid currentColor' : '' }}"
+               @if ($segment === $key) aria-current="true" @endif>
+                <span class="stat-label">{{ mb_strtoupper($label) }}</span>
+                <strong data-stat="{{ $stat }}">{{ $stats[$stat] }}</strong>
+                <span>{{ $hint }}</span>
+            </a>
+        @endforeach
+    </section>
+
     <section class="customers-card">
 
         <form method="GET" action="{{ route('admin.pelanggan') }}" class="customers-toolbar" role="search">
+            @if ($segment !== '')
+                <input type="hidden" name="segmen" value="{{ $segment }}">
+            @endif
             <div class="customer-search">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -39,7 +56,7 @@
 
             <button type="submit" class="customer-btn">Cari</button>
 
-            @if ($keyword !== '')
+            @if ($keyword !== '' || $segment !== '')
                 <a href="{{ route('admin.pelanggan') }}" class="customer-btn ghost">Reset</a>
             @endif
         </form>
@@ -47,9 +64,9 @@
         @if ($customers->isEmpty())
             <div class="customers-empty">
                 <div class="empty-icon">⌕</div>
-                @if ($keyword !== '')
+                @if ($keyword !== '' || $segment !== '')
                     <h3>Pelanggan tidak ditemukan</h3>
-                    <p>Tidak ada pelanggan yang cocok dengan “{{ $keyword }}”.</p>
+                    <p>Tidak ada pelanggan yang cocok{{ $keyword !== '' ? ' dengan “'.$keyword.'”' : ' dengan filter ini' }}.</p>
                 @else
                     <h3>Belum ada pelanggan</h3>
                     <p>Tambahkan pelanggan pertama untuk mulai mencatat servis.</p>
@@ -67,9 +84,20 @@
                             </div>
                         </div>
 
+                        @php($info = $summaries[$customer->id] ?? null)
                         <div class="customer-device">
-                            <span class="field-label">ALAMAT</span>
-                            <strong>{{ $customer->address ?: '—' }}</strong>
+                            <span class="field-label">PERANGKAT TERAKHIR</span>
+                            <strong data-last-device>{{ $info['device'] ?? '—' }}</strong>
+                        </div>
+
+                        <div class="customer-device">
+                            <span class="field-label">STATUS TERBARU</span>
+                            <strong data-last-status>{{ $info['status'] ?? '—' }}</strong>
+                        </div>
+
+                        <div class="customer-device">
+                            <span class="field-label">TOTAL BAYAR BERSIH</span>
+                            <strong data-net-paid>Rp {{ number_format($info['net_paid'] ?? 0, 0, ',', '.') }}</strong>
                         </div>
 
                         <div class="customer-actions">
@@ -88,7 +116,7 @@
                 @else
                     Menampilkan 0 pelanggan
                 @endif
-                @if ($keyword !== '')
+                @if ($keyword !== '' || $segment !== '')
                     (total terdaftar: {{ $total }})
                 @endif
             </span>

@@ -158,7 +158,8 @@ route/controller · status.
   `App\Support\WhatsApp\WhatsAppNumber` (§3.15).
   Pencocokan kandidat di form pesanan = 3.2.4 (belum). Riwayat servis
   **bukan** milik Customers: disediakan Orders; tautannya disuntikkan view composer milik Orders.
-- **Statistik FR-ADM-CUS-02..07:** belum (Slice 8).
+- **Statistik FR-ADM-CUS-02..07:** Slice 8A — kontrak `Contracts/CustomerInsights` (Customers tetap tanpa
+  dependency ke Orders); implementasi di Reports, di-bind `ReportsServiceProvider`.
 
 ### 3.4 Consultations
 - **Tanggung jawab:** form konsultasi publik, daftar & detail Admin, status Belum/Sudah
@@ -319,10 +320,11 @@ route/controller · status.
 - **Aktor:** Admin.
 - **Requirement:** FR-ADM-DSH-01..07, FR-ADM-REP-01..07, §14.2.3, §15, §16.13, AT-17, AT-35,
   AT-37, AT-38.
-- **Entitas:** tidak punya tabel; query baca (`DashboardStatsQuery`, `ReportQuery` — SRS §2.3).
+- **Entitas:** tidak punya tabel; query baca `Reports/Queries/DashboardStats`, `CustomerInsightsQuery`
+  (implementasi kontrak `Customers\Contracts\CustomerInsights`), `Support/ReportPeriod`; `ReportsServiceProvider`.
 - **Relasi:** membaca semua modul bisnis; tidak ada modul yang bergantung pada Reports.
 - **Route:** `GET /admin/dashboard`, `GET /admin/laporan` (*ada*); usulan `GET /admin/laporan/ekspor`.
-- **Status:** FRONTEND SAJA. Terblokir OD-11, OD-25.
+- **Status:** Slice 8A IMPLEMENTED (dashboard, statistik pelanggan); laporan & ekspor Slice 8B (OD-11, OD-25 DECIDED).
 
 ### 3.14 Tracking
 - **Tanggung jawab:** draft & publikasi status/pesan untuk pelanggan, halaman tracking publik

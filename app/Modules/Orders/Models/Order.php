@@ -8,7 +8,9 @@ use App\Modules\Orders\Enums\ServiceMode;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Users\Models\User;
 use App\Support\Branches\BelongsToBranch;
+use App\Support\WhatsApp\WhatsAppNumber;
 use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,6 +69,34 @@ class Order extends Model
             'cancellation_fee' => 'integer',
             'warranty_of_order_id' => 'integer',
         ];
+    }
+
+    /**
+     * Cari nomor nota, model, nama, atau nomor HP pelanggan (daftar pesanan & dashboard).
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSearch(Builder $query, string $keyword): Builder
+    {
+        if ($keyword === '') {
+            return $query;
+        }
+
+        $like = '%'.addcslashes($keyword, '%_\\').'%';
+        $digits = WhatsAppNumber::searchDigits($keyword);
+
+        return $query->where(function (Builder $q) use ($like, $digits) {
+            $q->where('order_number', 'like', $like)
+                ->orWhere('device_model', 'like', $like)
+                ->orWhereHas('customer', function (Builder $customer) use ($like, $digits) {
+                    $customer->where('name', 'like', $like);
+
+                    if ($digits !== '') {
+                        $customer->orWhere('phone', 'like', '%'.$digits.'%');
+                    }
+                });
+        });
     }
 
     /** @return BelongsTo<Customer, $this> */

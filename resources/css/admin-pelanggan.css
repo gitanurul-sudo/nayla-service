@@ -44,6 +44,15 @@
     margin-bottom: 17px;
 }
 
+/* Slice 8A: kartu sebanyak apa pun tetap satu baris di layar lebar, turun rapi di layar sempit. */
+.customer-stats.stats-row {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.customer-stats.stats-row .customer-stat-card {
+    padding: 20px 18px;
+}
+
 .customer-stat-card {
     background: linear-gradient(
         135deg,
@@ -505,6 +514,15 @@
 .customer-detail-card {
     padding: 26px;
     margin-bottom: 17px;
+}
+
+/* Slice 8A: kartu sebanyak apa pun tetap satu baris di layar lebar, turun rapi di layar sempit. */
+.customer-stats.stats-row {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.customer-stats.stats-row .customer-stat-card {
+    padding: 20px 18px;
 }
 
 .customer-form {

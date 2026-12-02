@@ -37,7 +37,9 @@
 
             <nav class="sidebar-nav">
 
-                <a href="{{ route('admin.dashboard') }}" class="nav-item">
+                @php($onDashboard = request()->routeIs('admin.dashboard'))
+                @php($onReports = request()->routeIs('admin.laporan*'))
+                <a href="{{ route('admin.dashboard') }}" @class(['nav-item', 'active' => $onDashboard]) @if ($onDashboard) aria-current="page" @endif>
                     <i data-lucide="layout-grid" class="nav-icon"></i>
                     <span>Dashboard</span>
                 </a>
@@ -45,7 +47,7 @@
                 @php($onSparepart = request()->routeIs('admin.sparepart*', 'admin.master-sparepart*', 'admin.pembelian*', 'admin.supplier*', 'admin.retur-supplier*'))
                 @php($onDiagnosis = request()->routeIs('admin.diagnosis*'))
                 @php($onAudit = request()->routeIs('admin.audit'))
-                @php($onOrders = ! $onSparepart && ! $onDiagnosis && ! $onAudit)
+                @php($onOrders = ! $onSparepart && ! $onDiagnosis && ! $onAudit && ! $onDashboard && ! $onReports)
                 <a href="{{ route('admin.pesanan') }}" @class(['nav-item', 'active' => $onOrders]) @if ($onOrders) aria-current="page" @endif>
                     <i data-lucide="file-text" class="nav-icon"></i>
                     <span>Pesanan</span>
@@ -78,7 +80,7 @@
                     <span>Kategori Layanan</span>
                 </a>
 
-                <a href="{{ route('admin.laporan') }}" class="nav-item">
+                <a href="{{ route('admin.laporan') }}" @class(['nav-item', 'active' => $onReports]) @if ($onReports) aria-current="page" @endif>
                     <i data-lucide="chart-no-axes-column" class="nav-icon"></i>
                     <span>Laporan</span>
                 </a>

@@ -33,10 +33,47 @@ final class Billing
             ->selectRaw('coalesce(sum(case when type = ? then amount else 0 end), 0) as refunded', [PaymentType::Refund->value])
             ->first();
 
-        $paid = (int) $sums?->getAttribute('paid');
-        $refunded = (int) $sums?->getAttribute('refunded');
+        return $this->compose($this->total($order), (int) $sums?->getAttribute('paid'), (int) $sums?->getAttribute('refunded'));
+    }
+
+    /**
+     * Versi batch untuk daftar (dashboard, pelanggan): 2 query untuk N pesanan, bukan 2N.
+     *
+     * @param  iterable<Order>  $orders
+     * @return array<int, array{total: ?int, paid: int, refunded: int, net: int, remaining: ?int, refundDue: int, status: PaymentStatus}>
+     */
+    public function summaries(iterable $orders): array
+    {
+        $orders = collect($orders)->keyBy(fn (Order $order) => (int) $order->getKey());
+        if ($orders->isEmpty()) {
+            return [];
+        }
+
+        $ids = $orders->keys()->all();
+        // Urut versi naik → pluck menyimpan versi berlaku (terakhir) per pesanan.
+        $quoted = Quote::query()->whereIn('order_id', $ids)->where('status', QuoteStatus::Disetujui)
+            ->orderBy('version_number')->pluck('total', 'order_id');
+        $sums = Payment::query()->whereIn('order_id', $ids)->groupBy('order_id')
+            ->select('order_id')
+            ->selectRaw('coalesce(sum(case when type = ? then amount else 0 end), 0) as paid', [PaymentType::Pembayaran->value])
+            ->selectRaw('coalesce(sum(case when type = ? then amount else 0 end), 0) as refunded', [PaymentType::Refund->value])
+            ->get()->keyBy('order_id');
+
+        return $orders->map(function (Order $order, int $id) use ($quoted, $sums) {
+            $total = $order->service_status === ServiceStatus::Dibatalkan
+                ? (int) ($order->cancellation_fee ?? 0)
+                : (isset($quoted[$id]) ? (int) $quoted[$id] : null);
+
+            return $this->compose($total, (int) $sums->get($id)?->getAttribute('paid'), (int) $sums->get($id)?->getAttribute('refunded'));
+        })->all();
+    }
+
+    /**
+     * @return array{total: ?int, paid: int, refunded: int, net: int, remaining: ?int, refundDue: int, status: PaymentStatus}
+     */
+    private function compose(?int $total, int $paid, int $refunded): array
+    {
         $net = $paid - $refunded;
-        $total = $this->total($order);
 
         $status = match (true) {
             $total !== null && $net >= $total => PaymentStatus::Lunas,

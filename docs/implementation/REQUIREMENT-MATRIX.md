@@ -75,13 +75,13 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-ADM-DSH-01 | Filter periode: Hari Ini, Kemarin, 7/30 Hari, Tahun Ini, Rentang | Admin | Reports | Dummy* (filter belum lengkap) | Belum | — | rencana `AdminDashboardTest` | BELUM |
-| FR-ADM-DSH-02 | Enam card status | Admin | Reports | Dummy | Belum | `orders`, `order_status_histories` | rencana | BELUM |
-| FR-ADM-DSH-03 | Event vs snapshot akhir periode | Admin | Reports | — | Belum | `order_status_histories` | AT-17 | BELUM |
-| FR-ADM-DSH-04 | Pemasukan terverifikasi (pembayaran − refund per tanggal kejadian) | Admin | Reports | Dummy | Belum | `payments` | AT-14, AT-38 | BELUM |
-| FR-ADM-DSH-05 | Tabel Pesanan Terbaru | Admin | Reports | Dummy | Belum | `orders`, `customers`, `payments` | rencana | BELUM |
-| FR-ADM-DSH-06 | Pencarian tabel terpisah dari filter periode | Admin | Reports | Dummy | Belum | — | rencana | BELUM |
-| FR-ADM-DSH-07 | Biaya belum ditetapkan = "Belum Ditentukan", bukan Rp0 | Admin | Reports | Belum | Belum | `quotes` | rencana | BELUM |
+| FR-ADM-DSH-01 | Filter periode: Hari Ini, Kemarin, 7/30 Hari, Tahun Ini, Rentang | Admin | Reports | Implemented | Slice 8A | — | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) — preset + rentang, hari kalender Asia/Jakarta; `ReportPeriod` |
+| FR-ADM-DSH-02 | Enam card status | Admin | Reports | Implemented | Slice 8A | `orders`, `order_status_histories` | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) — Pesanan Masuk, Selesai, Dalam Pemeriksaan, Menunggu Persetujuan, Dalam Perbaikan, Siap Diambil |
+| FR-ADM-DSH-03 | Event vs snapshot akhir periode | Admin | Reports | Implemented | Slice 8A | `order_status_histories` | `AdminDashboardTest` (AT-17) | IMPLEMENTED (Slice 8A) — Masuk/Selesai = kejadian; 4 status proses = snapshot riwayat pada akhir periode |
+| FR-ADM-DSH-04 | Pemasukan terverifikasi (pembayaran − refund per tanggal kejadian) | Admin | Reports | Implemented | Slice 8A | `payments` | `AdminDashboardTest` (AT-38) | IMPLEMENTED (Slice 8A) — bruto, refund, bersih per `paid_at` |
+| FR-ADM-DSH-05 | Tabel Pesanan Terbaru | Admin | Reports | Implemented | Slice 8A | `orders`, `customers`, `payments` | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) — status bayar dari `Billing::summaries` (batch) |
+| FR-ADM-DSH-06 | Pencarian tabel terpisah dari filter periode | Admin | Reports | Implemented | Slice 8A | — | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) — cari/status tabel terpisah dari periode, keduanya saling dibawa di URL |
+| FR-ADM-DSH-07 | Biaya belum ditetapkan = "Belum Ditentukan", bukan Rp0 | Admin | Reports | Implemented | Slice 8A | `quotes` | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) |
 
 ## 4. Admin — Pesanan (SRS §5.2)
 
@@ -133,12 +133,12 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
 | FR-ADM-CUS-01 | Satu profil → banyak pesanan | Sistem | Customers | — | Parsial (profil 3.1) | `customers`, `orders` | rencana | SELESAI sebagian — profil global (Fase 3.1); relasi ke pesanan: SPESIFIKASI 3.2.3 |
-| FR-ADM-CUS-02 | Total Pelanggan = pelanggan unik | Admin | Customers | Dummy | Belum | `customers` | rencana `CustomerStatsTest` | BELUM |
-| FR-ADM-CUS-03 | Pelanggan Aktif = punya ≥1 pesanan belum tuntas | Admin | Customers | Dummy | Belum | `orders` | rencana | BELUM |
-| FR-ADM-CUS-04 | Repeat Order = ≥2 pesanan Selesai; batal tidak dihitung | Admin | Customers | Dummy | Belum | `orders` | rencana | BELUM |
-| FR-ADM-CUS-05 | Filter Semua/Aktif/Repeat/Tidak Aktif | Admin | Customers | Dummy | Belum | — | rencana | BELUM |
-| FR-ADM-CUS-06 | Daftar: nama, WA, perangkat terakhir, total bayar bersih, status terbaru | Admin | Customers | Ada (nama, WA) | Parsial (3.1) | `customers`, `orders`, `payments` | `CustomerManagementTest` (nama, WA) | BELUM sebagian — nama & WA SELESAI (3.1); perangkat terakhir & status terbaru: Slice 8; total bayar bersih: Slice 6/8 |
-| FR-ADM-CUS-07 | Detail pelanggan + riwayat servis + total pembayaran | Admin | Customers, Orders | Ada (profil) | Parsial (3.1) | idem | `CustomerManagementTest` (profil) | BELUM sebagian — detail profil SELESAI (3.1); riwayat servis per cabang: SPESIFIKASI 3.2.5 (Orders, H1/H2; AC-22, AC-27, AC-28); total pembayaran: Slice 6/8 |
+| FR-ADM-CUS-02 | Total Pelanggan = pelanggan unik | Admin | Customers | Implemented | Slice 8A | `customers` | `CustomerStatsTest` | IMPLEMENTED (Slice 8A) — profil unik global |
+| FR-ADM-CUS-03 | Pelanggan Aktif = punya ≥1 pesanan belum tuntas | Admin | Customers | Implemented | Slice 8A | `orders` | `CustomerStatsTest` | IMPLEMENTED (Slice 8A) — pesanan belum Selesai/Dibatalkan di cabang login |
+| FR-ADM-CUS-04 | Repeat Order = ≥2 pesanan Selesai; batal tidak dihitung | Admin | Customers | Implemented | Slice 8A | `orders` | `CustomerStatsTest` | IMPLEMENTED (Slice 8A) — ≥2 Selesai di cabang login |
+| FR-ADM-CUS-05 | Filter Semua/Aktif/Repeat/Tidak Aktif | Admin | Customers | Implemented | Slice 8A | — | `CustomerStatsTest` | IMPLEMENTED (Slice 8A) — kartu statistik = filter (`?segmen=`) |
+| FR-ADM-CUS-06 | Daftar: nama, WA, perangkat terakhir, total bayar bersih, status terbaru | Admin | Customers | Implemented | Slice 8A | `customers`, `orders`, `payments` | `CustomerStatsTest` | IMPLEMENTED (Slice 8A) — kontrak `Customers\Contracts\CustomerInsights`, implementasi Reports |
+| FR-ADM-CUS-07 | Detail pelanggan + riwayat servis + total pembayaran | Admin | Customers, Orders | Implemented | Slice 8A | idem | `CustomerStatsTest` | IMPLEMENTED (Slice 8A) — detail: perangkat & status terakhir, total bayar bersih cabang ini |
 | FR-ADM-CUS-08 | Cocokkan via WA ternormalisasi; tidak dipaksa unique | Sistem | Customers | — | Ada (index bukan unique; normalisasi `+62`; `CustomersByPhone`) | `customers` (index, bukan unique) | AT-03; `CustomerWhatsAppNumberTest`, `WhatsAppNumberTest`, `NormalizeCustomerPhonesMigrationTest` | IMPLEMENTED 3.2.1 — index bukan unique (3.1); normalisasi `+62` D9, G3 FINAL (hanya nomor HP Indonesia) (CR-3.2-3); migration data `+62`; AC-05, AC-36 (query kandidat persis); G3a OPEN |
 | FR-ADM-CUS-09 | Konsultasi tidak menambah Total Pelanggan; profil dibuat saat pesanan | Sistem | Customers | — | Belum | — | AT-01 | BELUM |
 
@@ -149,10 +149,10 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | FR-ADM-REP-01 | Filter laporan (Hari Ini … Tahun Ini, Rentang) | Admin | Reports | Dummy* | Belum | — | rencana `ReportTest` | BELUM |
 | FR-ADM-REP-02 | Pendapatan kas = pembayaran − refund pada periode | Admin | Reports | Dummy | Belum | `payments` | AT-14, AT-38 | BELUM |
 | FR-ADM-REP-03 | Biaya sparepart = modal komponen terpakai | Admin | Reports | Dummy | Belum | `stock_movements` | AT-36 | BELUM |
-| FR-ADM-REP-04 | Laba kotor per pesanan selesai dikerjakan (§15) | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | TERBLOKIR OD-11 |
+| FR-ADM-REP-04 | Laba kotor per pesanan selesai dikerjakan (§15) | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | BELUM — Slice 8B; OD-11 DECIDED: tanggal pesanan Selesai |
 | FR-ADM-REP-05 | Grafik harian/mingguan/bulanan + perbandingan periode | Admin | Reports | Dummy | Belum | — | rencana | BELUM |
 | FR-ADM-REP-06 | Tabel Transaksi Berhasil (pesanan lunas) | Admin | Reports | Dummy | Belum | `payments` | rencana | BELUM |
-| FR-ADM-REP-07 | Ekspor Excel & PDF; inventori terpisah | Admin | Reports | Dummy* (tombol "Ekspor CSV") | Belum | — | rencana | TERBLOKIR OD-25 |
+| FR-ADM-REP-07 | Ekspor Excel & PDF; inventori terpisah | Admin | Reports | Dummy* (tombol "Ekspor CSV") | Belum | — | rencana | BELUM — Slice 8B; OD-25 DECIDED: CSV + halaman cetak (PDF via browser) |
 | FR-ADM-INV-01 | CRUD master sparepart | Admin | Inventory | Belum (tidak ada halaman) | Belum | `spare_parts` | AT-26 | TERBLOKIR OD-06, OD-15 |
 | FR-ADM-INV-02 | Stok awal bertahap | Admin | Inventory | Belum | Belum | `spare_parts` | AT-26 | BELUM |
 | FR-ADM-INV-03 | Catat masuk/pemakaian/retur/penyesuaian dengan qty, waktu, alasan, petugas, Order ID | Admin, Teknisi | Inventory | Belum | Belum | `stock_movements` | AT-32, AT-34 | BELUM |
@@ -175,8 +175,8 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
 | §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
 | §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
-| §15.1–§15.3 (DEC-34) | Laba Kotor = harga servis final − snapshot modal terpakai; tanpa gaji/operasional; terpisah dari Pemasukan Kas | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | TERBLOKIR OD-11 |
-| §14.2.3 (DEC-16) | Pemasukan Kas Hari Ini termasuk DP; bruto vs bersih setelah refund dibedakan | Admin | Reports | Dummy | Belum | `payments` | AT-38 | BELUM |
+| §15.1–§15.3 (DEC-34) | Laba Kotor = harga servis final − snapshot modal terpakai; tanpa gaji/operasional; terpisah dari Pemasukan Kas | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | BELUM — Slice 8B; OD-11 DECIDED |
+| §14.2.3 (DEC-16) | Pemasukan Kas Hari Ini termasuk DP; bruto vs bersih setelah refund dibedakan | Admin | Reports | Implemented | Slice 8A | `payments` | `AdminDashboardTest` (AT-38) | IMPLEMENTED (Slice 8A) — dashboard; laporan: Slice 8B |
 | §16.13 | Laporan harian/bulanan/tahunan; banding tahun berjalan vs sebelumnya; data lama tidak dihapus | Admin | Reports | Belum | Belum | semua tabel transaksi | §16.16 #16 | BELUM |
 
 ## 9. Teknisi — Dashboard & Antrean (SRS §6.1, §6.2)
@@ -184,12 +184,12 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | Requirement ID | Fitur | Aktor | Modul | Frontend | Backend | Database | Test | Status |
 |---|---|---|---|---|---|---|---|---|
 | FR-TEK-DSH-01 | Dashboard personal berdasarkan akun login | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM — OD-22 FINAL: isolasi per role & cabang, bukan per individu (D5, D8); SPESIFIKASI 3.2.7 (kartu yang bisa dihitung) |
-| FR-TEK-DSH-02 | Empat card: Antrean Hari Ini, Perlu Diagnosis, Sedang Dikerjakan, Selesai Minggu Ini | Teknisi | Repairs | Dummy | Belum | `order_assignments`, `diagnoses` | rencana `TechnicianDashboardTest` | BELUM |
+| FR-TEK-DSH-02 | Empat card: Antrean Hari Ini, Perlu Diagnosis, Sedang Dikerjakan, Selesai Minggu Ini | Teknisi | Repairs | Implemented | Slice 8A | `order_assignments`, `diagnoses` | `TechnicianDashboardTest` | IMPLEMENTED (Slice 8A) |
 | FR-TEK-DSH-03 | Selesai Minggu Ini = perbaikan teknis selesai, bukan pembayaran/penyerahan | Teknisi | Repairs | Implemented | Slice 5B | `repairs.technical_done_at` | `RepairFlowTest` | IMPLEMENTED |
-| FR-TEK-DSH-04 | Hapus card Rata-rata Diagnosis | Teknisi | Repairs | Dummy* (masih ada) | — | — | rencana | BELUM (perubahan frontend wajib) |
-| FR-TEK-DSH-05 | Tepat Waktu → Menunggu Review Admin | Teknisi | Repairs | Dummy* (masih "Tepat Waktu") | Belum | `diagnoses` | rencana | BELUM |
-| FR-TEK-DSH-06 | Perlu Revisi Admin → Diagnosis Perlu Revisi | Teknisi | Repairs | Dummy* | Belum | `diagnoses` | rencana | BELUM |
-| FR-TEK-DSH-07 | Grafik diagnosis selesai mingguan dari DB | Teknisi | Repairs | Dummy | Belum | `diagnosis_versions` | rencana | BELUM |
+| FR-TEK-DSH-04 | Hapus card Rata-rata Diagnosis | Teknisi | Repairs | Implemented | Slice 8A | — | `TechnicianDashboardTest` | IMPLEMENTED (Slice 8A) — card tidak ada |
+| FR-TEK-DSH-05 | Tepat Waktu → Menunggu Review Admin | Teknisi | Repairs | Implemented | Slice 8A | `diagnoses` | `TechnicianDashboardTest` | IMPLEMENTED (Slice 8A) |
+| FR-TEK-DSH-06 | Perlu Revisi Admin → Diagnosis Perlu Revisi | Teknisi | Repairs | Implemented | Slice 8A | `diagnoses` | `TechnicianDashboardTest` | IMPLEMENTED (Slice 8A) |
+| FR-TEK-DSH-07 | Grafik diagnosis selesai mingguan dari DB | Teknisi | Repairs | Implemented | Slice 8A | `diagnosis_versions` | `TechnicianDashboardTest` | IMPLEMENTED (Slice 8A) — versi diagnosis final per hari, Senin–Minggu |
 | FR-TEK-DSH-08 | Diagnosis selesai ≠ perbaikan teknis selesai ≠ pesanan selesai | Sistem | Repairs, Orders | Implemented | Slice 5B | `repairs` | `RepairFlowTest` | IMPLEMENTED |
 | FR-TEK-DSH-09 | Tombol Lanjutkan membuka diagnosis/pesanan yang benar (Order ID) | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM |
 | FR-TEK-DSH-10 | Simpan & lanjutkan beberapa pekerjaan | Teknisi | Diagnosis | Dummy (localStorage) | Belum | `diagnosis_versions` | AT-06 | BELUM |
@@ -305,7 +305,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-14 | DP sesuai tanggal diterima; refund mengurangi pembayaran bersih | Payments | `PaymentFlowTest` | IMPLEMENTED |
 | AT-15 | Belum Selesai bila belum lunas/diserahkan | Orders | `PaymentFlowTest` | IMPLEMENTED |
 | AT-16 | Riwayat teknisi hanya pekerjaan teknisi login; status dibedakan | Diagnosis | `WorkHistoryTest` | BELUM — riwayat penugasan baca-saja cabang sendiri: SPESIFIKASI 3.2.7 (AC-17; isi riwayat & akses setelah penugasan berakhir = G1b OPEN); bagian diagnosis Slice 3 |
-| AT-17 | Statistik historis memakai timestamp riwayat | Reports | `AdminDashboardTest` | BELUM |
+| AT-17 | Statistik historis memakai timestamp riwayat | Reports | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) |
 | AT-18 | Link persetujuan tetap aktif | — | — | DIGANTIKAN v0.6 (§16.5) |
 | AT-19 | Link lama tidak berlaku | — | — | DIGANTIKAN v0.6 (§16.5) |
 | AT-20 | Keputusan manual: Admin, waktu, metode, catatan | Diagnosis | `QuoteDecisionTest` | BELUM |
@@ -323,10 +323,10 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-32 | Koreksi = transaksi baru merujuk awal | Inventory | `RepairFlowTest` | IMPLEMENTED |
 | AT-33 | Alert minimum; Stok Habis tidak bisa dipilih | Inventory | `StockAlertTest` | BELUM |
 | AT-34 | Cari mutasi per sparepart/Order ID/tanggal; pagination | Inventory | `StockLedgerTest` | BELUM |
-| AT-35 | Laba Kotor setelah servis selesai | Reports | `GrossProfitTest` | TERBLOKIR OD-11 |
+| AT-35 | Laba Kotor setelah servis selesai | Reports | `GrossProfitTest` | BELUM — Slice 8B |
 | AT-36 | Perubahan harga modal tidak mengubah snapshot | Inventory, Reports | `StockMovementTest`, `GrossProfitTest` | BELUM |
 | AT-37 | Gaji/operasional tidak dikurangkan | Reports | `GrossProfitTest` | BELUM |
-| AT-38 | Pemasukan Kas Hari Ini berdasar tanggal bayar, termasuk DP | Reports | `CashIncomeTest` | BELUM |
+| AT-38 | Pemasukan Kas Hari Ini berdasar tanggal bayar, termasuk DP | Reports | `AdminDashboardTest` | IMPLEMENTED (Slice 8A) — dashboard |
 | §16.16 #1–#2 | Draft diagnosis dilanjutkan Admin/Teknisi; kirim ke Admin; tidak tampil publik | Diagnosis | `DiagnosisDraftTest` | BELUM |
 | §16.16 #3–#4 | Keputusan via komunikasi langsung/WA/telepon; tanpa OTP/login/tombol pelanggan | Diagnosis | `QuoteDecisionTest` | BELUM |
 | §16.16 #5 | Ditunggu & Ditinggal workflow sama | Orders | `OrderIntakeTest` | BELUM |

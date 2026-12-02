@@ -11,7 +11,6 @@ use App\Modules\Orders\Models\ServiceCategory;
 use App\Modules\Orders\Services\StatusTransitionService;
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
-use App\Support\WhatsApp\WhatsAppNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -33,7 +32,7 @@ class OrderController extends Controller
         $orders = Order::query()
             ->with(['customer:id,name,phone', 'serviceCategory:id,name'])
             ->when($status, fn (Builder $query) => $query->where('service_status', $status))
-            ->when($keyword !== '', fn (Builder $query) => $this->search($query, $keyword))
+            ->search($keyword)
             ->latest('created_at')
             ->latest('id')
             ->paginate(self::PER_PAGE)
@@ -98,26 +97,5 @@ class OrderController extends Controller
             'nextStatuses' => StatusTransitionService::nextStatuses($order->service_status),
             'priorities' => Priority::cases(),
         ]);
-    }
-
-    /**
-     * @param  Builder<Order>  $query
-     */
-    private function search(Builder $query, string $keyword): void
-    {
-        $like = '%'.addcslashes($keyword, '%_\\').'%';
-        $digits = WhatsAppNumber::searchDigits($keyword);
-
-        $query->where(function (Builder $q) use ($like, $digits) {
-            $q->where('order_number', 'like', $like)
-                ->orWhere('device_model', 'like', $like)
-                ->orWhereHas('customer', function (Builder $customer) use ($like, $digits) {
-                    $customer->where('name', 'like', $like);
-
-                    if ($digits !== '') {
-                        $customer->orWhere('phone', 'like', '%'.$digits.'%');
-                    }
-                });
-        });
     }
 }
