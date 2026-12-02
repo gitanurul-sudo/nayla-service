@@ -12,7 +12,8 @@ use Tests\Feature\Support\Branch\Fixtures\BranchScopedRecord;
  * Tabel TEMPORARY untuk model uji ber-cabang, berisi data NS01 dan cabang kedua.
  *
  * CREATE/DROP TEMPORARY TABLE tidak menyebabkan implicit commit, sehingga
- * transaksi RefreshDatabase tetap utuh. Temporary table bertahan di koneksi
+ * transaksi RefreshDatabase tetap utuh — SELAMA tidak ada ALTER TABLE / CREATE INDEX
+ * (keduanya commit, bahkan untuk temporary table). Temporary table bertahan di koneksi
  * antar-test, jadi selalu dihapus di awal dan akhir test.
  */
 trait UsesBranchScopedTable
@@ -28,7 +29,10 @@ trait UsesBranchScopedTable
         Schema::create(BranchScopedRecord::TABLE, function (Blueprint $table) {
             $table->temporary();
             $table->id();
-            $table->unsignedBigInteger('branch_id')->index();
+            // Sengaja TANPA ->index(): Laravel membuatnya sebagai ALTER TABLE terpisah, dan di MySQL
+            // ALTER TABLE (juga pada temporary table) melakukan implicit commit. Transaksi
+            // RefreshDatabase jadi putus → setiap test berikutnya menjalankan migrate:fresh (~9 detik).
+            $table->unsignedBigInteger('branch_id');
             $table->string('label');
             $table->unsignedInteger('counter')->default(0);
             $table->timestamps();
