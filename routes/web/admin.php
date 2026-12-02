@@ -19,6 +19,7 @@ use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Payments\Controllers\PaymentController;
 use App\Modules\Purchases\Controllers\PurchaseController;
 use App\Modules\Purchases\Controllers\SupplierController;
+use App\Modules\Purchases\Controllers\SupplierReturnController;
 use App\Modules\Repairs\Controllers\AdminRepairController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
@@ -209,6 +210,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->name('pembelian.store');
     Route::get('/pembelian/{purchase}', [PurchaseController::class, 'show'])
         ->whereNumber('purchase')->name('pembelian.show');
+
+    // Slice 7A — retur ke supplier (§16.9): append-only, hasil boleh dipecah per jumlah.
+    Route::get('/retur-supplier', [SupplierReturnController::class, 'index'])
+        ->name('retur-supplier');
+    Route::post('/retur-supplier', [SupplierReturnController::class, 'store'])
+        ->name('retur-supplier.store');
+    Route::get('/retur-supplier/{supplierReturn}', [SupplierReturnController::class, 'show'])
+        ->whereNumber('supplierReturn')->name('retur-supplier.show');
+    Route::post('/retur-supplier/{supplierReturn}/hasil', [SupplierReturnController::class, 'resolve'])
+        ->whereNumber('supplierReturn')->name('retur-supplier.hasil');
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');

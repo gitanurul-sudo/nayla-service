@@ -66,6 +66,24 @@ class StockMovementService
         return $this->apply($part, $type, $quantity, $reason, $admin, $token, null, $usageMovementId);
     }
 
+    /**
+     * Mutasi retur supplier (§16.9, Slice 7A): kirim (keluar dari saldo asal), tukar (masuk
+     * tersedia), ditolak (kembali ke saldo asal). Wajib di dalam transaksi pemanggil (Purchases).
+     */
+    public function recordSupplierReturn(SparePart $part, StockMovementType $type, int $quantity, string $reason, User $admin, string $token, ?int $referenceId = null): StockMovement
+    {
+        $this->assertInTransaction();
+
+        if (! in_array($type, [
+            StockMovementType::ReturSupplier, StockMovementType::ReturSupplierRusak, StockMovementType::ReturTukar,
+            StockMovementType::ReturDitolak, StockMovementType::ReturDitolakRusak,
+        ], true)) {
+            throw new \LogicException('Bukan jenis mutasi retur supplier.');
+        }
+
+        return $this->apply($part, $type, $quantity, $reason, $admin, $token, null, $referenceId);
+    }
+
     private function assertInTransaction(): void
     {
         if (DB::transactionLevel() === 0) {

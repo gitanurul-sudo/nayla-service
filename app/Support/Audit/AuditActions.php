@@ -23,6 +23,8 @@ final class AuditActions
         'payment.recorded' => 'Pembayaran dicatat',
         'payment.refunded' => 'Refund dicatat',
         'handover.recorded' => 'Serah terima HP dicatat',
+        'supplier_return.sent' => 'Retur dikirim ke supplier',
+        'supplier_return.resolved' => 'Hasil retur supplier dicatat',
     ];
 
     /** @var array<string, string> */
@@ -32,6 +34,7 @@ final class AuditActions
         'quote' => 'Penawaran',
         'payment' => 'Pembayaran',
         'handover' => 'Serah terima',
+        'supplier_return' => 'Retur supplier',
     ];
 
     public static function label(string $action): string

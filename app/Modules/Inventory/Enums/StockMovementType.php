@@ -4,7 +4,7 @@ namespace App\Modules\Inventory\Enums;
 
 /**
  * Jenis mutasi stok (§14.4.3–§14.4.6). Tiap jenis mengubah saldo tersedia dan/atau saldo rusak
- * (OD-17). Pemakaian & pengembalian (Slice 5B) lewat Repairs; retur supplier Slice 7.
+ * (OD-17). Pemakaian & pengembalian (Slice 5B) lewat Repairs; retur supplier (Slice 7A) lewat Purchases.
  */
 enum StockMovementType: string
 {
@@ -17,6 +17,11 @@ enum StockMovementType: string
     case Pemakaian = 'pemakaian';
     case Pengembalian = 'pengembalian';
     case PengembalianRusak = 'pengembalian_rusak';
+    case ReturSupplier = 'retur_supplier';
+    case ReturSupplierRusak = 'retur_supplier_rusak';
+    case ReturTukar = 'retur_tukar';
+    case ReturDitolak = 'retur_ditolak';
+    case ReturDitolakRusak = 'retur_ditolak_rusak';
 
     public function label(): string
     {
@@ -30,6 +35,11 @@ enum StockMovementType: string
             self::Pemakaian => 'Pemakaian',
             self::Pengembalian => 'Pengembalian (ke stok)',
             self::PengembalianRusak => 'Pengembalian (rusak)',
+            self::ReturSupplier => 'Retur ke supplier (dari tersedia)',
+            self::ReturSupplierRusak => 'Retur ke supplier (dari rusak)',
+            self::ReturTukar => 'Retur: tukar barang',
+            self::ReturDitolak => 'Retur ditolak (ke tersedia)',
+            self::ReturDitolakRusak => 'Retur ditolak (ke rusak)',
         };
     }
 
@@ -37,9 +47,10 @@ enum StockMovementType: string
     public function availableSign(): int
     {
         return match ($this) {
-            self::StokAwal, self::PenyesuaianMasuk, self::Pembelian, self::Pengembalian => 1,
-            self::PenyesuaianKeluar, self::TandaiRusak, self::Pemakaian => -1,
-            self::BuangRusak, self::PengembalianRusak => 0,
+            self::StokAwal, self::PenyesuaianMasuk, self::Pembelian, self::Pengembalian,
+            self::ReturTukar, self::ReturDitolak => 1,
+            self::PenyesuaianKeluar, self::TandaiRusak, self::Pemakaian, self::ReturSupplier => -1,
+            self::BuangRusak, self::PengembalianRusak, self::ReturSupplierRusak, self::ReturDitolakRusak => 0,
         };
     }
 
@@ -47,8 +58,8 @@ enum StockMovementType: string
     public function damagedSign(): int
     {
         return match ($this) {
-            self::TandaiRusak, self::PengembalianRusak => 1,
-            self::BuangRusak => -1,
+            self::TandaiRusak, self::PengembalianRusak, self::ReturDitolakRusak => 1,
+            self::BuangRusak, self::ReturSupplierRusak => -1,
             default => 0,
         };
     }
@@ -61,7 +72,9 @@ enum StockMovementType: string
     /** Boleh dicatat dari form stok di halaman sparepart (pembelian/pemakaian/pengembalian lewat alurnya). */
     public function isManual(): bool
     {
-        return ! in_array($this, [self::Pembelian, self::Pemakaian, self::Pengembalian, self::PengembalianRusak], true);
+        return in_array($this, [
+            self::StokAwal, self::PenyesuaianMasuk, self::PenyesuaianKeluar, self::TandaiRusak, self::BuangRusak,
+        ], true);
     }
 
     /** @return list<self> */

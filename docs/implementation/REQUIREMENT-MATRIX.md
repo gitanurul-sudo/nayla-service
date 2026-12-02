@@ -172,9 +172,9 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §14.4.6 (DEC-31) | Ledger: semua mutasi, tidak dihapus, cari per sparepart/Order ID/tanggal, pagination | Admin | Inventory | Belum | Belum | `stock_movements` | AT-34 | BELUM |
 | §14.4.7 (DEC-32) | Alert stok minimum; status Stok Habis; stok 0 tidak bisa dipilih | Admin, Teknisi | Inventory | Belum | Belum | `spare_parts` | AT-33 | BELUM |
 | §14.4.8 / §14.4.9 (DEC-33) | Hak akses inventori; teknisi tidak melihat harga modal & riwayat pembelian | Admin, Teknisi | Inventory | Belum | Belum | — | AT-31 | BELUM |
-| §16.9 | Satuan pcs; pembelian multi-item per nota | Admin | Purchases | Belum | Belum | `purchases`*, `purchase_items`* | §16.16 #10 | BELUM |
-| §16.9 | Pembelian mendadak 1 pcs dihubungkan ke Order ID | Admin | Purchases | Implemented | Slice 5B | `purchases.order_id` | `RepairFlowTest` | IMPLEMENTED |
-| §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | SupplierReturns | Belum | Belum | `supplier_returns`* | §16.16 #13 | TERBLOKIR OD-16, OD-17 |
+| §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
+| §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
+| §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | Purchases | Implemented | Slice 7A | `supplier_returns`, `supplier_return_outcomes` | §16.16 #13 (`SupplierReturnTest`) | IMPLEMENTED |
 | §15.1–§15.3 (DEC-34) | Laba Kotor = harga servis final − snapshot modal terpakai; tanpa gaji/operasional; terpisah dari Pemasukan Kas | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | TERBLOKIR OD-11 |
 | §14.2.3 (DEC-16) | Pemasukan Kas Hari Ini termasuk DP; bruto vs bersih setelah refund dibedakan | Admin | Reports | Dummy | Belum | `payments` | AT-38 | BELUM |
 | §16.13 | Laporan harian/bulanan/tahunan; banding tahun berjalan vs sebelumnya; data lama tidak dihapus | Admin | Reports | Belum | Belum | semua tabel transaksi | §16.16 #16 | BELUM |
@@ -332,7 +332,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §16.16 #5 | Ditunggu & Ditinggal workflow sama | Orders | `OrderIntakeTest` | BELUM |
 | §16.16 #6–#7 | Hubungi via WhatsApp auto-status; ringkasan, cari, filter, detail, foto | Consultations | `AdminConsultationTest` | BELUM |
 | §16.16 #8–#9 | Admin terpisah; akun Teknisi; nama teknisi opsional tidak menghambat | Users | `StaffProvisioningCommandTest` (sebagian ada) | PARSIAL |
-| §16.16 #10–#13 | pcs; pembelian multi-item; pembelian mendadak; stok setelah simpan; retur 3 hasil | Purchases, Inventory, SupplierReturns | `PurchaseTest`, `SupplierReturnTest` | BELUM |
+| §16.16 #10–#13 | pcs; pembelian multi-item; pembelian mendadak; stok setelah simpan; retur 3 hasil | Purchases, Inventory | `PurchaseFlowTest`, `SupplierReturnTest` | IMPLEMENTED |
 | §16.16 #14 | Pembatalan setelah dibongkar/dipasang: pemeriksaan + keputusan Admin; tanpa refund otomatis | Orders, Payments | `PaymentFlowTest` | IMPLEMENTED |
 | §16.16 #15 | Akses perangkat terenkripsi, dibatasi, tidak publik, tidak di log, dihapus setelah serah terima | Orders | `DeviceAccessSecretTest` | SPESIFIKASI 3.2.3–3.2.7 — G1; AC-08, AC-50..53; TS-1..3 OPEN |
 | §16.16 #16 | Laporan tahun berjalan vs sebelumnya | Reports | `AnnualReportTest` | BELUM |

@@ -94,6 +94,8 @@ class ModuleDependencyTest extends TestCase
         'suppliers' => 'Purchases',
         'purchases' => 'Purchases',
         'purchase_items' => 'Purchases',
+        'supplier_returns' => 'Purchases',
+        'supplier_return_outcomes' => 'Purchases',
         'repairs' => 'Repairs',
         'repair_logs' => 'Repairs',
         'part_usages' => 'Repairs',
