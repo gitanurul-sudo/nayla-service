@@ -28,6 +28,9 @@ final class AuditActions
         'warranty.claimed' => 'Klaim garansi dibuat',
         'warranty.claim_valid' => 'Klaim garansi valid (gratis)',
         'warranty.claim_invalid' => 'Klaim garansi tidak valid',
+        'stock_transfer.sent' => 'Transfer stok dikirim',
+        'stock_transfer.received' => 'Transfer stok diterima',
+        'stock_transfer.cancelled' => 'Transfer stok dibatalkan',
         'report.exported' => 'Laporan keuangan diekspor (CSV)',
         'report.printed' => 'Laporan keuangan dicetak',
         'report.inventory_exported' => 'Laporan inventori diekspor (CSV)',
@@ -42,6 +45,7 @@ final class AuditActions
         'handover' => 'Serah terima',
         'supplier_return' => 'Retur supplier',
         'warranty' => 'Garansi',
+        'stock_transfer' => 'Transfer stok',
         'report' => 'Laporan',
     ];
 

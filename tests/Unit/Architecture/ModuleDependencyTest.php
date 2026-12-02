@@ -90,6 +90,9 @@ class ModuleDependencyTest extends TestCase
         'device_models' => 'Inventory',
         'spare_part_device_model' => 'Inventory',
         'stock_movements' => 'Inventory',
+        // Slice 9A: transfer stok antar cabang.
+        'stock_transfers' => 'Inventory',
+        'stock_transfer_items' => 'Inventory',
         'payments' => 'Payments',
         'order_publications' => 'Tracking',
         'suppliers' => 'Purchases',

@@ -17,6 +17,7 @@
             <a href="{{ route('admin.pembelian') }}" class="customer-btn ghost"><i data-lucide="shopping-cart"></i><span>Pembelian</span></a>
             <a href="{{ route('admin.supplier') }}" class="customer-btn ghost"><i data-lucide="truck"></i><span>Supplier</span></a>
             <a href="{{ route('admin.retur-supplier') }}" class="customer-btn ghost"><i data-lucide="undo-2"></i><span>Retur Supplier</span></a>
+            <a href="{{ route('admin.transfer-stok') }}" class="customer-btn ghost"><i data-lucide="arrow-left-right"></i><span>Transfer Stok</span></a>
             <a href="{{ route('admin.master-sparepart') }}" class="customer-btn ghost"><i data-lucide="tags"></i><span>Kategori & Model HP</span></a>
             <a href="{{ route('admin.sparepart.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Tambah Sparepart</span></a>
         </div>

@@ -7,6 +7,7 @@ use App\Modules\Diagnosis\Controllers\QuoteController;
 use App\Modules\Inventory\Controllers\CatalogMasterController;
 use App\Modules\Inventory\Controllers\SparePartController;
 use App\Modules\Inventory\Controllers\StockMovementController;
+use App\Modules\Inventory\Controllers\StockTransferController;
 use App\Modules\Orders\Controllers\AuditLogController;
 use App\Modules\Orders\Controllers\CustomerServiceHistoryController;
 use App\Modules\Orders\Controllers\DeviceAccessController;
@@ -228,6 +229,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('supplierReturn')->name('retur-supplier.show');
     Route::post('/retur-supplier/{supplierReturn}/hasil', [SupplierReturnController::class, 'resolve'])
         ->whereNumber('supplierReturn')->name('retur-supplier.hasil');
+
+    // Slice 9A — transfer stok antar cabang. {transfer} = id; dicari lewat scope pengirim / IncomingTransfers.
+    Route::get('/transfer-stok', [StockTransferController::class, 'index'])
+        ->name('transfer-stok');
+    Route::post('/transfer-stok', [StockTransferController::class, 'store'])
+        ->name('transfer-stok.store');
+    Route::post('/transfer-stok/{transfer}/terima', [StockTransferController::class, 'receive'])
+        ->whereNumber('transfer')->name('transfer-stok.terima');
+    Route::post('/transfer-stok/{transfer}/batal', [StockTransferController::class, 'cancel'])
+        ->whereNumber('transfer')->name('transfer-stok.batal');
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');

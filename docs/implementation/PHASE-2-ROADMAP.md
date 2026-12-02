@@ -278,6 +278,14 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **8B (selesai):** laporan keuangan (kas, laba kotor per pesanan Selesai, transaksi berhasil, grafik +
   banding periode), laporan tahunan vs tahun lalu, inventori ringkas, ekspor CSV + halaman cetak.
 
+### 2.9b — Paket aktivasi cabang (Slice 9)
+- **Keputusan (2 Des 2026):** 1a pilih toko di form konsultasi; 2a harga modal ikut transfer; 3a klaim
+  garansi lintas cabang; 4a aktivasi via artisan, role Owner = slice terpisah (sebelum/bersama hardening).
+- **9A (selesai):** transfer stok kirim → terima / batal, form "Bagi stok" banyak tujuan, audit.
+- **9B:** pilihan toko publik (OD-04), klaim garansi lintas cabang (OD-09), `nayla:branch-activate` /
+  `nayla:branch-deactivate`.
+- **10:** role Owner (laporan gabungan, pindah cabang, kelola staf, aktivasi dari web).
+
 ### 2.10 — Hardening
 - Uji role isolation, versi penawaran, pencegahan duplikat, stok, pembayaran, snapshot historis
   (§12 Tahap 7); uji transaksi bersamaan; audit keamanan §16.15; prosedur backup/restore §16.14

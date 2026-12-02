@@ -22,6 +22,10 @@ enum StockMovementType: string
     case ReturTukar = 'retur_tukar';
     case ReturDitolak = 'retur_ditolak';
     case ReturDitolakRusak = 'retur_ditolak_rusak';
+    // Slice 9A: transfer antar cabang (kirim → terima / batal).
+    case TransferKeluar = 'transfer_keluar';
+    case TransferMasuk = 'transfer_masuk';
+    case TransferBatal = 'transfer_batal';
 
     public function label(): string
     {
@@ -40,6 +44,9 @@ enum StockMovementType: string
             self::ReturTukar => 'Retur: tukar barang',
             self::ReturDitolak => 'Retur ditolak (ke tersedia)',
             self::ReturDitolakRusak => 'Retur ditolak (ke rusak)',
+            self::TransferKeluar => 'Transfer keluar (ke cabang lain)',
+            self::TransferMasuk => 'Transfer masuk (dari cabang lain)',
+            self::TransferBatal => 'Transfer dibatalkan (kembali)',
         };
     }
 
@@ -48,8 +55,8 @@ enum StockMovementType: string
     {
         return match ($this) {
             self::StokAwal, self::PenyesuaianMasuk, self::Pembelian, self::Pengembalian,
-            self::ReturTukar, self::ReturDitolak => 1,
-            self::PenyesuaianKeluar, self::TandaiRusak, self::Pemakaian, self::ReturSupplier => -1,
+            self::ReturTukar, self::ReturDitolak, self::TransferMasuk, self::TransferBatal => 1,
+            self::PenyesuaianKeluar, self::TandaiRusak, self::Pemakaian, self::ReturSupplier, self::TransferKeluar => -1,
             self::BuangRusak, self::PengembalianRusak, self::ReturSupplierRusak, self::ReturDitolakRusak => 0,
         };
     }

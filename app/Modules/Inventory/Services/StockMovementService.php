@@ -84,6 +84,22 @@ class StockMovementService
         return $this->apply($part, $type, $quantity, $reason, $admin, $token, null, $referenceId);
     }
 
+    /**
+     * Mutasi transfer antar cabang (Slice 9A). Keluar: unit_cost = snapshot harga modal terakhir
+     * pengirim. Masuk: harga modal terakhir penerima diganti unit_cost (keputusan 2a). Batal: kembali
+     * ke stok tersedia pengirim. Cabang mutasi = cabang staf yang login. Wajib di dalam transaksi.
+     */
+    public function recordTransfer(SparePart $part, StockMovementType $type, int $quantity, string $reason, User $admin, string $token, ?int $unitCost = null, ?int $referenceId = null): StockMovement
+    {
+        $this->assertInTransaction();
+
+        if (! in_array($type, [StockMovementType::TransferKeluar, StockMovementType::TransferMasuk, StockMovementType::TransferBatal], true)) {
+            throw new \LogicException('Bukan jenis mutasi transfer.');
+        }
+
+        return $this->apply($part, $type, $quantity, $reason, $admin, $token, $unitCost, $referenceId);
+    }
+
     private function assertInTransaction(): void
     {
         if (DB::transactionLevel() === 0) {
@@ -123,14 +139,14 @@ class StockMovementService
             throw ValidationException::withMessages(['quantity' => "Stok rusak tidak cukup. Stok rusak {$balance->damaged} pcs."]);
         }
 
-        if ($type === StockMovementType::Pemakaian) {
+        if ($type === StockMovementType::Pemakaian || $type === StockMovementType::TransferKeluar) {
             $unitCost = $balance->last_cost;
         }
 
         $balance->forceFill(array_filter([
             'available' => $available,
             'damaged' => $damaged,
-            'last_cost' => $type === StockMovementType::Pembelian ? $unitCost : null,
+            'last_cost' => in_array($type, [StockMovementType::Pembelian, StockMovementType::TransferMasuk], true) ? $unitCost : null,
         ], fn ($value) => $value !== null))->save();
 
         return StockMovement::query()->create([
