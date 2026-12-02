@@ -2,6 +2,9 @@
 
 use App\Modules\Consultations\Controllers\AdminConsultationController;
 use App\Modules\Customers\Controllers\CustomerController;
+use App\Modules\Inventory\Controllers\CatalogMasterController;
+use App\Modules\Inventory\Controllers\SparePartController;
+use App\Modules\Inventory\Controllers\StockMovementController;
 use App\Modules\Orders\Controllers\CustomerServiceHistoryController;
 use App\Modules\Orders\Controllers\DeviceAccessController;
 use App\Modules\Orders\Controllers\OrderController;
@@ -96,6 +99,33 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('serviceCategory')->name('kategori-layanan.activate');
     Route::patch('/kategori-layanan/{serviceCategory}/nonaktifkan', [ServiceCategoryController::class, 'deactivate'])
         ->whereNumber('serviceCategory')->name('kategori-layanan.deactivate');
+
+    // Inventori Dasar — katalog global, stok per cabang (OD-06/07/15), stok cabang lain baca-saja.
+    // Sengaja tanpa hapus: sparepart/kategori/model dinonaktifkan; ledger append-only.
+    Route::get('/sparepart', [SparePartController::class, 'index'])
+        ->name('sparepart');
+    Route::get('/sparepart/tambah', [SparePartController::class, 'create'])
+        ->name('sparepart.create');
+    Route::post('/sparepart', [SparePartController::class, 'store'])
+        ->name('sparepart.store');
+    Route::get('/sparepart/{sparePart}', [SparePartController::class, 'show'])
+        ->whereNumber('sparePart')->name('sparepart.show');
+    Route::get('/sparepart/{sparePart}/edit', [SparePartController::class, 'edit'])
+        ->whereNumber('sparePart')->name('sparepart.edit');
+    Route::put('/sparepart/{sparePart}', [SparePartController::class, 'update'])
+        ->whereNumber('sparePart')->name('sparepart.update');
+    Route::post('/sparepart/{sparePart}/stok', [StockMovementController::class, 'store'])
+        ->whereNumber('sparePart')->name('sparepart.stok');
+    Route::get('/master-sparepart', [CatalogMasterController::class, 'index'])
+        ->name('master-sparepart');
+    Route::post('/master-sparepart/kategori', [CatalogMasterController::class, 'storeCategory'])
+        ->name('master-sparepart.kategori.store');
+    Route::patch('/master-sparepart/kategori/{category}', [CatalogMasterController::class, 'toggleCategory'])
+        ->whereNumber('category')->name('master-sparepart.kategori.toggle');
+    Route::post('/master-sparepart/model', [CatalogMasterController::class, 'storeDeviceModel'])
+        ->name('master-sparepart.model.store');
+    Route::patch('/master-sparepart/model/{deviceModel}', [CatalogMasterController::class, 'toggleDeviceModel'])
+        ->whereNumber('deviceModel')->name('master-sparepart.model.toggle');
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');

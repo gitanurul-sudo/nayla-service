@@ -42,7 +42,8 @@
                     <span>Dashboard</span>
                 </a>
 
-                <a href="{{ route('admin.pesanan') }}" class="nav-item active" aria-current="page">
+                @php($onSparepart = request()->routeIs('admin.sparepart*', 'admin.master-sparepart*'))
+                <a href="{{ route('admin.pesanan') }}" @class(['nav-item', 'active' => ! $onSparepart]) @unless ($onSparepart) aria-current="page" @endunless>
                     <i data-lucide="file-text" class="nav-icon"></i>
                     <span>Pesanan</span>
                 </a>
@@ -60,6 +61,11 @@
                 <a href="{{ route('admin.pelanggan') }}" class="nav-item">
                     <i data-lucide="users-round" class="nav-icon"></i>
                     <span>Pelanggan</span>
+                </a>
+
+                <a href="{{ route('admin.sparepart') }}" @class(['nav-item', 'active' => $onSparepart]) @if ($onSparepart) aria-current="page" @endif>
+                    <i data-lucide="package" class="nav-icon"></i>
+                    <span>Sparepart</span>
                 </a>
 
                 <a href="{{ route('admin.kategori-layanan') }}" class="nav-item">

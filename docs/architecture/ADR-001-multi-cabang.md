@@ -410,3 +410,20 @@ Keputusan pemilik:
 
 Kondisi V1 §1 butir 1 dibaca sebagai "satu cabang **aktif**".
 
+## 9. Pembaruan 2 Desember 2026 — inventori dasar & lihat stok lintas cabang
+
+Keputusan pemilik:
+
+1. Katalog sparepart, kategori sparepart, dan model HP **global** (OD-06 opsi a, OD-07); saldo dan ledger
+   stok **per cabang** (`stock_balances`, `stock_movements`, `BelongsToBranch`).
+2. **Pengecualian isolasi baca yang disetujui:** Admin boleh **melihat** saldo stok tersedia sparepart di
+   **semua cabang aktif** (contoh: LCD habis di ITC → terlihat Serpong punya 2). Batasan:
+   - hanya baca; semua mutasi tetap ke cabang staf yang login (`TrustedBranchResolver`);
+   - hanya angka saldo tersedia per cabang aktif; ledger, alasan, dan petugas cabang lain tidak terlihat;
+   - hanya Admin (route `role:admin`); Teknisi hanya cabangnya;
+   - satu titik kode: `App\Modules\Inventory\Queries\CrossBranchStock`, terdaftar di
+     `BYPASS_EXCEPTIONS` `BranchIsolationArchitectureTest`, diuji `InventoryBasicsTest`.
+3. Transfer stok antar cabang: mekanisme FINAL (OD-06) — kirim → terima, dimulai pengirim, form "Bagi stok"
+   multi-tujuan; setiap Admin hanya menulis stok cabangnya. Dibangun dalam paket aktivasi cabang.
+4. Pemilik akan mengaktifkan semua cabang nanti; sebelum itu pemilih cabang publik (OD-04) wajib dibuat.
+

@@ -34,7 +34,8 @@ class ModuleDependencyTest extends TestCase
         'Orders' => ['Customers', 'Users'],
         'Diagnosis' => ['Orders', 'Users', 'Inventory'],
         'Tracking' => ['Orders', 'Diagnosis'],
-        'Inventory' => ['Orders'],
+        // Inventori Dasar: pencatat mutasi stok (users).
+        'Inventory' => ['Orders', 'Users'],
         'Repairs' => ['Orders', 'Diagnosis', 'Inventory'],
         'Purchases' => ['Inventory', 'Orders'],
         'SupplierReturns' => ['Purchases', 'Inventory'],
@@ -80,6 +81,8 @@ class ModuleDependencyTest extends TestCase
         'quotes' => 'Diagnosis',
         'quote_decisions' => 'Diagnosis',
         'spare_parts' => 'Inventory',
+        'spare_part_categories' => 'Inventory',
+        'stock_balances' => 'Inventory',
         'device_models' => 'Inventory',
         'spare_part_device_model' => 'Inventory',
         'stock_movements' => 'Inventory',

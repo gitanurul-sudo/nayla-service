@@ -71,6 +71,7 @@
                     <span>Pelanggan</span>
                 </a>
 
+                <a href="{{ route('admin.sparepart') }}" class="nav-item"><i data-lucide="package" class="nav-icon"></i><span>Sparepart</span></a>
                 <a href="{{ route('admin.kategori-layanan') }}"
                    class="nav-item">
                     <i data-lucide="tags" class="nav-icon"></i>

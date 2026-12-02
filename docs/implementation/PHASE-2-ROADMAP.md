@@ -210,6 +210,10 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **Pemblokir:** OD-05, OD-32, OD-33.
 
 ### 2.6 — Slice 5: Inventori, pembelian, perbaikan & pemakaian sparepart
+- **Inventori Dasar dimajukan (2 Des 2026)** sebelum Slice 3 agar diagnosis memilih sparepart asli
+  (keputusan 1c): katalog global, kategori awal, model HP, stok per cabang (stok awal + penyesuaian,
+  ledger append-only, anti klik ganda), lihat stok semua cabang (baca saja). **IMPLEMENTED, menunggu
+  persetujuan.** Sisa Slice 5: pembelian/harga modal, pemakaian, retur, stok rusak (OD-17), transfer.
 - **Requirement:** FR-ADM-INV-01..11; §14.4; §16.9 (pembelian, pemakaian); §16.6 (kerusakan tambahan);
   FR-TEK-ANT-10; FR-TEK-DSH-03/08.
 - **Tabel:** `spare_parts`, `spare_part_categories`*, `device_models`, `spare_part_device_model`,

@@ -43,16 +43,25 @@ class BranchIsolationArchitectureTest extends TestCase
         'consultations',
         // Slice 2 (OD-19): urutan kode konsultasi per cabang.
         'consultation_number_sequences',
+        // Inventori Dasar (OD-06): saldo stok per cabang.
+        'stock_balances',
     ];
 
     /**
      * Pengecualian terdokumentasi: path relatif => [alasan, apakah menyentuh tabel ber-cabang].
      * Pengecualian dengan 'branch_scoped' => true wajib memuat "branch_id" di file tersebut.
-     * Saat ini tidak ada pengecualian.
      *
      * @var array<string, array{reason: string, branch_scoped: bool}>
      */
-    private const BYPASS_EXCEPTIONS = [];
+    private const BYPASS_EXCEPTIONS = [
+        // Disetujui pemilik 2 Des 2026 (ADR-001 §8): Admin MELIHAT saldo stok tersedia semua
+        // cabang aktif. Baca saja, hanya angka saldo; tanpa ledger/petugas. Diuji di
+        // Tests\Feature\Inventory\InventoryBasicsTest.
+        'app/Modules/Inventory/Queries/CrossBranchStock.php' => [
+            'reason' => 'Admin melihat saldo stok tersedia sparepart di semua cabang aktif (baca saja).',
+            'branch_scoped' => true,
+        ],
+    ];
 
     /**
      * Pola jalur yang melewati scope cabang.

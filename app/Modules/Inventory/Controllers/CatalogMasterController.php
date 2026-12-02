@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Modules\Inventory\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Inventory\Models\DeviceModel;
+use App\Modules\Inventory\Models\SparePartCategory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Data master global: kategori sparepart & model HP (OD-07, OD-15; §14.4.1).
+ * Tambah dan aktif/nonaktifkan; tanpa hapus agar data lama tetap utuh.
+ */
+class CatalogMasterController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.sparepart.master', [
+            'categories' => SparePartCategory::query()->orderByDesc('is_active')->orderBy('name')->get(),
+            'deviceModels' => DeviceModel::query()->orderByDesc('is_active')->orderBy('brand')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $request->merge(['name' => self::clean($request->input('name'))]);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100', Rule::unique('spare_part_categories', 'name')],
+        ], ['name.unique' => 'Kategori sudah ada (termasuk yang nonaktif).']);
+
+        SparePartCategory::query()->create($data);
+
+        return back()->with('status', 'Kategori "'.$data['name'].'" ditambahkan.');
+    }
+
+    public function toggleCategory(SparePartCategory $category): RedirectResponse
+    {
+        $category->forceFill(['is_active' => ! $category->is_active])->save();
+
+        return back()->with('status', 'Kategori "'.$category->name.'" '.($category->is_active ? 'diaktifkan.' : 'dinonaktifkan.'));
+    }
+
+    public function storeDeviceModel(Request $request): RedirectResponse
+    {
+        $request->merge(['brand' => self::clean($request->input('brand')), 'name' => self::clean($request->input('name'))]);
+        $data = $request->validate([
+            'brand' => ['required', 'string', 'max:50'],
+            'name' => ['required', 'string', 'max:100', Rule::unique('device_models', 'name')->where('brand', $request->input('brand'))],
+        ], ['name.unique' => 'Model HP ini sudah ada (termasuk yang nonaktif).']);
+
+        DeviceModel::query()->create($data);
+
+        return back()->with('status', 'Model "'.$data['brand'].' '.$data['name'].'" ditambahkan.');
+    }
+
+    public function toggleDeviceModel(DeviceModel $deviceModel): RedirectResponse
+    {
+        $deviceModel->forceFill(['is_active' => ! $deviceModel->is_active])->save();
+
+        return back()->with('status', 'Model "'.$deviceModel->label().'" '.($deviceModel->is_active ? 'diaktifkan.' : 'dinonaktifkan.'));
+    }
+
+    private static function clean(mixed $value): mixed
+    {
+        return is_string($value) ? preg_replace('/\s+/', ' ', trim($value)) : $value;
+    }
+}
