@@ -287,7 +287,11 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   transfer dalam perjalanan).
 - **Langkah aktivasi NS02/NS03:** `nayla:branch-address` → `nayla:staff-create` (Admin, + Teknisi) →
   `nayla:branch-activate`.
-- **10:** role Owner (laporan gabungan, pindah cabang, kelola staf, aktivasi dari web).
+- **10A (selesai):** role Owner — `/owner` ringkasan semua cabang (gabungan + per cabang, ekspor CSV),
+  Audit Log semua cabang; baca lewat `OwnerBranchContext` (scope cabang tetap, tulis ditolak);
+  `nayla:staff-create --role=owner` (tanpa cabang).
+- **10B:** kelola akun toko (buat, nonaktifkan, reset password) + aktivasi cabang dari web.
+  Tanpa pindah cabang (akun dipakai bersama per toko, keputusan 4b).
 
 ### 2.10 — Hardening
 - Uji role isolation, versi penawaran, pencegahan duplikat, stok, pembayaran, snapshot historis

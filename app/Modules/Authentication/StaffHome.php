@@ -16,6 +16,7 @@ final class StaffHome
     private const AREAS = [
         'admin' => ['admin.dashboard', '/admin'],
         'teknisi' => ['teknisi.dashboard', '/teknisi'],
+        'owner' => ['owner.dashboard', '/owner'],
     ];
 
     public static function url(User $user): string

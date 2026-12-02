@@ -5,6 +5,7 @@ namespace App\Modules\Users\Models;
 use App\Modules\Users\Enums\Role;
 use App\Support\Branches\Branch;
 use App\Support\Branches\Contracts\HasStaffBranch;
+use App\Support\Branches\Contracts\OverseesAllBranches;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,7 +25,7 @@ use Illuminate\Notifications\Notifiable;
  * @property bool $is_active
  * @property int|null $branch_id
  */
-class User extends Authenticatable implements HasStaffBranch
+class User extends Authenticatable implements HasStaffBranch, OverseesAllBranches
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -70,6 +71,12 @@ class User extends Authenticatable implements HasStaffBranch
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /** Slice 10: Owner melihat semua cabang (baca saja). */
+    public function overseesAllBranches(): bool
+    {
+        return $this->role === Role::Owner;
     }
 
     public function staffBranchId(): ?int

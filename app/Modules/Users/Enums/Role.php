@@ -12,12 +12,15 @@ enum Role: string
 {
     case Admin = 'admin';
     case Teknisi = 'teknisi';
+    // Slice 10: pemilik — melihat semua cabang, kelola akun toko; tidak mengerjakan pesanan.
+    case Owner = 'owner';
 
     public function label(): string
     {
         return match ($this) {
             self::Admin => 'Admin',
             self::Teknisi => 'Teknisi',
+            self::Owner => 'Owner',
         };
     }
 }

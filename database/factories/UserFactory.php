@@ -64,6 +64,12 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => Role::Admin]);
     }
 
+    /** Slice 10: Owner tidak terikat cabang. */
+    public function owner(): static
+    {
+        return $this->state(fn () => ['role' => Role::Owner, 'branch_id' => null]);
+    }
+
     public function teknisi(): static
     {
         return $this->state(fn () => ['role' => Role::Teknisi]);

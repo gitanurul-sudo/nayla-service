@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Branches\OwnerBranchContext;
 use App\Support\Branches\PublicBranchContext;
 use App\Support\Branches\SystemBranchContext;
 use Illuminate\Support\Facades\Vite;
@@ -16,6 +17,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SystemBranchContext::class);
         // Pilihan toko pelanggan (OD-04) berlaku untuk satu request saja.
         $this->app->scoped(PublicBranchContext::class);
+        // Cabang yang sedang dilihat Owner (Slice 10) hanya selama run() di request ini.
+        $this->app->scoped(OwnerBranchContext::class);
     }
 
     public function boot(): void

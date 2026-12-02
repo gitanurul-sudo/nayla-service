@@ -7,6 +7,7 @@ use App\Modules\Users\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -78,7 +79,7 @@ class StaffProvisioningCommandTest extends TestCase
 
     public function test_users_table_only_has_unique_email_not_unique_role(): void
     {
-        $unique = collect(\Illuminate\Support\Facades\Schema::getIndexes('users'))
+        $unique = collect(Schema::getIndexes('users'))
             ->filter(fn (array $index) => $index['unique'] && ! $index['primary'])
             ->map(fn (array $index) => $index['columns'])
             ->values()
@@ -106,7 +107,7 @@ class StaffProvisioningCommandTest extends TestCase
         $this->create('admin', 'admin@contoh.test')->assertSuccessful();
         $this->create('admin', 'ADMIN@contoh.test')->assertFailed();
 
-        $this->artisan('nayla:staff-create', ['--role' => 'owner', '--name' => 'X', '--email' => 'x@contoh.test'])
+        $this->artisan('nayla:staff-create', ['--role' => 'kasir', '--name' => 'X', '--email' => 'x@contoh.test'])
             ->assertFailed();
 
         $this->assertDatabaseCount('users', 1);

@@ -13,6 +13,8 @@ use Illuminate\Contracts\Auth\Factory as AuthFactory;
  * Dipakai oleh StaffBranchScope (baca), event model dan BranchScopedBuilder (tulis).
  *
  * Urutan konteks tepercaya:
+ *   0. Owner sedang melihat satu cabang (OwnerBranchContext::run, Slice 10) → baca = cabang itu;
+ *      tulis data ber-cabang DITOLAK (Owner hanya mengawasi).
  *   1. Sesi staf (guard web)  → StaffBranchContext. Bila konteks sistem juga
  *      aktif, keduanya wajib menunjuk cabang yang sama.
  *   2. Konteks sistem aktif   → SystemBranchContext (CLI/queue/terjadwal).
@@ -31,6 +33,7 @@ final class TrustedBranchResolver
         private readonly StaffBranchContext $staff,
         private readonly PublicBranchContext $public,
         private readonly SystemBranchContext $system,
+        private readonly OwnerBranchContext $owner,
     ) {}
 
     /**
@@ -40,6 +43,10 @@ final class TrustedBranchResolver
      */
     public function forRead(): int
     {
+        if ($this->owner->isActive()) {
+            return $this->owner->id();
+        }
+
         if ($this->hasStaffSession()) {
             return $this->staffBranchId();
         }
@@ -58,6 +65,10 @@ final class TrustedBranchResolver
      */
     public function forWrite(): int
     {
+        if ($this->owner->isActive()) {
+            throw new CrossBranchWriteRejected;
+        }
+
         if ($this->hasStaffSession()) {
             return $this->staffBranchId();
         }

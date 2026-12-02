@@ -1,0 +1,116 @@
+{{-- Layout area Owner (Slice 10). Baca semua cabang; tanpa menu kerja harian Admin. --}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>@yield('title', 'Owner') | Nayla Service Owner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    @vite([
+        'resources/css/admin-dashboard.css',
+        'resources/css/admin-pelanggan.css',
+        'resources/css/admin-pesanan-form.css'
+    ])
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar" id="sidebar">
+
+        <a href="{{ route('owner.dashboard') }}" class="sidebar-brand">
+            <span class="brand-logo">N</span>
+            <span class="brand-name">NAYLA <em>SERVICE</em></span>
+        </a>
+
+        <div class="sidebar-content">
+            <p class="sidebar-label">OWNER · SEMUA CABANG</p>
+
+            <nav class="sidebar-nav">
+                @php($onDashboard = request()->routeIs('owner.dashboard'))
+                @php($onAudit = request()->routeIs('owner.audit'))
+                <a href="{{ route('owner.dashboard') }}" @class(['nav-item', 'active' => $onDashboard]) @if ($onDashboard) aria-current="page" @endif>
+                    <i data-lucide="layout-grid" class="nav-icon"></i>
+                    <span>Ringkasan Cabang</span>
+                </a>
+                <a href="{{ route('owner.audit') }}" @class(['nav-item', 'active' => $onAudit]) @if ($onAudit) aria-current="page" @endif>
+                    <i data-lucide="shield-check" class="nav-icon"></i>
+                    <span>Audit Log</span>
+                </a>
+                @stack('owner-nav')
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="admin-avatar">{{ auth()->user()->initials() }}</span>
+            <div class="admin-identity">
+                <strong>{{ auth()->user()->name }}</strong>
+                <span>Owner</span>
+            </div>
+            @include('partials.staff-logout')
+        </div>
+    </aside>
+
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Buka menu owner" aria-expanded="false">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div>
+                    <p class="top-date">{{ mb_strtoupper(now()->locale('id')->translatedFormat('l, j F Y')) }}</p>
+                    <h1>@yield('heading', 'Owner')</h1>
+                </div>
+            </div>
+            <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
+        </header>
+
+        <main class="customers-page">
+            @if (session('status'))
+                <div class="customer-alert success" role="status">{{ session('status') }}</div>
+            @endif
+
+            @yield('content')
+        </main>
+
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const menuButton = document.getElementById('mobileMenuBtn');
+
+    function setSidebar(open) {
+        sidebar.classList.toggle('open', open);
+        overlay.classList.toggle('show', open);
+        menuButton.setAttribute('aria-expanded', String(open));
+    }
+
+    menuButton.addEventListener('click', () => setSidebar(!sidebar.classList.contains('open')));
+    overlay.addEventListener('click', () => setSidebar(false));
+
+    if (window.lucide) {
+        window.lucide.createIcons();
+    } else {
+        window.addEventListener('load', () => window.lucide && window.lucide.createIcons(), { once: true });
+    }
+});
+</script>
+
+@stack('scripts')
+
+</body>
+</html>

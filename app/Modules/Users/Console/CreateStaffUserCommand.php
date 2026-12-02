@@ -43,13 +43,23 @@ class CreateStaffUserCommand extends Command
         }
 
         $code = $this->option('branch');
+        $branch = null;
 
-        try {
-            $branch = $branches->resolve($code === null ? null : trim((string) $code));
-        } catch (ProvisioningBranchUnavailable $e) {
-            $this->error($e->getMessage());
+        // Slice 10: Owner tidak terikat cabang.
+        if ($role === Role::Owner && $code !== null) {
+            $this->error('Akun Owner tidak terikat cabang; jangan isi --branch.');
 
             return self::FAILURE;
+        }
+
+        if ($role !== Role::Owner) {
+            try {
+                $branch = $branches->resolve($code === null ? null : trim((string) $code));
+            } catch (ProvisioningBranchUnavailable $e) {
+                $this->error($e->getMessage());
+
+                return self::FAILURE;
+            }
         }
 
         // V1 direncanakan memakai satu Admin dan satu Teknisi, tetapi jumlah akun
@@ -84,9 +94,9 @@ class CreateStaffUserCommand extends Command
         }
 
         $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
-        $user->forceFill(['role' => $role, 'is_active' => true, 'branch_id' => $branch->id])->save();
+        $user->forceFill(['role' => $role, 'is_active' => true, 'branch_id' => $branch?->id])->save();
 
-        $this->info("Akun {$role->label()} dibuat: {$email} (cabang {$branch->code})");
+        $this->info("Akun {$role->label()} dibuat: {$email} (".($branch ? "cabang {$branch->code}" : 'semua cabang').')');
 
         return self::SUCCESS;
     }
