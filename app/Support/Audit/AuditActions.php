@@ -20,6 +20,9 @@ final class AuditActions
         'quote.sent' => 'Penawaran dikirim',
         'quote.accepted' => 'Pelanggan menyetujui penawaran',
         'quote.rejected' => 'Pelanggan menolak penawaran',
+        'payment.recorded' => 'Pembayaran dicatat',
+        'payment.refunded' => 'Refund dicatat',
+        'handover.recorded' => 'Serah terima HP dicatat',
     ];
 
     /** @var array<string, string> */
@@ -27,6 +30,8 @@ final class AuditActions
         'device_access' => 'Akses perangkat',
         'diagnosis' => 'Diagnosis',
         'quote' => 'Penawaran',
+        'payment' => 'Pembayaran',
+        'handover' => 'Serah terima',
     ];
 
     public static function label(string $action): string

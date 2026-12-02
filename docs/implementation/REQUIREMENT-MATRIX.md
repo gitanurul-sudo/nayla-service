@@ -69,7 +69,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | FR-PUB-09 | Pelanggan hanya melihat total penawaran; modal/biaya internal/kredensial tersembunyi | Pelanggan | Tracking, Diagnosis | Implemented | Slice 4 | `quotes` | AT-10 (`PublicTrackingTest`) | IMPLEMENTED |
 | FR-PUB-10 | Persetujuan via token unik | Pelanggan | — | Dummy (tombol setuju/tolak masih ada — OD-33) | — | ~~`quote_approval_tokens`~~ | ~~AT-11~~ | DIGANTIKAN v0.6 (§16.5, APPROVAL-01) |
 | FR-PUB-11 | Diam/tidak merespons bukan persetujuan | Sistem | Diagnosis | — | Belum | `quote_decisions` | §16.5 | BELUM |
-| FR-PUB-12 | Penolakan membatalkan pesanan; pengembalian perangkat dicatat terpisah | Admin | Diagnosis, Orders | Belum | Belum | `quote_decisions`, `device_handovers` | AT-12 | BELUM |
+| FR-PUB-12 | Penolakan membatalkan pesanan; pengembalian perangkat dicatat terpisah | Admin | Diagnosis, Orders, Payments | Implemented | Slice 6 | `quote_decisions`, `device_handovers` | AT-12 (`PaymentFlowTest`) | IMPLEMENTED |
 
 ## 3. Admin — Dashboard (SRS §5.1)
 
@@ -122,10 +122,10 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | FR-ADM-STS-06 | Publikasi diagnosis & penawaran; draft tidak tampil publik | Admin | Tracking | Dummy | Belum | `order_publications` | AT-08 | BELUM |
 | FR-ADM-STS-07 | Revisi harga/lingkup setelah disetujui → versi baru + persetujuan ulang | Admin | Diagnosis | Belum | Belum | `quotes`, `quote_decisions` | §16.5, §16.6 | BELUM |
 | FR-ADM-STS-08 | Transisi status hanya yang sah & tercatat | Admin | Orders | Dummy | Belum | `order_status_histories` | rencana `StatusTransitionTest` | SPESIFIKASI 3.2.6 — transisi awal (§2.2 spesifikasi); sisanya Slice 3–6; AC-10, AC-11 |
-| FR-ADM-STS-09 | Penolakan → Dibatalkan; alasan & pengembalian dicatat | Admin | Orders, Diagnosis | Belum | Belum | `orders`, `device_handovers` | AT-12 | BELUM — batal sebelum perbaikan: SPESIFIKASI 3.2.6 (alasan wajib, G11a; AC-12); penolakan penawaran: Slice 3; O8 OPEN |
-| FR-ADM-STS-10 | Siap Diambil ≠ Selesai; pembayaran bisa belum/DP/lunas | Admin | Orders, Payments | Dummy | Belum | `orders`, `payments` | AT-15 | BELUM |
-| FR-ADM-STS-11 | Selesai hanya jika pembayaran bersih lunas + perangkat diserahkan | Sistem | Orders | Belum | Belum | `payments`, `device_handovers` | AT-15 | BELUM |
-| FR-ADM-STS-12 | Serah terima: waktu, petugas, penerima, kondisi/kelengkapan | Admin | Orders | Dummy | Belum | `device_handovers` | rencana | BELUM |
+| FR-ADM-STS-09 | Penolakan → Dibatalkan; alasan & pengembalian dicatat | Admin | Orders, Diagnosis, Payments | Implemented | Slice 3B, 6 | `orders`, `device_handovers` | AT-12 (`PaymentFlowTest`) | IMPLEMENTED |
+| FR-ADM-STS-10 | Siap Diambil ≠ Selesai; pembayaran bisa belum/DP/lunas | Admin | Orders, Payments | Implemented | Slice 6 | `orders`, `payments` | AT-15 (`PaymentFlowTest`) | IMPLEMENTED |
+| FR-ADM-STS-11 | Selesai hanya jika pembayaran bersih lunas + perangkat diserahkan | Sistem | Payments → Orders | Implemented | Slice 6 | `payments`, `device_handovers` | AT-15 (`PaymentFlowTest`) | IMPLEMENTED |
+| FR-ADM-STS-12 | Serah terima: waktu, petugas, penerima, kondisi/kelengkapan | Admin | Payments → Orders | Implemented | Slice 6 | `device_handovers` | `PaymentFlowTest` | IMPLEMENTED |
 | FR-ADM-STS-13 | Perubahan website ≠ WhatsApp terkirim; WA manual | — | — | — | — | — | — | ATURAN (tanpa fitur) |
 
 ## 7. Admin — Database Pelanggan (SRS §5.5)
@@ -243,8 +243,8 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §16.6 | Kerusakan tambahan: lapor Admin → versi penawaran baru + persetujuan sebelum dikerjakan | Teknisi, Admin | Repairs, Diagnosis | Implemented | Slice 5B | `repair_logs`, `quotes` | `RepairFlowTest` | IMPLEMENTED |
 | §14.2.5 (DEC-19) | Teknisi perbaikan boleh berbeda; histori penugasan (sebelumnya, baru, Admin, waktu, alasan) | Admin | Orders | Belum | Belum | `order_assignments` | AT-22 | SPESIFIKASI 3.2.6 — histori di `order_assignments`; akun Teknisi bersama tidak diganti saat orang berganti (G10); AC-13 |
 | §14.2.6 (DEC-20) | Foto per tahap: penerimaan wajib; diagnosis/proses/setelah opsional; internal saja; pengunggah & waktu | Admin, Teknisi | Orders | Belum | Belum | `order_photos` (+`is_initial`) | AT-23, AT-24 | Tahap penerimaan: SPESIFIKASI 3.2.4/3.2.5 (D2, G14; foto awal tidak dihapus/diganti; O5, G14a OPEN; AC-03, AC-04, AC-48, AC-49). Tahap lain: OPEN (OD-10) |
-| §16.10 | Pembatalan setelah pengerjaan dimulai: pemeriksaan teknisi, keputusan Admin, refund manual tanpa rumus | Admin, Teknisi | Orders, Payments | Belum | Belum | `orders`, `payments` | §16.16 #14 | BELUM — aturan kondisi sparepart FINAL (G11a: uji coba ≠ penggunaan permanen; pembatalan **berdasarkan kondisi sparepart** boleh bila utuh, layak digunakan kembali, dan dapat dikembalikan; ditolak bila rusak, digunakan permanen, tidak dapat dikembalikan, atau tidak dapat digunakan kembali); O6, O7 OPEN; AC-56; Slice 5/6 |
-| §14.3.6 (DEC-24) | Refund penuh DP jika menolak sebelum perbaikan; refund transaksi terpisah | Admin | Payments | Belum | Belum | `payments` | AT-14 | BELUM |
+| §16.10 | Pembatalan setelah pengerjaan dimulai: pemeriksaan teknisi, keputusan Admin, refund manual tanpa rumus | Admin, Teknisi | Orders, Payments | Implemented | Slice 6 | `orders.cancellation_fee`, `payments` | §16.16 #14 (`PaymentFlowTest`) | IMPLEMENTED |
+| §14.3.6 (DEC-24) | Refund penuh DP jika menolak sebelum perbaikan; refund transaksi terpisah | Admin | Payments | Implemented | Slice 6 | `payments` | AT-14 (`PaymentFlowTest`) | IMPLEMENTED |
 | §14.3.1–§14.3.4 (DEC-21, DEC-22) | Masa garansi standar per komponen; LCD via dropdown; masa tersimpan per item | Admin, Teknisi | Warranties | Belum | Belum | garansi item* | rencana | TERBLOKIR OD-18 |
 | §14.3.5 (DEC-23), §16.11 | Klaim garansi: Order ID asal, item, pemeriksaan teknisi, keputusan Admin, gratis bagi pelanggan, biaya & stok tetap dicatat | Admin, Teknisi | Warranties | Belum | Belum | klaim garansi* | AT-25 | BELUM |
 | §14.2.1 / §16.12 (DEC-14) | Akses perangkat: persetujuan pelanggan, terenkripsi (dapat dibaca kembali), masked, akses dicatat tanpa nilai, tidak publik/log, dihapus setelah serah terima/pengembalian | Admin, Teknisi | Orders | Belum | Belum | `order_device_accesses`* (usulan TS-2) | §16.16 #15 | SPESIFIKASI 3.2.3–3.2.7 — G1 FINAL: hapus saat `selesai`/`dibatalkan` (CR-3.2-4); dilihat hanya Admin cabang pesanan dan akun Teknisi dengan penugasan aktif (D5/AR-4); akses dicatat tanpa nilai di audit keamanan terpisah dari riwayat aktivitas (rancangan TS-3 OPEN; AC-57); penghapusan dari backup = TS-2 OPEN; G1a, G1b, TS-1 OPEN |
@@ -259,9 +259,9 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §9.1 | Dalam Perbaikan hanya setelah persetujuan versi relevan | Sistem | Orders, Diagnosis | — | Belum | — | rencana | BELUM |
 | §9.1 | Penawaran disetujui tidak diedit; perubahan = versi baru | Sistem | Diagnosis | — | Belum | `quotes` | rencana | BELUM |
 | §9.1 | Stok tidak negatif; mutasi dikunci + idempotency key | Sistem | Inventory | — | Belum | `stock_movements` | AT-13, AT-30 | BELUM |
-| §9.1 | Pembayaran memakai idempotency key | Sistem | Payments | — | Belum | `payments` | rencana | BELUM |
+| §9.1 | Pembayaran memakai idempotency key | Sistem | Payments | Implemented | Slice 6 | `payments.submission_token` | `PaymentFlowTest` | IMPLEMENTED |
 | §9.1 | Data transaksi tidak dihapus fisik; FK RESTRICT; constraint unik (1 diagnosis/order, 1 keputusan/versi, 1 serah terima/order) | Sistem | Semua | — | Belum | semua | rencana | BELUM |
-| §9.2 | Total tagihan, pembayaran bersih, status bayar (Belum/DP-Sebagian/Sudah), modal terpakai, DECIMAL(12,2), DATETIME | Sistem | Payments, Reports | — | Belum | `payments`, `stock_movements` | AT-14, AT-15 | BELUM |
+| §9.2 | Total tagihan, pembayaran bersih, status bayar (Belum/DP-Sebagian/Sudah), modal terpakai, DECIMAL(12,2), DATETIME | Sistem | Payments, Reports | Implemented (rupiah bulat, bukan DECIMAL) | Slice 6 | `payments`, `stock_movements` | AT-14, AT-15 | IMPLEMENTED |
 | §9.3 | Login session + bcrypt; role di `users.role`, tidak dipilih di form; registrasi tertutup | Admin, Teknisi | Authentication, Users | Ada | Ada | `users` | `LoginTest`, `AuthenticationSecurityTest` | SELESAI (Fase 1.2) |
 | §9.3 | Middleware role | Admin, Teknisi | Authentication | — | Ada | — | `RoleAccessTest` | SELESAI (Fase 1.2) |
 | §9.3 | Policy per order/penugasan; teknisi tidak bisa membuka order lain via URL/ID | Teknisi | Orders | — | Belum | `order_assignments` | AT-04 | SPESIFIKASI 3.2.6/3.2.7 — OD-22 FINAL; akses setelah penugasan berakhir = G1b OPEN; AC-16, AC-18, AC-51 |
@@ -300,10 +300,10 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-09 | Setujui/minta revisi; alasan & versi lama tersimpan | Diagnosis | `DiagnosisReviewTest` | BELUM |
 | AT-10 | Total penawaran bisa beda dari estimasi; pelanggan hanya lihat total resmi | Diagnosis, Tracking | `QuoteTest`, `PublicTrackingTest` | BELUM |
 | AT-11 | Token persetujuan berbasis versi | — | — | DIGANTIKAN v0.6 (§16.5) |
-| AT-12 | Penolakan membatalkan; perangkat belum kembali sampai serah terima | Diagnosis, Orders | `QuoteDecisionTest`, `HandoverTest` | BELUM |
+| AT-12 | Penolakan membatalkan; perangkat belum kembali sampai serah terima | Diagnosis, Orders | `PaymentFlowTest` | IMPLEMENTED |
 | AT-13 | Diagnosis tidak mengurangi stok; pemakaian mengurangi tepat sekali | Inventory | `RepairFlowTest` | IMPLEMENTED |
-| AT-14 | DP sesuai tanggal diterima; refund mengurangi pembayaran bersih | Payments | `PaymentTest` | BELUM |
-| AT-15 | Belum Selesai bila belum lunas/diserahkan | Orders | `OrderCompletionTest` | BELUM |
+| AT-14 | DP sesuai tanggal diterima; refund mengurangi pembayaran bersih | Payments | `PaymentFlowTest` | IMPLEMENTED |
+| AT-15 | Belum Selesai bila belum lunas/diserahkan | Orders | `PaymentFlowTest` | IMPLEMENTED |
 | AT-16 | Riwayat teknisi hanya pekerjaan teknisi login; status dibedakan | Diagnosis | `WorkHistoryTest` | BELUM — riwayat penugasan baca-saja cabang sendiri: SPESIFIKASI 3.2.7 (AC-17; isi riwayat & akses setelah penugasan berakhir = G1b OPEN); bagian diagnosis Slice 3 |
 | AT-17 | Statistik historis memakai timestamp riwayat | Reports | `AdminDashboardTest` | BELUM |
 | AT-18 | Link persetujuan tetap aktif | — | — | DIGANTIKAN v0.6 (§16.5) |
@@ -333,7 +333,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §16.16 #6–#7 | Hubungi via WhatsApp auto-status; ringkasan, cari, filter, detail, foto | Consultations | `AdminConsultationTest` | BELUM |
 | §16.16 #8–#9 | Admin terpisah; akun Teknisi; nama teknisi opsional tidak menghambat | Users | `StaffProvisioningCommandTest` (sebagian ada) | PARSIAL |
 | §16.16 #10–#13 | pcs; pembelian multi-item; pembelian mendadak; stok setelah simpan; retur 3 hasil | Purchases, Inventory, SupplierReturns | `PurchaseTest`, `SupplierReturnTest` | BELUM |
-| §16.16 #14 | Pembatalan setelah dibongkar/dipasang: pemeriksaan + keputusan Admin; tanpa refund otomatis | Orders, Payments | `OrderCancellationTest` | BELUM |
+| §16.16 #14 | Pembatalan setelah dibongkar/dipasang: pemeriksaan + keputusan Admin; tanpa refund otomatis | Orders, Payments | `PaymentFlowTest` | IMPLEMENTED |
 | §16.16 #15 | Akses perangkat terenkripsi, dibatasi, tidak publik, tidak di log, dihapus setelah serah terima | Orders | `DeviceAccessSecretTest` | SPESIFIKASI 3.2.3–3.2.7 — G1; AC-08, AC-50..53; TS-1..3 OPEN |
 | §16.16 #16 | Laporan tahun berjalan vs sebelumnya | Reports | `AnnualReportTest` | BELUM |
 | §16.16 #17 | Backup harian/bulanan dapat dipulihkan | Deployment | prosedur restore | BELUM |

@@ -238,6 +238,12 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **Pemblokir:** OD-06, OD-07, OD-15, OD-16, OD-17, OD-29.
 
 ### 2.7 — Slice 6: Pembayaran, serah terima, pembatalan, penghapusan akses perangkat
+- **IMPLEMENTED, menunggu persetujuan (2 Des 2026; keputusan 1a 2a 3a 4a 5a):** modul Payments —
+  ledger `payments` append-only (pembayaran/refund terpisah, metode Tunai/Transfer/QRIS, `paid_at`
+  boleh mundur), status bayar turunan (Belum/DP/DP-Sebagian/Lunas) dari total penawaran berlaku;
+  serah terima hanya bila lunas → Selesai otomatis + nilai akses dihapus; pesanan batal → catat
+  pengembalian HP + pengingat refund; batal saat Dalam Perbaikan dengan biaya tetap ditagih (tanpa
+  rumus); ringkasan bayar & sisa di cek status pelanggan. Nominal rupiah bulat (konsisten `quotes`).
 - **Requirement:** §9.2; FR-ADM-STS-09..12; FR-PUB-12; §14.3.6; §16.10; §16.12 (hapus setelah
   serah terima/pengembalian).
 - **Tabel:** `payments`, `device_handovers`.

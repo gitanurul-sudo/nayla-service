@@ -48,10 +48,14 @@ class OrderWorkflowController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::enum(ServiceStatus::class)],
             'note' => ['nullable', 'string', 'max:1000'],
+            'cancellation_fee' => ['nullable', 'string', 'max:15'],
         ]);
 
+        // "Rp 150.000" → 150000; kosong = null (wajib hanya saat batal dari Dalam Perbaikan).
+        $fee = isset($data['cancellation_fee']) ? preg_replace('/\D+/', '', $data['cancellation_fee']) : '';
+
         $to = ServiceStatus::from($data['status']);
-        $transitions->transition($order, $to, $request->user(), $data['note'] ?? null);
+        $transitions->transition($order, $to, $request->user(), $data['note'] ?? null, $fee === '' ? null : (int) $fee);
 
         return redirect()->route('admin.pesanan.show', $order)->with('status', "Status diubah ke {$to->label()}.");
     }

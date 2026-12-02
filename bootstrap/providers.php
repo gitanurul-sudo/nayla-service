@@ -2,6 +2,7 @@
 
 use App\Modules\Consultations\ConsultationsServiceProvider;
 use App\Modules\Orders\OrdersServiceProvider;
+use App\Modules\Payments\PaymentsServiceProvider;
 use App\Modules\Purchases\PurchasesServiceProvider;
 use App\Modules\Repairs\RepairsServiceProvider;
 use App\Modules\Tracking\TrackingServiceProvider;
@@ -14,4 +15,5 @@ return [
     TrackingServiceProvider::class,
     PurchasesServiceProvider::class,
     RepairsServiceProvider::class,
+    PaymentsServiceProvider::class,
 ];

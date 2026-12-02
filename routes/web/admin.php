@@ -16,6 +16,7 @@ use App\Modules\Orders\Controllers\OrderIntakeController;
 use App\Modules\Orders\Controllers\OrderPhotoController;
 use App\Modules\Orders\Controllers\OrderWorkflowController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
+use App\Modules\Payments\Controllers\PaymentController;
 use App\Modules\Purchases\Controllers\PurchaseController;
 use App\Modules\Purchases\Controllers\SupplierController;
 use App\Modules\Repairs\Controllers\AdminRepairController;
@@ -110,6 +111,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('order')->name('pesanan.kembalikan');
     Route::post('/pesanan/{order}/siap-diambil', [AdminRepairController::class, 'ready'])
         ->whereNumber('order')->name('pesanan.siap-diambil');
+
+    // Slice 6 — pembayaran/refund (append-only) & serah terima (lunas → Selesai otomatis).
+    Route::post('/pesanan/{order}/pembayaran', [PaymentController::class, 'store'])
+        ->whereNumber('order')->name('pesanan.pembayaran');
+    Route::post('/pesanan/{order}/refund', [PaymentController::class, 'refund'])
+        ->whereNumber('order')->name('pesanan.refund');
+    Route::post('/pesanan/{order}/serah-terima', [PaymentController::class, 'handover'])
+        ->whereNumber('order')->name('pesanan.serah-terima');
 
     // Slice 3B — penawaran (kirim via WhatsApp) dan keputusan pelanggan dicatat Admin.
     Route::post('/pesanan/{order}/penawaran', [QuoteController::class, 'send'])

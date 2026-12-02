@@ -74,6 +74,9 @@
                 </section>
             @endif
 
+            {{-- Slice 6 (5a): status bayar & sisa tagihan; data dari modul Payments (view composer). --}}
+            @include('payments.public-summary', ['order' => $trackingOrder])
+
             @if ($publications->isNotEmpty())
                 <section class="detail-card">
                     <p class="eyebrow">RIWAYAT UPDATE</p>

@@ -64,6 +64,7 @@ class Order extends Model
             'service_status' => ServiceStatus::class,
             'priority' => Priority::class,
             'service_mode' => ServiceMode::class,
+            'cancellation_fee' => 'integer',
         ];
     }
 
@@ -125,6 +126,12 @@ class Order extends Model
     public function deviceAccess(): HasOne
     {
         return $this->hasOne(OrderDeviceAccess::class);
+    }
+
+    /** @return HasOne<DeviceHandover, $this> */
+    public function handover(): HasOne
+    {
+        return $this->hasOne(DeviceHandover::class);
     }
 
     protected static function newFactory(): OrderFactory

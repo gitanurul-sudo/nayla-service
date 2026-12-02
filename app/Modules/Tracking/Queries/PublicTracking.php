@@ -67,7 +67,7 @@ final class PublicTracking
             ->withoutGlobalScope(StaffBranchScope::class)
             ->whereKey($orderId)
             ->whereIn('branch_id', Branch::query()->active()->select('id'))
-            ->first(['id', 'branch_id', 'order_number', 'device_brand', 'device_model', 'created_at']);
+            ->first(['id', 'branch_id', 'order_number', 'device_brand', 'device_model', 'service_status', 'cancellation_fee', 'created_at']);
 
         if ($order === null) {
             return null;
@@ -100,6 +100,8 @@ final class PublicTracking
             'publications' => $publications,
             'current' => $publications->last(),
             'quote' => $quote,
+            // Slice 6 (5a): ringkasan bayar diisi modul Payments lewat view composer.
+            'trackingOrder' => $order,
         ];
     }
 }

@@ -30,6 +30,8 @@ class StatusTransitionService
     private const ALLOWED = [
         'baru_dicatat' => ['dalam_pemeriksaan', 'dibatalkan'],
         'dalam_pemeriksaan' => ['dibatalkan'],
+        // Slice 6 (§16.10, 4a): batal saat perbaikan; biaya yang tetap ditagih wajib diisi Admin.
+        'dalam_perbaikan' => ['dibatalkan'],
     ];
 
     /** @var array<string, list<string>> */
@@ -38,6 +40,12 @@ class StatusTransitionService
         'menunggu_persetujuan' => ['dalam_perbaikan', 'dibatalkan'],
         // Slice 5B (1a): penawaran revisi kerusakan tambahan menghentikan perbaikan sementara.
         'dalam_perbaikan' => ['menunggu_persetujuan'],
+    ];
+
+    /** @var array<string, list<string>> */
+    private const SETTLEMENT_FLOW = [
+        // Slice 6 (1a/2a): Selesai otomatis saat serah terima, yang hanya boleh bila lunas.
+        'siap_diambil' => ['selesai'],
     ];
 
     /** @var array<string, list<string>> */
@@ -51,9 +59,15 @@ class StatusTransitionService
         private readonly DeviceAccessVault $vault,
     ) {}
 
-    public function transition(Order $order, ServiceStatus $to, User $admin, ?string $note = null): Order
+    public function transition(Order $order, ServiceStatus $to, User $admin, ?string $note = null, ?int $cancellationFee = null): Order
     {
-        return $this->apply($order, $to, $admin, $note, self::ALLOWED);
+        return $this->apply($order, $to, $admin, $note, self::ALLOWED, $cancellationFee);
+    }
+
+    /** Hanya untuk serah terima (Slice 6). Dipanggil di dalam transaksi Payments. */
+    public function transitionBySettlement(Order $order, ServiceStatus $to, User $admin, ?string $note = null): Order
+    {
+        return $this->apply($order, $to, $admin, $note, self::SETTLEMENT_FLOW);
     }
 
     /** Hanya untuk alur penawaran (Slice 3B). Dipanggil di dalam transaksi QuoteWorkflow. */
@@ -71,11 +85,11 @@ class StatusTransitionService
     /**
      * @param  array<string, list<string>>  $allowed
      */
-    private function apply(Order $order, ServiceStatus $to, User $admin, ?string $note, array $allowed): Order
+    private function apply(Order $order, ServiceStatus $to, User $admin, ?string $note, array $allowed, ?int $cancellationFee = null): Order
     {
         $note = $note !== null && trim($note) !== '' ? trim($note) : null;
 
-        return DB::transaction(function () use ($order, $to, $admin, $note, $allowed) {
+        return DB::transaction(function () use ($order, $to, $admin, $note, $allowed, $cancellationFee) {
             $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
             $from = $order->service_status;
 
@@ -91,6 +105,16 @@ class StatusTransitionService
 
             if ($to === ServiceStatus::Dibatalkan && $note === null) {
                 throw ValidationException::withMessages(['note' => 'Alasan pembatalan wajib diisi.']);
+            }
+
+            // §16.10 (4a): batal setelah perbaikan dimulai → Admin menentukan biaya yang tetap ditagih
+            // (boleh 0, mis. sparepart terpasang permanen). Tanpa rumus otomatis.
+            if ($to === ServiceStatus::Dibatalkan && $from === ServiceStatus::DalamPerbaikan) {
+                if ($cancellationFee === null || $cancellationFee < 0) {
+                    throw ValidationException::withMessages(['cancellation_fee' => 'Isi biaya yang tetap ditagih (boleh 0).']);
+                }
+                $order->forceFill(['cancellation_fee' => $cancellationFee]);
+                $note .= ' (biaya tetap ditagih Rp '.number_format($cancellationFee, 0, ',', '.').')';
             }
 
             $order->forceFill(['service_status' => $to])->save();

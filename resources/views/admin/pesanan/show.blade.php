@@ -156,6 +156,14 @@
                         <label for="cancel_note">Alasan pembatalan <span aria-hidden="true">*</span></label>
                         <input type="text" id="cancel_note" name="note" maxlength="1000" required value="{{ old('note') }}">
                     </div>
+                    @if ($order->service_status === \App\Modules\Orders\Enums\ServiceStatus::DalamPerbaikan)
+                        {{-- §16.10 (4a): biaya tetap ditagih ditentukan Admin; sparepart utuh dikembalikan lewat panel Perbaikan. --}}
+                        <div class="form-field">
+                            <label for="cancellation_fee">Biaya yang tetap ditagih (Rp) <span aria-hidden="true">*</span></label>
+                            <input type="text" inputmode="numeric" id="cancellation_fee" name="cancellation_fee" maxlength="15" required value="{{ old('cancellation_fee') }}" placeholder="0">
+                            @error('cancellation_fee') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                    @endif
                     <button type="submit" class="customer-btn ghost">Batalkan Pesanan</button>
                 </form>
             @else
@@ -188,6 +196,9 @@
     {{-- Slice 5B: perbaikan & sparepart (Repairs) + pembelian khusus nota (Purchases), lewat view composer. --}}
     @include('repairs.admin-panel')
     @include('purchases.order-purchases')
+
+    {{-- Slice 6: pembayaran & serah terima (modul Payments, view composer). --}}
+    @include('payments.admin-panel')
 
     {{-- Slice 4: update untuk pelanggan; data dari modul Tracking lewat view composer. --}}
     @include('tracking.admin-publications')

@@ -72,6 +72,13 @@ class BranchIsolationArchitectureTest extends TestCase
             'reason' => 'Pelanggan cek status pesanan lewat nomor nota + 4 digit WA di cabang pemilik nota.',
             'branch_scoped' => true,
         ],
+        // Slice 6 (2 Des 2026, keputusan 5a): ringkasan bayar di halaman cek status publik, hanya
+        // untuk pesanan yang sudah lolos verifikasi PublicTracking; ledger dibatasi branch_id
+        // pesanan itu; hanya angka ringkas. Diuji di Tests\Feature\Payments\PaymentFlowTest.
+        'app/Modules/Payments/Queries/PublicPaymentSummary.php' => [
+            'reason' => 'Pelanggan melihat status bayar & sisa tagihan pesanannya sendiri setelah verifikasi cek status.',
+            'branch_scoped' => true,
+        ],
         'app/Modules/Consultations/Console/PruneOrphanConsultationPhotosCommand.php' => [
             'reason' => 'Cek keberadaan path foto konsultasi di semua cabang sebelum menghapus file yatim.',
             'branch_scoped' => true,

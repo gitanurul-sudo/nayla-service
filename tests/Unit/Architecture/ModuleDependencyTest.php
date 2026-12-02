@@ -41,7 +41,8 @@ class ModuleDependencyTest extends TestCase
         // Slice 5A: pencatat pembelian (users); stok lewat StockMovementService.
         'Purchases' => ['Inventory', 'Orders', 'Users'],
         'SupplierReturns' => ['Purchases', 'Inventory'],
-        'Payments' => ['Orders', 'Diagnosis'],
+        // Slice 6: pencatat transaksi/serah terima (users).
+        'Payments' => ['Orders', 'Diagnosis', 'Users'],
         'Warranties' => ['Orders', 'Inventory', 'Diagnosis'],
         // Reports hanya membaca data dari modul lain.
         'Reports' => [
