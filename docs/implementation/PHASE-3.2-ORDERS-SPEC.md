@@ -9,9 +9,11 @@
   kandidat + ringkasan + riwayat, H3, foto, idempotensi; nomor alternatif memakai aturan WA G3 [R]);
   3.2.5 **IMPLEMENTED** (`44e7685`; daftar & detail dari DB, foto awal/tambahan O5/G14a,
   koreksi G12a, lihat nilai akses + audit TS-3, tautan riwayat di detail pelanggan); 3.2.6 **IMPLEMENTED**
-  (`18eff1f`; penugasan, transisi status, prioritas + PRIO-1a, O8, `OrderPolicy`); 3.2.7 **IMPLEMENTED,
-  menunggu persetujuan** (antrean, dashboard terhitung, detail baca-saja, foto + lihat nilai saat
-  penugasan aktif, riwayat G1b; `TechnicianWorkload`, `OrderPolicy::viewAsTechnician`); 3.2.8 belum.
+  (`18eff1f`; penugasan, transisi status, prioritas + PRIO-1a, O8, `OrderPolicy`); 3.2.7 **IMPLEMENTED**
+  (`e879421`; antrean, dashboard terhitung, detail baca-saja, foto + lihat nilai saat penugasan aktif,
+  riwayat G1b; `TechnicianWorkload`, `OrderPolicy::viewAsTechnician`); 3.2.8 **IMPLEMENTED, menunggu
+  persetujuan** (`orders:prune-orphan-photos` + jadwal 03:00 WIB T4, uji AC-24 semua route Orders,
+  uji kebocoran AC-52).
 - **Pembaruan 1 Desember 2026:** usaha punya **3 toko** — data 3 cabang disiapkan (NS01 ITC, NS02
   Serpong, NS03 Cisauk); stok sparepart per cabang; retur ke supplier = tukar barang atau potong nota
   (lihat ADR-001 §8, OPEN-DECISIONS OD-06, OD-36).
@@ -55,7 +57,7 @@ tidak berubah** — hanya labelnya.
 | PRIO-1, PRIO-1a | PRIO-1 = histori prioritas (FINAL, sebelumnya P1); PRIO-1a = prioritas pada status terminal (OPEN) | — |
 | O5–O8 | Pertanyaan OPEN lanjutan | — |
 | AR-1–AR-4 | Keputusan arsitektur | — |
-| T1–T5 | Persetujuan teknis file/konfigurasi | T1/T2/T3/T5 disetujui; T4 OPEN |
+| T1–T5 | Persetujuan teknis file/konfigurasi | T1–T5 disetujui (T4: 2 Des 2026) |
 | TS-1–TS-3 | Rancangan keamanan teknis akses perangkat | TS-1, TS-2 (opsi TS-2-B), TS-3 FINAL |
 | KS-1–KS-8 | Konflik SRS (§9) | Sebelumnya K1–K8 |
 | CR-3.2-1–7 | Scope change terhadap SRS (§7.1) | — |
@@ -189,7 +191,7 @@ Dipilih pemilik sesuai rekomendasi [R], ditinjau satu per satu.
 | **T1** | Tambah `order_number_sequences` ke `BRANCH_SCOPED_TABLES` di `tests/Unit/Architecture/BranchIsolationArchitectureTest.php`. | **KEPUTUSAN DISETUJUI** · DIIMPLEMENTASIKAN di 3.2.3 | 3.2.3 |
 | **T2** | Daftarkan `'service_categories' => 'Orders'` di `TABLE_OWNERS` pada `tests/Unit/Architecture/ModuleDependencyTest.php`. | **KEPUTUSAN DISETUJUI** · DIIMPLEMENTASIKAN di 3.2.2 (`2a44ac5`) | 3.2.2 |
 | **T3** | Daftarkan `OrdersServiceProvider` di `bootstrap/providers.php`. Tempat `Gate::policy`, `View::composer`, dan jadwal command. | **DISETUJUI** pemilik proyek. Provider didaftarkan di 3.2.2 (`2a44ac5`). View Composer diterapkan sesuai kebutuhan (3.2.2: tautan navigasi Orders untuk layout Customers, AR-2; 3.2.5: `customerDetailLinks`). `Gate::policy`/`OrderPolicy` ditambahkan pada slice yang membutuhkan (3.2.6). Scheduler diterapkan pada tahap yang sesuai; command terjadwal tetap butuh T4. | 3.2.2 |
-| T4 | Command terjadwal `orders:prune-orphan-photos` (butuh scheduler di server, terkait OD-27). | OPEN (tidak ikut disetujui bersama T3) | 3.2.8 |
+| T4 | Command terjadwal `orders:prune-orphan-photos` (butuh scheduler di server, terkait OD-27). | **DISETUJUI** 2 Des 2026 (opsi 1): command + jadwal harian **03:00 WIB** (`withoutOverlapping`, `onOneServer`) di `OrdersServiceProvider`. Jadwal hanya jalan bila server menjalankan cron `* * * * * php artisan schedule:run` (OD-27, fase deployment). | 3.2.8 |
 | T5 | Daftarkan tabel baru hasil keputusan 16 November di `TABLE_OWNERS` sebagai milik `Orders`: `order_priority_changes` (PRIO-1), `order_corrections` (G12), dan `order_device_accesses` (TS-2 FINAL). **Tidak tercakup T2.** | **DISETUJUI** 1 Des 2026 · DIIMPLEMENTASIKAN di 3.2.3 | 3.2.3 |
 
 Catatan penamaan: pada draft sebelumnya "T1" menggabungkan dua izin test arsitektur dan "T2"
@@ -503,7 +505,7 @@ cek `submission_token` → profil (pilih/buat) → nomor nota → `Order::create
 `null → baru_dicatat` → akses perangkat terenkripsi → tiap foto: `putFileAs("orders/{id}", uuid.ext)`,
 gagal → exception, catat path ke `$stored`, insert baris → penugasan (bila diisi). `catch`:
 hapus semua `$stored`, lempar ulang (DB rollback otomatis). Jaring pengaman:
-`orders:prune-orphan-photos` (`--dry-run`, hanya file > 24 jam tanpa baris DB) — T4.
+`orders:prune-orphan-photos` (`--dry-run`, hanya file > 24 jam tanpa baris DB, log hanya jumlah) — T4 FINAL, harian 03:00 WIB.
 
 ### 4.4 Idempotensi (§16.15)
 
@@ -800,7 +802,7 @@ akses saat `selesai` diuji ulang di Slice 6.
 | Nomor nota mudah ditebak untuk tracking publik | OD-32 (Slice 4) |
 | Migrasi WA ke `+62` mengubah data 3.1 | Gagal-tertutup, hanya kolom `phone`, `updated_at` tetap, cek `migrate:status` → `--pretend` → eksekusi; `down()` no-op (konversi tidak dibalik) |
 | Rollback `--step` menghapus tabel modul (customers, orders) | ADR-001 §7.2 prosedur rollback berlaku juga untuk tabel Orders |
-| File foto yatim saat proses mati | `orders:prune-orphan-photos` (T4) |
+| File foto yatim saat proses mati | `orders:prune-orphan-photos` harian 03:00 WIB (T4 FINAL; butuh cron `schedule:run`, OD-27) |
 | Lock nomor nota ditahan selama penulisan foto | Dapat diterima untuk volume toko; dicatat |
 | Akun Teknisi bersama: jejak "siapa" tidak individual | Tidak diklaim (G10, D8); audit keamanan mencatat akun, bukan orang; OD-21 ditunda |
 | Teknisi masih membuka data pesanan setelah penugasan berakhir | G1b FINAL: detail baca-saja, foto/nilai/data pelanggan 404 (§1.1d, §2.11) |

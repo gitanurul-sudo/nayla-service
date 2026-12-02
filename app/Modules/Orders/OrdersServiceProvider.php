@@ -3,12 +3,14 @@
 namespace App\Modules\Orders;
 
 use App\Modules\Orders\Console\GenerateDeviceKeyCommand;
+use App\Modules\Orders\Console\PruneOrphanPhotosCommand;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Policies\OrderPolicy;
 use App\Modules\Orders\Services\DeviceAccessVault;
 use App\Modules\Orders\ViewComposers\CustomerDetailLinksComposer;
 use App\Modules\Orders\ViewComposers\CustomerLayoutNavigationComposer;
 use App\Modules\Orders\ViewComposers\TechnicianNavigationComposer;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -28,11 +30,14 @@ use Illuminate\Support\ServiceProvider;
  * - Gate::policy OrderPolicy (3.2.6; akses Teknisi 3.2.7).
  * - View Composer TechnicianNavigationComposer untuk `teknisi.layout` (3.2.7).
  *
- * Menyusul sesuai slice (belum ada di sini):
- * - Jadwal command; command terjadwal masih butuh persetujuan T4 (OPEN).
+ * - Command `orders:prune-orphan-photos` + jadwal harian 03:00 WIB (T4 FINAL, 3.2.8).
+ *   Jadwal hanya jalan bila server menjalankan `schedule:run` tiap menit (OD-27).
  */
 class OrdersServiceProvider extends ServiceProvider
 {
+    /** Jam lokal (WIB) pembersihan foto yatim, di luar jam buka toko (T4). */
+    public const PRUNE_PHOTOS_AT = '03:00';
+
     public function register(): void
     {
         $this->app->singleton(DeviceAccessVault::class, fn ($app) => new DeviceAccessVault(
@@ -50,7 +55,15 @@ class OrdersServiceProvider extends ServiceProvider
         View::composer(TechnicianNavigationComposer::VIEW, TechnicianNavigationComposer::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([GenerateDeviceKeyCommand::class]);
+            $this->commands([GenerateDeviceKeyCommand::class, PruneOrphanPhotosCommand::class]);
         }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command(PruneOrphanPhotosCommand::class)
+                ->dailyAt(self::PRUNE_PHOTOS_AT)
+                ->timezone(config('orders.number_timezone'))
+                ->withoutOverlapping()
+                ->onOneServer();
+        });
     }
 }
