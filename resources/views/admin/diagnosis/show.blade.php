@@ -14,6 +14,8 @@
 
     @include('diagnosis._form', ['prefix' => 'admin.diagnosis', 'photoRoute' => 'admin.pesanan.foto', 'isAdmin' => true, 'showFlash' => false])
 
+    @include('repairs.extra-damage-alert')
+
     @include('admin.diagnosis._quote')
 
 @endsection

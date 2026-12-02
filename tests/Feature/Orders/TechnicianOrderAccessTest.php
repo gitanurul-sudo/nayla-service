@@ -97,7 +97,9 @@ class TechnicianOrderAccessTest extends TestCase
 
         $this->assertStringContainsString('data-count="active">2<', $html);
         $this->assertStringContainsString('data-count="high">1<', $html);
-        $this->assertStringContainsString('data-count="finished">1<', $html);
+        // Slice 5B (FR-TEK-DSH-03): kartu ketiga = perbaikan teknis selesai minggu ini, bukan
+        // penugasan yang berakhir (dialihkan tidak dihitung). Diuji lengkap di RepairFlowTest.
+        $this->assertStringContainsString('data-count="finished">0<', $html);
     }
 
     // ---- AC-16, AC-51: isolasi --------------------------------------------------

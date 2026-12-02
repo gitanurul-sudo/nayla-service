@@ -56,6 +56,7 @@ class PurchaseController extends Controller
             'token' => (string) Str::uuid(),
             'today' => CarbonImmutable::now(config('orders.number_timezone'))->toDateString(),
             'maxItems' => StorePurchaseRequest::MAX_ITEMS,
+            'orderNumber' => mb_substr(trim((string) request()->query('nota', '')), 0, 30),
         ]);
     }
 
@@ -63,6 +64,7 @@ class PurchaseController extends Controller
     {
         $purchase = $purchases->record(
             $request->validated('supplier_id') !== null ? (int) $request->validated('supplier_id') : null,
+            $request->validated('order_number'),
             $request->validated('supplier_invoice'),
             $request->purchasedOn(),
             $request->items(),
@@ -77,7 +79,7 @@ class PurchaseController extends Controller
 
     public function show(Purchase $purchase): View
     {
-        $purchase->load(['supplier', 'creator:id,name', 'items.sparePart:id,name,sku']);
+        $purchase->load(['supplier', 'order:id,order_number', 'creator:id,name', 'items.sparePart:id,name,sku']);
 
         return view('admin.pembelian.show', ['purchase' => $purchase]);
     }

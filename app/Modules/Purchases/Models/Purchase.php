@@ -2,6 +2,7 @@
 
 namespace App\Modules\Purchases\Models;
 
+use App\Modules\Orders\Models\Order;
 use App\Modules\Users\Models\User;
 use App\Support\Branches\BelongsToBranch;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,7 @@ class Purchase extends Model
 
     public const NOTE_MAX = 500;
 
-    protected $fillable = ['supplier_id', 'supplier_invoice', 'purchased_on', 'total', 'note', 'created_by', 'submission_token'];
+    protected $fillable = ['supplier_id', 'order_id', 'supplier_invoice', 'purchased_on', 'total', 'note', 'created_by', 'submission_token'];
 
     /**
      * @return array<string, string>
@@ -41,6 +42,16 @@ class Purchase extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    /**
+     * Pembelian mendadak untuk satu nota (§16.9, keputusan 5B-3a).
+     *
+     * @return BelongsTo<Order, $this>
+     */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
     }
 
     /** @return HasMany<PurchaseItem, $this> */

@@ -24,6 +24,8 @@ class AssignmentService
 
     public const END_ORDER_CANCELLED = 'pesanan_dibatalkan';
 
+    public const END_REPAIR_DONE = 'perbaikan_selesai';
+
     public function assign(Order $order, User $technician, User $admin, ?string $note = null): OrderAssignment
     {
         return DB::transaction(function () use ($order, $technician, $admin, $note) {

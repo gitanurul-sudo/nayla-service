@@ -4,7 +4,7 @@ namespace App\Modules\Inventory\Enums;
 
 /**
  * Jenis mutasi stok (§14.4.3–§14.4.6). Tiap jenis mengubah saldo tersedia dan/atau saldo rusak
- * (OD-17). Pemakaian & pengembalian menyusul Slice 5B, retur supplier Slice 7.
+ * (OD-17). Pemakaian & pengembalian (Slice 5B) lewat Repairs; retur supplier Slice 7.
  */
 enum StockMovementType: string
 {
@@ -14,6 +14,9 @@ enum StockMovementType: string
     case Pembelian = 'pembelian';
     case TandaiRusak = 'tandai_rusak';
     case BuangRusak = 'buang_rusak';
+    case Pemakaian = 'pemakaian';
+    case Pengembalian = 'pengembalian';
+    case PengembalianRusak = 'pengembalian_rusak';
 
     public function label(): string
     {
@@ -24,6 +27,9 @@ enum StockMovementType: string
             self::Pembelian => 'Pembelian',
             self::TandaiRusak => 'Tandai rusak',
             self::BuangRusak => 'Buang barang rusak',
+            self::Pemakaian => 'Pemakaian',
+            self::Pengembalian => 'Pengembalian (ke stok)',
+            self::PengembalianRusak => 'Pengembalian (rusak)',
         };
     }
 
@@ -31,9 +37,9 @@ enum StockMovementType: string
     public function availableSign(): int
     {
         return match ($this) {
-            self::StokAwal, self::PenyesuaianMasuk, self::Pembelian => 1,
-            self::PenyesuaianKeluar, self::TandaiRusak => -1,
-            self::BuangRusak => 0,
+            self::StokAwal, self::PenyesuaianMasuk, self::Pembelian, self::Pengembalian => 1,
+            self::PenyesuaianKeluar, self::TandaiRusak, self::Pemakaian => -1,
+            self::BuangRusak, self::PengembalianRusak => 0,
         };
     }
 
@@ -41,7 +47,7 @@ enum StockMovementType: string
     public function damagedSign(): int
     {
         return match ($this) {
-            self::TandaiRusak => 1,
+            self::TandaiRusak, self::PengembalianRusak => 1,
             self::BuangRusak => -1,
             default => 0,
         };
@@ -49,13 +55,13 @@ enum StockMovementType: string
 
     public function requiresReason(): bool
     {
-        return ! in_array($this, [self::StokAwal, self::Pembelian], true);
+        return ! in_array($this, [self::StokAwal, self::Pembelian, self::Pemakaian], true);
     }
 
-    /** Boleh dicatat dari form stok di halaman sparepart (pembelian lewat form Pembelian). */
+    /** Boleh dicatat dari form stok di halaman sparepart (pembelian/pemakaian/pengembalian lewat alurnya). */
     public function isManual(): bool
     {
-        return $this !== self::Pembelian;
+        return ! in_array($this, [self::Pembelian, self::Pemakaian, self::Pengembalian, self::PengembalianRusak], true);
     }
 
     /** @return list<self> */

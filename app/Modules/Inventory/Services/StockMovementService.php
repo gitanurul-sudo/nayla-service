@@ -33,9 +33,7 @@ class StockMovementService
      */
     public function recordPurchase(SparePart $part, int $quantity, int $unitCost, User $admin, string $token): StockMovement
     {
-        if (DB::transactionLevel() === 0) {
-            throw new \LogicException('recordPurchase wajib dipanggil di dalam transaksi.');
-        }
+        $this->assertInTransaction();
 
         if ($unitCost < 0) {
             throw ValidationException::withMessages(['unit_cost' => 'Harga modal tidak boleh minus.']);
@@ -44,7 +42,38 @@ class StockMovementService
         return $this->apply($part, StockMovementType::Pembelian, $quantity, null, $admin, $token, $unitCost);
     }
 
-    private function apply(SparePart $part, StockMovementType $type, int $quantity, ?string $reason, User $actor, string $token, ?int $unitCost = null): StockMovement
+    /**
+     * Stok keluar karena dipakai di pesanan (§14.4.4; AT-13, AT-29, AT-30). unit_cost = snapshot
+     * harga modal terkini cabang saat dipakai. Wajib di dalam transaksi pemanggil (Repairs).
+     */
+    public function recordUsage(SparePart $part, int $quantity, string $reason, User $actor, string $token): StockMovement
+    {
+        $this->assertInTransaction();
+
+        return $this->apply($part, StockMovementType::Pemakaian, $quantity, $reason, $actor, $token);
+    }
+
+    /**
+     * Pengembalian sparepart yang batal dipakai, merujuk mutasi pemakaian awal (AT-32). Masuk ke
+     * stok tersedia, atau ke stok rusak bila barangnya rusak. Wajib di dalam transaksi pemanggil.
+     */
+    public function recordReturn(SparePart $part, int $quantity, bool $toDamaged, string $reason, int $usageMovementId, User $admin, string $token): StockMovement
+    {
+        $this->assertInTransaction();
+
+        $type = $toDamaged ? StockMovementType::PengembalianRusak : StockMovementType::Pengembalian;
+
+        return $this->apply($part, $type, $quantity, $reason, $admin, $token, null, $usageMovementId);
+    }
+
+    private function assertInTransaction(): void
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('Mutasi ini wajib dipanggil di dalam transaksi.');
+        }
+    }
+
+    private function apply(SparePart $part, StockMovementType $type, int $quantity, ?string $reason, User $actor, string $token, ?int $unitCost = null, ?int $referenceId = null): StockMovement
     {
         if ($quantity < 1) {
             throw ValidationException::withMessages(['quantity' => 'Jumlah minimal 1.']);
@@ -76,6 +105,10 @@ class StockMovementService
             throw ValidationException::withMessages(['quantity' => "Stok rusak tidak cukup. Stok rusak {$balance->damaged} pcs."]);
         }
 
+        if ($type === StockMovementType::Pemakaian) {
+            $unitCost = $balance->last_cost;
+        }
+
         $balance->forceFill(array_filter([
             'available' => $available,
             'damaged' => $damaged,
@@ -90,6 +123,7 @@ class StockMovementService
             'damaged_quantity' => $type->damagedSign() * $quantity,
             'damaged_after' => $damaged,
             'unit_cost' => $unitCost,
+            'reference_movement_id' => $referenceId,
             'reason' => $reason,
             'created_by' => $actor->getKey(),
             'submission_token' => $token,

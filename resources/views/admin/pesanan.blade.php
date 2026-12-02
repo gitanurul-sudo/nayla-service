@@ -19,6 +19,9 @@
         </a>
     </section>
 
+    {{-- Slice 5B: pesanan menunggu cek / kerusakan tambahan; data dari modul Repairs. --}}
+    @include('repairs.admin-attention')
+
     <section class="customers-card">
         <div class="customers-toolbar">
             <form method="GET" action="{{ route('admin.pesanan') }}" class="lookup-form" role="search">

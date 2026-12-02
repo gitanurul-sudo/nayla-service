@@ -185,6 +185,10 @@
         @endif
     </section>
 
+    {{-- Slice 5B: perbaikan & sparepart (Repairs) + pembelian khusus nota (Purchases), lewat view composer. --}}
+    @include('repairs.admin-panel')
+    @include('purchases.order-purchases')
+
     {{-- Slice 4: update untuk pelanggan; data dari modul Tracking lewat view composer. --}}
     @include('tracking.admin-publications')
 

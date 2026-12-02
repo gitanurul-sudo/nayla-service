@@ -7,7 +7,9 @@
     $tz = config('orders.number_timezone');
     $fmt = fn ($date) => $date->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i');
     $approvedDiagnosis = $diagnosis?->status === DiagnosisStatus::Disetujui;
-    $canSend = $approvedDiagnosis && in_array($order->service_status, [ServiceStatus::DalamPemeriksaan, ServiceStatus::MenungguPersetujuan], true);
+    $accepted = $quotes->firstWhere('status', QuoteStatus::Disetujui);
+    $canSend = $approvedDiagnosis && (in_array($order->service_status, [ServiceStatus::DalamPemeriksaan, ServiceStatus::MenungguPersetujuan], true)
+        || ($order->service_status === ServiceStatus::DalamPerbaikan && $accepted !== null));
     $pending = $quotes->firstWhere('status', QuoteStatus::Terkirim);
     $base = $pending ?? $quotes->first();
     $latest = $versions->first();
@@ -38,12 +40,12 @@
                     <input type="text" id="reject_note" name="note" maxlength="500" required placeholder="Contoh: harga terlalu mahal">
                 </div>
                 <button type="submit" class="customer-btn"
-                        onclick="return confirm('Catat pelanggan MENOLAK? Pesanan dibatalkan tanpa biaya cek.')">Pelanggan Tolak</button>
+                        onclick="return confirm('{{ $accepted ? 'Catat pelanggan MENOLAK tambahan? Perbaikan lanjut sesuai penawaran versi '.$accepted->version_number.'.' : 'Catat pelanggan MENOLAK? Pesanan dibatalkan tanpa biaya cek.' }}')">Pelanggan Tolak</button>
             </form>
         @endif
 
         @if ($canSend)
-            <p class="field-label" style="margin-top:16px">{{ $pending ? 'KIRIM VERSI BARU (harga/durasi berubah)' : 'KIRIM PENAWARAN' }}</p>
+            <p class="field-label" style="margin-top:16px">{{ $accepted ? 'KIRIM PENAWARAN REVISI (kerusakan tambahan)' : ($pending ? 'KIRIM VERSI BARU (harga/durasi berubah)' : 'KIRIM PENAWARAN') }}</p>
             <form method="POST" action="{{ route('admin.penawaran.kirim', $order) }}" target="_blank" class="lookup-form" style="flex-wrap:wrap"
                   onsubmit="setTimeout(() => window.location.reload(), 800)">
                 @csrf
@@ -59,8 +61,8 @@
                            value="{{ old('duration', $base?->duration ?? $latest?->estimated_duration) }}">
                 </div>
                 <div class="form-field" style="flex:1;min-width:220px">
-                    <label for="quote_note">Catatan untuk pelanggan (opsional)</label>
-                    <input type="text" id="quote_note" name="note" maxlength="500" value="{{ old('note') }}">
+                    <label for="quote_note">{{ $accepted ? 'Kerusakan tambahan (wajib, dikirim ke pelanggan)' : 'Catatan untuk pelanggan (opsional)' }}</label>
+                    <input type="text" id="quote_note" name="note" maxlength="500" value="{{ old('note', $extraDamageNote ?? '') }}" @required($accepted)>
                 </div>
                 <button type="submit" class="customer-btn primary"><i data-lucide="send"></i><span>Kirim via WhatsApp</span></button>
             </form>

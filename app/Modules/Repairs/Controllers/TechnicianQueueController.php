@@ -4,6 +4,7 @@ namespace App\Modules\Repairs\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Orders\Queries\TechnicianWorkload;
+use App\Modules\Repairs\Queries\RepairBoard;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -14,10 +15,11 @@ use Illuminate\Http\Request;
  */
 class TechnicianQueueController extends Controller
 {
-    public function index(Request $request, TechnicianWorkload $workload): View
+    public function index(Request $request, TechnicianWorkload $workload, RepairBoard $board): View
     {
         return view('teknisi.antrean', [
             'orders' => $workload->queue($request->user()),
+            'awaitingCheck' => $board->awaitingCheckIds(),
         ]);
     }
 }

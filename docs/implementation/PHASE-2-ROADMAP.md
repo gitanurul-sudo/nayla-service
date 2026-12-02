@@ -227,7 +227,7 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   master supplier global (OD-16), pembelian banyak baris per cabang (append-only, idempoten, kunci saldo
   urut), harga modal terkini per cabang = pembelian terakhir + snapshot `unit_cost` di mutasi (AT-27/36),
   stok rusak terpisah (OD-17). Teknisi tidak bisa membuka pembelian/supplier (AT-31).
-- **Slice 5B (berikutnya; keputusan 4a 5a 6a):** pemakaian sparepart per pesanan, pengembalian merujuk
+- **Slice 5B IMPLEMENTED, menunggu persetujuan (2 Des 2026; 4a 5a 6a + 1a 2a 3a 4a):** pemakaian sparepart per pesanan, pengembalian merujuk
   mutasi awal (Admin; ke tersedia/rusak), teknisi klik Perbaikan Selesai → Admin ubah Siap Diambil,
   kerusakan tambahan → penawaran revisi.
 - **Requirement:** FR-ADM-INV-01..11; §14.4; §16.9 (pembelian, pemakaian); §16.6 (kerusakan tambahan);

@@ -133,9 +133,11 @@ class QuoteFlowTest extends TestCase
         $this->assertSame(ServiceStatus::DalamPerbaikan, $order->fresh()->service_status);
         $this->assertSame($this->admin->id, $v2->decision->recorded_by);
 
-        // Tidak bisa diputuskan dua kali; tidak bisa kirim lagi setelah disetujui.
+        // Tidak bisa diputuskan dua kali. Setelah disetujui, kirim lagi = penawaran revisi kerusakan
+        // tambahan (Slice 5B, §16.6) yang wajib menjelaskan tambahannya di catatan.
         $this->post(route('admin.penawaran.keputusan', [$order, $v2]), ['decision' => 'tolak', 'note' => 'x'])->assertSessionHasErrors('decision');
-        $this->send($order)->assertSessionHasErrors('quote');
+        $this->send($order)->assertSessionHasErrors('note');
+        $this->assertSame(2, Quote::query()->count());
 
         $this->get(route('admin.diagnosis.show', $order))->assertOk()->assertSee('Diganti versi baru')->assertSee('Disetujui pelanggan');
         $this->get(route('admin.pesanan.show', $order))->assertOk()->assertSee('Dalam Perbaikan');

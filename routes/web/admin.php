@@ -18,6 +18,7 @@ use App\Modules\Orders\Controllers\OrderWorkflowController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Purchases\Controllers\PurchaseController;
 use App\Modules\Purchases\Controllers\SupplierController;
+use App\Modules\Repairs\Controllers\AdminRepairController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
 use App\Modules\Tracking\Controllers\AdminPublicationController;
@@ -94,6 +95,21 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
     // Slice 4 — publikasikan update untuk pelanggan (FR-PUB-08).
     Route::post('/pesanan/{order}/publikasi', [AdminPublicationController::class, 'store'])
         ->whereNumber('order')->name('pesanan.publikasi');
+
+    // Slice 5B — perbaikan: daftar perlu tindakan, pemakaian, pengembalian (khusus Admin, 4a),
+    // tandai selesai, kembalikan ke teknisi, Siap Diambil (5a).
+    Route::get('/perbaikan', [AdminRepairController::class, 'index'])
+        ->name('perbaikan');
+    Route::post('/pesanan/{order}/pemakaian', [AdminRepairController::class, 'usage'])
+        ->whereNumber('order')->name('pesanan.pemakaian');
+    Route::post('/pesanan/{order}/pemakaian/{partUsage}/kembali', [AdminRepairController::class, 'returnPart'])
+        ->whereNumber(['order', 'partUsage'])->name('pesanan.pemakaian.kembali');
+    Route::post('/pesanan/{order}/perbaikan-selesai', [AdminRepairController::class, 'complete'])
+        ->whereNumber('order')->name('pesanan.selesai');
+    Route::post('/pesanan/{order}/kembalikan-teknisi', [AdminRepairController::class, 'returnToTechnician'])
+        ->whereNumber('order')->name('pesanan.kembalikan');
+    Route::post('/pesanan/{order}/siap-diambil', [AdminRepairController::class, 'ready'])
+        ->whereNumber('order')->name('pesanan.siap-diambil');
 
     // Slice 3B — penawaran (kirim via WhatsApp) dan keputusan pelanggan dicatat Admin.
     Route::post('/pesanan/{order}/penawaran', [QuoteController::class, 'send'])

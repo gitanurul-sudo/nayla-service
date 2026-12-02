@@ -14,6 +14,9 @@
         <h2>{{ $purchase->supplier?->name ?? 'Tanpa supplier' }}</h2>
         <p class="customers-description">
             Nota supplier: {{ $purchase->supplier_invoice ?? '—' }} ·
+            @if ($purchase->order)
+                Untuk nota <a href="{{ route('admin.pesanan.show', $purchase->order) }}" data-purchase-order>{{ $purchase->order->order_number }}</a> ·
+            @endif
             Dicatat {{ $purchase->creator->name }}, {{ $purchase->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}
         </p>
     </section>

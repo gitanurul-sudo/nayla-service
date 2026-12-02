@@ -156,7 +156,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | FR-ADM-INV-01 | CRUD master sparepart | Admin | Inventory | Belum (tidak ada halaman) | Belum | `spare_parts` | AT-26 | TERBLOKIR OD-06, OD-15 |
 | FR-ADM-INV-02 | Stok awal bertahap | Admin | Inventory | Belum | Belum | `spare_parts` | AT-26 | BELUM |
 | FR-ADM-INV-03 | Catat masuk/pemakaian/retur/penyesuaian dengan qty, waktu, alasan, petugas, Order ID | Admin, Teknisi | Inventory | Belum | Belum | `stock_movements` | AT-32, AT-34 | BELUM |
-| FR-ADM-INV-04 | Stok berkurang saat komponen benar-benar dipakai | Sistem | Inventory | — | Belum | `stock_movements` | AT-13, AT-29 | BELUM |
+| FR-ADM-INV-04 | Stok berkurang saat komponen benar-benar dipakai | Sistem | Repairs → Inventory | Implemented | Slice 5B | `part_usages`, `stock_movements` | AT-13, AT-29 (`RepairFlowTest`) | IMPLEMENTED |
 | FR-ADM-INV-05 | Stok terkini tidak ikut filter tanggal; histori bisa difilter | Admin | Inventory | Dummy (ringkasan di Laporan) | Belum | `stock_movements` | AT-34 | BELUM |
 | FR-ADM-INV-06 | Peringatan stok ≤ minimum; cegah negatif & pengurangan ganda | Sistem | Inventory | Belum | Belum | `spare_parts`, `stock_movements` | AT-30, AT-33 | BELUM |
 | FR-ADM-INV-07 | Kompatibel banyak model HP (M:N) | Admin | Inventory | Belum | Belum | `spare_part_device_model`, `device_models` | rencana | TERBLOKIR OD-15 |
@@ -167,13 +167,13 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §14.4.1 (DEC-25) | Kategori Layanan & Kategori Sparepart terpisah, CRUD, nonaktifkan | Admin | Orders (layanan), Inventory (sparepart) | Kategori layanan: ada (`admin.kategori-layanan`, 3.2.2). Sparepart: belum | Kategori layanan: ada (`ServiceCategoryController`, belum commit). Sparepart: belum | `service_categories` (migration 3.2.2, belum dijalankan di dev), `spare_part_categories`* | Kategori layanan: `tests/Feature/Orders/ServiceCategoryManagementTest.php` | Kategori layanan: IMPLEMENTED 3.2.2, menunggu persetujuan final dan commit (D6, global, boleh kosong; AC-20 bagian 1; bagian 2 menunggu tabel `orders`). Kategori sparepart: TERBLOKIR OD-07, OD-15 (bagian OPEN) |
 | §14.4.2 (DEC-26, DEC-27) | Data master minimal; stok awal 0; identifikasi baterai/LCD/konektor/tombol | Admin | Inventory | Belum | Belum | `spare_parts` | AT-26 | BELUM |
 | §14.4.3 (DEC-28) | Stok masuk hanya Admin; harga modal terkini = pembelian terakhir; snapshot tidak berubah | Admin | Purchases, Inventory | Implemented | Slice 5A | `purchases`, `purchase_items`, `stock_movements`, `stock_balances.last_cost` | AT-27, AT-36 (`PurchaseFlowTest`) | IMPLEMENTED |
-| §14.4.4 (DEC-29) | Pemakaian Admin/Teknisi; bertahap; banyak item; tidak bisa minus; anti double submit | Admin, Teknisi | Repairs → Inventory | Belum | Belum | `stock_movements` | AT-28, AT-29, AT-30 | BELUM |
+| §14.4.4 (DEC-29) | Pemakaian Admin/Teknisi; bertahap; banyak item; tidak bisa minus; anti double submit | Admin, Teknisi | Repairs → Inventory | Implemented | Slice 5B | `part_usages`, `stock_movements` | AT-28, AT-29, AT-30 (`RepairFlowTest`) | IMPLEMENTED |
 | §14.4.5 (DEC-30) | Penyesuaian & pengembalian oleh Admin; transaksi baru merujuk awal; barang rusak terpisah | Admin | Inventory | Belum | Belum | `stock_movements` | AT-32 | TERBLOKIR OD-17 |
 | §14.4.6 (DEC-31) | Ledger: semua mutasi, tidak dihapus, cari per sparepart/Order ID/tanggal, pagination | Admin | Inventory | Belum | Belum | `stock_movements` | AT-34 | BELUM |
 | §14.4.7 (DEC-32) | Alert stok minimum; status Stok Habis; stok 0 tidak bisa dipilih | Admin, Teknisi | Inventory | Belum | Belum | `spare_parts` | AT-33 | BELUM |
 | §14.4.8 / §14.4.9 (DEC-33) | Hak akses inventori; teknisi tidak melihat harga modal & riwayat pembelian | Admin, Teknisi | Inventory | Belum | Belum | — | AT-31 | BELUM |
 | §16.9 | Satuan pcs; pembelian multi-item per nota | Admin | Purchases | Belum | Belum | `purchases`*, `purchase_items`* | §16.16 #10 | BELUM |
-| §16.9 | Pembelian mendadak 1 pcs dihubungkan ke Order ID | Admin | Purchases | Belum | Belum | `purchases`* (`order_id` opsional) | §16.16 #11 | BELUM |
+| §16.9 | Pembelian mendadak 1 pcs dihubungkan ke Order ID | Admin | Purchases | Implemented | Slice 5B | `purchases.order_id` | `RepairFlowTest` | IMPLEMENTED |
 | §16.9 | Retur supplier: Admin; barang retur terpisah dari stok tersedia; hasil tukar/uang kembali/ditolak | Admin | SupplierReturns | Belum | Belum | `supplier_returns`* | §16.16 #13 | TERBLOKIR OD-16, OD-17 |
 | §15.1–§15.3 (DEC-34) | Laba Kotor = harga servis final − snapshot modal terpakai; tanpa gaji/operasional; terpisah dari Pemasukan Kas | Admin | Reports | Dummy | Belum | `quotes`, `stock_movements` | AT-35, AT-37 | TERBLOKIR OD-11 |
 | §14.2.3 (DEC-16) | Pemasukan Kas Hari Ini termasuk DP; bruto vs bersih setelah refund dibedakan | Admin | Reports | Dummy | Belum | `payments` | AT-38 | BELUM |
@@ -185,12 +185,12 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 |---|---|---|---|---|---|---|---|---|
 | FR-TEK-DSH-01 | Dashboard personal berdasarkan akun login | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM — OD-22 FINAL: isolasi per role & cabang, bukan per individu (D5, D8); SPESIFIKASI 3.2.7 (kartu yang bisa dihitung) |
 | FR-TEK-DSH-02 | Empat card: Antrean Hari Ini, Perlu Diagnosis, Sedang Dikerjakan, Selesai Minggu Ini | Teknisi | Repairs | Dummy | Belum | `order_assignments`, `diagnoses` | rencana `TechnicianDashboardTest` | BELUM |
-| FR-TEK-DSH-03 | Selesai Minggu Ini = perbaikan teknis selesai, bukan pembayaran/penyerahan | Teknisi | Repairs | Dummy | Belum | kolom selesai teknis* | rencana | TERBLOKIR OD-29 |
+| FR-TEK-DSH-03 | Selesai Minggu Ini = perbaikan teknis selesai, bukan pembayaran/penyerahan | Teknisi | Repairs | Implemented | Slice 5B | `repairs.technical_done_at` | `RepairFlowTest` | IMPLEMENTED |
 | FR-TEK-DSH-04 | Hapus card Rata-rata Diagnosis | Teknisi | Repairs | Dummy* (masih ada) | — | — | rencana | BELUM (perubahan frontend wajib) |
 | FR-TEK-DSH-05 | Tepat Waktu → Menunggu Review Admin | Teknisi | Repairs | Dummy* (masih "Tepat Waktu") | Belum | `diagnoses` | rencana | BELUM |
 | FR-TEK-DSH-06 | Perlu Revisi Admin → Diagnosis Perlu Revisi | Teknisi | Repairs | Dummy* | Belum | `diagnoses` | rencana | BELUM |
 | FR-TEK-DSH-07 | Grafik diagnosis selesai mingguan dari DB | Teknisi | Repairs | Dummy | Belum | `diagnosis_versions` | rencana | BELUM |
-| FR-TEK-DSH-08 | Diagnosis selesai ≠ perbaikan teknis selesai ≠ pesanan selesai | Sistem | Repairs, Orders | — | Belum | — | rencana | TERBLOKIR OD-29 |
+| FR-TEK-DSH-08 | Diagnosis selesai ≠ perbaikan teknis selesai ≠ pesanan selesai | Sistem | Repairs, Orders | Implemented | Slice 5B | `repairs` | `RepairFlowTest` | IMPLEMENTED |
 | FR-TEK-DSH-09 | Tombol Lanjutkan membuka diagnosis/pesanan yang benar (Order ID) | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM |
 | FR-TEK-DSH-10 | Simpan & lanjutkan beberapa pekerjaan | Teknisi | Diagnosis | Dummy (localStorage) | Belum | `diagnosis_versions` | AT-06 | BELUM |
 | FR-TEK-DSH-11 | Satu sumber diagnosis; harga final oleh Admin | Sistem | Diagnosis | — | Belum | `diagnoses` | AT-07, AT-10 | BELUM |
@@ -204,7 +204,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | FR-TEK-ANT-07 | Tombol aksi mengikuti status (Buka/Lanjutkan/Perbaiki/Lihat Hasil) | Teknisi | Repairs | Dummy | Belum | — | rencana | BELUM |
 | FR-TEK-ANT-08 | Hapus Estimasi Selesai → jumlah Prioritas Tinggi | Teknisi | Repairs | Dummy* (masih "Estimasi Selesai") | Belum | `orders.priority` (CR-3.2-2) | rencana | SPESIFIKASI 3.2.7 — `orders.priority` (CR-3.2-2); perubahan frontend wajib |
 | FR-TEK-ANT-09 | Draft per pesanan tidak saling menimpa | Teknisi | Diagnosis | Dummy (localStorage satu kunci) | Belum | `diagnosis_versions` | AT-06 | BELUM |
-| FR-TEK-ANT-10 | Akses pekerjaan Perbaikan setelah persetujuan tercatat | Teknisi | Repairs | Belum | Belum | `quote_decisions` | rencana | BELUM |
+| FR-TEK-ANT-10 | Akses pekerjaan Perbaikan setelah persetujuan tercatat | Teknisi | Repairs | Implemented | Slice 5B | `quote_decisions` | `RepairFlowTest` | IMPLEMENTED |
 | FR-TEK-ANT-11 | Status antrean/diagnosis terpisah dari status servis | Sistem | Diagnosis, Orders | — | Belum | — | rencana | BELUM — status diagnosis terpisah dari status pesanan FINAL (G11b); Slice 3 |
 | FR-TEK-ANT-12 | Teknisi hanya melihat/mengubah pekerjaan yang ditugaskan; ditegakkan di backend | Teknisi | Repairs, Orders | — | Parsial (role middleware Fase 1.2) | `order_assignments` | AT-04 | SPESIFIKASI 3.2.7 — OD-22 FINAL (penugasan aktif di cabang, D5); AC-15..17 |
 
@@ -240,7 +240,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | §16.5 (APPROVAL-01) | Keputusan pelanggan dicatat Admin: keputusan, metode, waktu, akun Admin, catatan; terikat versi penawaran | Admin | Diagnosis | Belum | Belum | `quote_decisions` (+metode, catatan) | AT-20, §16.16 #3, #4 | BELUM |
 | §16.5 | `quote_approval_tokens` tidak wajib V1 | — | — | — | — | tidak dibuat | — | DIGANTIKAN v0.6 |
 | §14.2.4 / DEC-18 | Nomor alternatif per pesanan tanpa menimpa nomor utama | Admin | Orders | Belum | Belum | `orders.alt_phone` | AT-21 | SPESIFIKASI 3.2.4 — D4; G8 OPEN; AC-07 |
-| §16.6 | Kerusakan tambahan: lapor Admin → versi penawaran baru + persetujuan sebelum dikerjakan | Teknisi, Admin | Repairs, Diagnosis | Belum | Belum | `quotes` | rencana | TERBLOKIR OD-29 |
+| §16.6 | Kerusakan tambahan: lapor Admin → versi penawaran baru + persetujuan sebelum dikerjakan | Teknisi, Admin | Repairs, Diagnosis | Implemented | Slice 5B | `repair_logs`, `quotes` | `RepairFlowTest` | IMPLEMENTED |
 | §14.2.5 (DEC-19) | Teknisi perbaikan boleh berbeda; histori penugasan (sebelumnya, baru, Admin, waktu, alasan) | Admin | Orders | Belum | Belum | `order_assignments` | AT-22 | SPESIFIKASI 3.2.6 — histori di `order_assignments`; akun Teknisi bersama tidak diganti saat orang berganti (G10); AC-13 |
 | §14.2.6 (DEC-20) | Foto per tahap: penerimaan wajib; diagnosis/proses/setelah opsional; internal saja; pengunggah & waktu | Admin, Teknisi | Orders | Belum | Belum | `order_photos` (+`is_initial`) | AT-23, AT-24 | Tahap penerimaan: SPESIFIKASI 3.2.4/3.2.5 (D2, G14; foto awal tidak dihapus/diganti; O5, G14a OPEN; AC-03, AC-04, AC-48, AC-49). Tahap lain: OPEN (OD-10) |
 | §16.10 | Pembatalan setelah pengerjaan dimulai: pemeriksaan teknisi, keputusan Admin, refund manual tanpa rumus | Admin, Teknisi | Orders, Payments | Belum | Belum | `orders`, `payments` | §16.16 #14 | BELUM — aturan kondisi sparepart FINAL (G11a: uji coba ≠ penggunaan permanen; pembatalan **berdasarkan kondisi sparepart** boleh bila utuh, layak digunakan kembali, dan dapat dikembalikan; ditolak bila rusak, digunakan permanen, tidak dapat dikembalikan, atau tidak dapat digunakan kembali); O6, O7 OPEN; AC-56; Slice 5/6 |
@@ -301,7 +301,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-10 | Total penawaran bisa beda dari estimasi; pelanggan hanya lihat total resmi | Diagnosis, Tracking | `QuoteTest`, `PublicTrackingTest` | BELUM |
 | AT-11 | Token persetujuan berbasis versi | — | — | DIGANTIKAN v0.6 (§16.5) |
 | AT-12 | Penolakan membatalkan; perangkat belum kembali sampai serah terima | Diagnosis, Orders | `QuoteDecisionTest`, `HandoverTest` | BELUM |
-| AT-13 | Diagnosis tidak mengurangi stok; pemakaian mengurangi tepat sekali | Inventory | `StockMovementTest` | BELUM |
+| AT-13 | Diagnosis tidak mengurangi stok; pemakaian mengurangi tepat sekali | Inventory | `RepairFlowTest` | IMPLEMENTED |
 | AT-14 | DP sesuai tanggal diterima; refund mengurangi pembayaran bersih | Payments | `PaymentTest` | BELUM |
 | AT-15 | Belum Selesai bila belum lunas/diserahkan | Orders | `OrderCompletionTest` | BELUM |
 | AT-16 | Riwayat teknisi hanya pekerjaan teknisi login; status dibedakan | Diagnosis | `WorkHistoryTest` | BELUM — riwayat penugasan baca-saja cabang sendiri: SPESIFIKASI 3.2.7 (AC-17; isi riwayat & akses setelah penugasan berakhir = G1b OPEN); bagian diagnosis Slice 3 |
@@ -316,11 +316,11 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-25 | Klaim garansi valid gratis; stok/modal tetap dicatat | Warranties | `WarrantyClaimTest` | BELUM |
 | AT-26 | Sparepart stok 0; katalog bertahap | Inventory | `SparePartTest` | BELUM |
 | AT-27 | Pembelian menambah stok, perbarui harga modal tanpa ubah snapshot lama | Purchases | `PurchaseFlowTest` | IMPLEMENTED |
-| AT-28 | Satu order banyak sparepart; bertahap | Repairs/Inventory | `PartUsageTest` | BELUM |
-| AT-29 | Pemilihan belum mengurangi stok; Simpan Pemakaian mengurangi | Repairs/Inventory | `PartUsageTest` | BELUM |
-| AT-30 | Tolak pemakaian yang membuat stok negatif | Inventory | `StockMovementTest` | BELUM |
+| AT-28 | Satu order banyak sparepart; bertahap | Repairs/Inventory | `RepairFlowTest` | IMPLEMENTED |
+| AT-29 | Pemilihan belum mengurangi stok; Simpan Pemakaian mengurangi | Repairs/Inventory | `RepairFlowTest` | IMPLEMENTED |
+| AT-30 | Tolak pemakaian yang membuat stok negatif | Inventory | `RepairFlowTest` | IMPLEMENTED |
 | AT-31 | Teknisi lihat stok, tidak lihat harga modal & riwayat pembelian | Inventory | `InventoryAccessTest` | BELUM |
-| AT-32 | Koreksi = transaksi baru merujuk awal | Inventory | `StockCorrectionTest` | BELUM |
+| AT-32 | Koreksi = transaksi baru merujuk awal | Inventory | `RepairFlowTest` | IMPLEMENTED |
 | AT-33 | Alert minimum; Stok Habis tidak bisa dipilih | Inventory | `StockAlertTest` | BELUM |
 | AT-34 | Cari mutasi per sparepart/Order ID/tanggal; pagination | Inventory | `StockLedgerTest` | BELUM |
 | AT-35 | Laba Kotor setelah servis selesai | Reports | `GrossProfitTest` | TERBLOKIR OD-11 |

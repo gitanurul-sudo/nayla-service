@@ -4,6 +4,7 @@ namespace App\Modules\Repairs\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Orders\Queries\TechnicianWorkload;
+use App\Modules\Repairs\Queries\RepairBoard;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -16,11 +17,13 @@ use Illuminate\Http\Request;
  */
 class TechnicianDashboardController extends Controller
 {
-    public function index(Request $request, TechnicianWorkload $workload): View
+    public function index(Request $request, TechnicianWorkload $workload, RepairBoard $board): View
     {
+        // Slice 5B (FR-TEK-DSH-03): kartu ketiga = perbaikan teknis selesai minggu ini.
         return view('teknisi.dashboard', [
-            'counts' => $workload->counts($request->user()),
+            'counts' => ['finished' => $board->finishedThisWeek($request->user())] + $workload->counts($request->user()),
             'preview' => $workload->queue($request->user(), TechnicianWorkload::DASHBOARD_PREVIEW),
+            'awaitingCheck' => $board->awaitingCheckIds(),
         ]);
     }
 }

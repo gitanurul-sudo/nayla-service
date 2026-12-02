@@ -23,6 +23,8 @@ use Illuminate\Validation\ValidationException;
  * - Keputusan dicatat Admin (3a): Setuju → Dalam Perbaikan; Tolak (alasan wajib) → Dibatalkan.
  *   Keputusan selalu terikat ke satu versi penawaran.
  * - Tanpa biaya cek saat ditolak (5a).
+ * - Slice 5B (§16.6; 1a/2a): kerusakan tambahan → penawaran revisi saat Dalam Perbaikan (catatan
+ *   wajib) → Menunggu Persetujuan. Setuju → versi lama diganti; Tolak → lanjut sesuai versi lama.
  * Semua dalam satu transaksi dengan pesanan dikunci; token mencegah klik ganda.
  */
 class QuoteWorkflow
@@ -48,8 +50,16 @@ class QuoteWorkflow
 
             $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
 
-            if (! in_array($order->service_status, [ServiceStatus::DalamPemeriksaan, ServiceStatus::MenungguPersetujuan], true)) {
-                throw ValidationException::withMessages(['quote' => 'Penawaran hanya bisa dikirim saat pesanan Dalam Pemeriksaan atau Menunggu Persetujuan.']);
+            $revision = self::isRevision($order);
+
+            if (! in_array($order->service_status, [ServiceStatus::DalamPemeriksaan, ServiceStatus::MenungguPersetujuan, ServiceStatus::DalamPerbaikan], true)
+                || ($order->service_status === ServiceStatus::DalamPerbaikan && ! $revision)) {
+                throw ValidationException::withMessages(['quote' => 'Penawaran hanya bisa dikirim saat pesanan Dalam Pemeriksaan, Menunggu Persetujuan, atau revisi saat Dalam Perbaikan.']);
+            }
+
+            // Revisi kerusakan tambahan (§16.6): pelanggan wajib tahu apa yang bertambah.
+            if ($revision && ($note === null || trim($note) === '')) {
+                throw ValidationException::withMessages(['note' => 'Penawaran revisi wajib menjelaskan kerusakan tambahan di catatan.']);
             }
 
             $diagnosis = Diagnosis::query()->where('order_id', $order->getKey())->first();
@@ -81,8 +91,9 @@ class QuoteWorkflow
 
             $this->audit->record(self::AUDIT_SENT, 'order', (int) $order->getKey(), (int) $order->branch_id, $admin);
 
-            if ($order->service_status === ServiceStatus::DalamPemeriksaan) {
-                $this->status->transitionByQuote($order, ServiceStatus::MenungguPersetujuan, $admin, "Penawaran versi {$number} dikirim ({$quote->formattedTotal()}).");
+            if (in_array($order->service_status, [ServiceStatus::DalamPemeriksaan, ServiceStatus::DalamPerbaikan], true)) {
+                $label = $revision ? 'Penawaran revisi (kerusakan tambahan)' : 'Penawaran';
+                $this->status->transitionByQuote($order, ServiceStatus::MenungguPersetujuan, $admin, "{$label} versi {$number} dikirim ({$quote->formattedTotal()}).");
             }
 
             return $quote;
@@ -118,20 +129,39 @@ class QuoteWorkflow
             ])->save();
 
             $approved = $decision === QuoteDecision::SETUJU;
+            $previous = self::approvedQuote($order);
             $quote->forceFill(['status' => $approved ? QuoteStatus::Disetujui : QuoteStatus::Ditolak])->save();
+
+            // Revisi disetujui: penawaran lama yang berlaku diganti versi baru (total terbaru = berlaku).
+            if ($approved && $previous !== null) {
+                $previous->forceFill(['status' => QuoteStatus::Diganti])->save();
+            }
 
             $this->audit->record($approved ? self::AUDIT_ACCEPTED : self::AUDIT_REJECTED, 'order', (int) $order->getKey(), (int) $order->branch_id, $admin);
 
             $label = "penawaran versi {$quote->version_number} ({$quote->formattedTotal()})";
-            $this->status->transitionByQuote(
-                $order,
-                $approved ? ServiceStatus::DalamPerbaikan : ServiceStatus::Dibatalkan,
-                $admin,
-                $approved ? "Pelanggan menyetujui {$label}." : "Pelanggan menolak {$label}: {$note}",
-            );
+            [$to, $history] = match (true) {
+                $approved => [ServiceStatus::DalamPerbaikan, "Pelanggan menyetujui {$label}."],
+                // 2a: tambahan ditolak → lanjut sesuai penawaran yang sudah disetujui sebelumnya.
+                $previous !== null => [ServiceStatus::DalamPerbaikan, "Pelanggan menolak tambahan {$label}: {$note}. Lanjut sesuai penawaran versi {$previous->version_number} ({$previous->formattedTotal()})."],
+                default => [ServiceStatus::Dibatalkan, "Pelanggan menolak {$label}: {$note}"],
+            };
+            $this->status->transitionByQuote($order, $to, $admin, $history);
 
             return $quote;
         });
+    }
+
+    /** Sudah ada penawaran yang disetujui → penawaran berikutnya adalah revisi (kerusakan tambahan). */
+    public static function isRevision(Order $order): bool
+    {
+        return self::approvedQuote($order) !== null;
+    }
+
+    private static function approvedQuote(Order $order): ?Quote
+    {
+        return Quote::query()->where('order_id', $order->getKey())->where('status', QuoteStatus::Disetujui)
+            ->orderByDesc('version_number')->first();
     }
 
     /** Teks WhatsApp penawaran. Tanpa data akses perangkat atau data sensitif lain. */
@@ -140,7 +170,9 @@ class QuoteWorkflow
         $lines = [
             'Halo Kak '.$order->customer->name.',',
             '',
-            "Berikut penawaran servis Nayla Service untuk nota {$order->order_number} ({$order->device_brand} {$order->device_model}):",
+            self::isRevision($order)
+                ? "Saat perbaikan nota {$order->order_number} ({$order->device_brand} {$order->device_model}) kami menemukan kerusakan tambahan. Berikut penawaran revisinya:"
+                : "Berikut penawaran servis Nayla Service untuk nota {$order->order_number} ({$order->device_brand} {$order->device_model}):",
         ];
 
         foreach ($quote->items as $item) {

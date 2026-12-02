@@ -39,6 +39,12 @@
                     <input type="text" id="supplier_invoice" name="supplier_invoice" maxlength="100" value="{{ old('supplier_invoice') }}">
                 </div>
                 <div class="form-field">
+                    <label for="order_number">Untuk nota (opsional)</label>
+                    <input type="text" id="order_number" name="order_number" maxlength="30" value="{{ old('order_number', $orderNumber) }}" placeholder="NS01-2612-0005">
+                    <p class="form-hint">Isi bila dibeli mendadak khusus untuk satu pesanan.</p>
+                    @error('order_number') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+                <div class="form-field">
                     <label for="purchased_on">Tanggal beli <span aria-hidden="true">*</span></label>
                     <input type="date" id="purchased_on" name="purchased_on" required max="{{ $today }}" value="{{ old('purchased_on', $today) }}">
                     @error('purchased_on') <p class="field-error">{{ $message }}</p> @enderror

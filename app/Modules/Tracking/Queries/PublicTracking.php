@@ -80,11 +80,16 @@ final class PublicTracking
             ->orderBy('id')
             ->get(['id', 'service_status', 'public_note', 'created_at']);
 
-        $quote = Quote::query()
+        // Penawaran yang berlaku: yang menunggu jawaban, lalu yang disetujui; revisi yang ditolak
+        // tidak menggeser total yang sudah disetujui (Slice 5B, 2a).
+        $quotes = Quote::query()
             ->where('order_id', $order->getKey())
             ->where('status', '!=', QuoteStatus::Diganti->value)
             ->orderByDesc('version_number')
-            ->first(['id', 'total', 'duration', 'status']);
+            ->get(['id', 'total', 'duration', 'status']);
+        $quote = $quotes->firstWhere('status', QuoteStatus::Terkirim)
+            ?? $quotes->firstWhere('status', QuoteStatus::Disetujui)
+            ?? $quotes->first();
 
         return [
             'orderNumber' => $order->order_number,

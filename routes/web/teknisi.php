@@ -7,6 +7,7 @@ use App\Modules\Orders\Controllers\OrderPhotoController;
 use App\Modules\Orders\Controllers\TechnicianOrderController;
 use App\Modules\Repairs\Controllers\TechnicianDashboardController;
 use App\Modules\Repairs\Controllers\TechnicianQueueController;
+use App\Modules\Repairs\Controllers\TechnicianRepairController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -52,4 +53,13 @@ Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 
         ->whereNumber('order')->name('diagnosis.kirim');
     Route::post('/pesanan/{order}/diagnosis/foto', [DiagnosisController::class, 'photos'])
         ->whereNumber('order')->name('diagnosis.foto');
+
+    // Slice 5B — perbaikan (OD-29, §14.4.4, §16.6). Hanya penugasan aktif (404 selain itu).
+    // Sengaja tanpa Siap Diambil / pengembalian sparepart: itu aksi Admin (keputusan 4a/5a).
+    Route::post('/pesanan/{order}/pemakaian', [TechnicianRepairController::class, 'usage'])
+        ->whereNumber('order')->name('pesanan.pemakaian');
+    Route::post('/pesanan/{order}/perbaikan-selesai', [TechnicianRepairController::class, 'complete'])
+        ->whereNumber('order')->name('pesanan.selesai');
+    Route::post('/pesanan/{order}/kerusakan-tambahan', [TechnicianRepairController::class, 'extraDamage'])
+        ->whereNumber('order')->name('pesanan.kerusakan');
 });

@@ -41,6 +41,7 @@ class StorePurchaseRequest extends FormRequest
         $this->merge([
             'items' => $items,
             'supplier_invoice' => $trim($this->input('supplier_invoice')),
+            'order_number' => $trim($this->input('order_number')),
             'note' => $trim($this->input('note')),
         ]);
     }
@@ -53,6 +54,7 @@ class StorePurchaseRequest extends FormRequest
         return [
             'supplier_id' => ['nullable', 'integer'],
             'supplier_invoice' => ['nullable', 'string', 'max:100'],
+            'order_number' => ['nullable', 'string', 'max:30'],
             'purchased_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.CarbonImmutable::now(config('orders.number_timezone'))->toDateString(), 'after:2000-01-01'],
             'note' => ['nullable', 'string', 'max:'.Purchase::NOTE_MAX],
             'items' => ['required', 'array', 'min:1', 'max:'.self::MAX_ITEMS],

@@ -25,7 +25,12 @@
                     </td>
                     <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
                     <td>{{ \Illuminate\Support\Str::limit($order->complaint, 80) }}</td>
-                    <td>{{ $order->service_status->label() }}</td>
+                    <td>
+                        {{ $order->service_status->label() }}
+                        @if (in_array($order->id, $awaitingCheck ?? [], true))
+                            <br><small class="photo-badge" data-awaiting-check>Menunggu cek Admin</small>
+                        @endif
+                    </td>
                     <td>{{ $order->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</td>
                 </tr>
             @endforeach

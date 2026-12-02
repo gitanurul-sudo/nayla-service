@@ -16,7 +16,7 @@
         <h2>{{ $order->order_number }}</h2>
         <p class="customers-description">
             @if ($isActive)
-                Baca-saja. Perubahan status, penugasan, dan prioritas dilakukan oleh Admin.
+                Status, penugasan, dan prioritas diubah oleh Admin. Saat Dalam Perbaikan, catat pemakaian sparepart dan tandai selesai di bagian Perbaikan.
             @else
                 Penugasan akun ini sudah berakhir. Foto, PIN/pola, dan data pelanggan tidak ditampilkan.
             @endif
@@ -63,6 +63,11 @@
             @endif
         </dl>
     </section>
+
+    {{-- Slice 5B: panel perbaikan (modul Repairs, view composer). Hanya penugasan aktif. --}}
+    @if ($isActive)
+        @include('repairs.technician-panel')
+    @endif
 
     <section class="customers-card customer-form-card">
         <p class="field-label">PENUGASAN AKUN INI</p>

@@ -24,7 +24,7 @@
             <strong data-count="high">{{ $counts['high'] }}</strong>
         </article>
         <article class="customer-stat-card">
-            <span class="stat-label">PENUGASAN SELESAI</span>
+            <span class="stat-label">SELESAI MINGGU INI</span>
             <strong data-count="finished">{{ $counts['finished'] }}</strong>
         </article>
     </section>

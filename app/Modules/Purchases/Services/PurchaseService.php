@@ -4,6 +4,7 @@ namespace App\Modules\Purchases\Services;
 
 use App\Modules\Inventory\Models\SparePart;
 use App\Modules\Inventory\Services\StockMovementService;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Purchases\Models\Purchase;
 use App\Modules\Purchases\Models\Supplier;
 use App\Modules\Users\Models\User;
@@ -29,6 +30,7 @@ class PurchaseService
      */
     public function record(
         ?int $supplierId,
+        ?string $orderNumber,
         ?string $supplierInvoice,
         CarbonImmutable $purchasedOn,
         array $items,
@@ -42,7 +44,7 @@ class PurchaseService
 
         usort($items, fn (array $a, array $b) => $a['spare_part_id'] <=> $b['spare_part_id']);
 
-        return DB::transaction(function () use ($supplierId, $supplierInvoice, $purchasedOn, $items, $note, $admin, $token) {
+        return DB::transaction(function () use ($supplierId, $orderNumber, $supplierInvoice, $purchasedOn, $items, $note, $admin, $token) {
             $existing = Purchase::query()->where('submission_token', $token)->first();
             if ($existing !== null) {
                 return $existing;
@@ -52,6 +54,15 @@ class PurchaseService
                 throw ValidationException::withMessages(['supplier_id' => 'Supplier tidak aktif atau tidak ditemukan.']);
             }
 
+            // Nota dicari di cabang login saja (scope cabang Order).
+            $orderId = null;
+            if ($orderNumber !== null) {
+                $orderId = Order::query()->where('order_number', mb_strtoupper(trim($orderNumber)))->value('id');
+                if ($orderId === null) {
+                    throw ValidationException::withMessages(['order_number' => 'Nomor nota tidak ditemukan di cabang ini.']);
+                }
+            }
+
             $parts = SparePart::query()->active()->whereKey(array_column($items, 'spare_part_id'))->get()->keyBy('id');
             if ($parts->count() !== count($items)) {
                 throw ValidationException::withMessages(['items' => 'Ada sparepart yang nonaktif atau tidak ditemukan.']);
@@ -59,6 +70,7 @@ class PurchaseService
 
             $purchase = Purchase::query()->create([
                 'supplier_id' => $supplierId,
+                'order_id' => $orderId,
                 'supplier_invoice' => $supplierInvoice,
                 'purchased_on' => $purchasedOn->toDateString(),
                 'total' => array_sum(array_map(fn (array $item) => $item['quantity'] * $item['unit_cost'], $items)),

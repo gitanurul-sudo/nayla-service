@@ -36,6 +36,14 @@ class StatusTransitionService
     private const QUOTE_FLOW = [
         'dalam_pemeriksaan' => ['menunggu_persetujuan'],
         'menunggu_persetujuan' => ['dalam_perbaikan', 'dibatalkan'],
+        // Slice 5B (1a): penawaran revisi kerusakan tambahan menghentikan perbaikan sementara.
+        'dalam_perbaikan' => ['menunggu_persetujuan'],
+    ];
+
+    /** @var array<string, list<string>> */
+    private const REPAIR_FLOW = [
+        // Slice 5B (5a/4a): Admin mengubah ke Siap Diambil setelah teknisi menandai selesai.
+        'dalam_perbaikan' => ['siap_diambil'],
     ];
 
     public function __construct(
@@ -52,6 +60,12 @@ class StatusTransitionService
     public function transitionByQuote(Order $order, ServiceStatus $to, User $admin, ?string $note = null): Order
     {
         return $this->apply($order, $to, $admin, $note, self::QUOTE_FLOW);
+    }
+
+    /** Hanya untuk alur perbaikan (Slice 5B). Dipanggil di dalam transaksi RepairWorkflow. */
+    public function transitionByRepair(Order $order, ServiceStatus $to, User $admin, ?string $note = null): Order
+    {
+        return $this->apply($order, $to, $admin, $note, self::REPAIR_FLOW);
     }
 
     /**
@@ -91,6 +105,12 @@ class StatusTransitionService
             if ($to->isTerminal()) {
                 $this->assignments->endActive($order, $admin, AssignmentService::END_ORDER_CANCELLED);
                 $this->vault->clearFor($order, $admin);
+            }
+
+            // Siap Diambil: pekerjaan teknisi selesai → penugasan berakhir, PIN/foto tertutup untuk
+            // teknisi (G1b; keputusan 5B-4a). Nilai akses baru dikosongkan saat status terminal.
+            if ($to === ServiceStatus::SiapDiambil) {
+                $this->assignments->endActive($order, $admin, AssignmentService::END_REPAIR_DONE);
             }
 
             return $order;
