@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Saldo stok tersedia per cabang per sparepart (OD-06). Hanya diubah lewat
- * StockMovementService di bawah lockForUpdate; tidak pernah minus.
+ * Saldo stok per cabang per sparepart (OD-06): tersedia + rusak (OD-17) + harga modal terkini
+ * (last_cost, DEC-28 — rahasia Admin, AT-31). Hanya diubah lewat StockMovementService di bawah
+ * lockForUpdate; tidak pernah minus.
  */
 class StockBalance extends Model
 {
@@ -21,7 +22,7 @@ class StockBalance extends Model
      */
     protected function casts(): array
     {
-        return ['available' => 'integer'];
+        return ['available' => 'integer', 'damaged' => 'integer', 'last_cost' => 'integer'];
     }
 
     /** @return BelongsTo<SparePart, $this> */

@@ -223,6 +223,13 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   (keputusan 1c): katalog global, kategori awal, model HP, stok per cabang (stok awal + penyesuaian,
   ledger append-only, anti klik ganda), lihat stok semua cabang (baca saja). **IMPLEMENTED, menunggu
   persetujuan.** Sisa Slice 5: pembelian/harga modal, pemakaian, retur, stok rusak (OD-17), transfer.
+- **Slice 5A IMPLEMENTED, menunggu persetujuan (2 Des 2026; keputusan 1a 2b 3a):** modul Purchases —
+  master supplier global (OD-16), pembelian banyak baris per cabang (append-only, idempoten, kunci saldo
+  urut), harga modal terkini per cabang = pembelian terakhir + snapshot `unit_cost` di mutasi (AT-27/36),
+  stok rusak terpisah (OD-17). Teknisi tidak bisa membuka pembelian/supplier (AT-31).
+- **Slice 5B (berikutnya; keputusan 4a 5a 6a):** pemakaian sparepart per pesanan, pengembalian merujuk
+  mutasi awal (Admin; ke tersedia/rusak), teknisi klik Perbaikan Selesai → Admin ubah Siap Diambil,
+  kerusakan tambahan → penawaran revisi.
 - **Requirement:** FR-ADM-INV-01..11; §14.4; §16.9 (pembelian, pemakaian); §16.6 (kerusakan tambahan);
   FR-TEK-ANT-10; FR-TEK-DSH-03/08.
 - **Tabel:** `spare_parts`, `spare_part_categories`*, `device_models`, `spare_part_device_model`,

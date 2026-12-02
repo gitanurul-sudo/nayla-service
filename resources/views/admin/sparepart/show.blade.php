@@ -2,6 +2,8 @@
 
 @php($tz = config('orders.number_timezone'))
 @php($mine = $part->branchBalance?->available ?? 0)
+@php($damaged = $part->branchBalance?->damaged ?? 0)
+@php($lastCost = $part->branchBalance?->last_cost)
 
 @section('title', $part->name)
 @section('heading', 'Sparepart')
@@ -40,6 +42,11 @@
             </tbody>
         </table>
         <p class="form-hint">Stok cabang lain hanya bisa dilihat. Pindah stok antar cabang belum tersedia.</p>
+        <p class="customers-description" style="margin-top:8px">
+            Cabang ini: stok rusak <strong data-damaged>{{ $damaged }}</strong> pcs (tidak bisa dipakai) ·
+            Harga modal terakhir <strong data-last-cost>{{ $lastCost === null ? '—' : 'Rp '.number_format($lastCost, 0, ',', '.') }}</strong>
+            <small>(dari pembelian terakhir cabang ini)</small>
+        </p>
     </section>
 
     <section class="customers-card customer-form-card">
@@ -62,11 +69,12 @@
                 <input type="number" id="quantity" name="quantity" min="1" max="100000" required value="{{ old('quantity') }}">
             </div>
             <div class="form-field" style="flex:1;min-width:220px">
-                <label for="reason">Alasan (wajib untuk penyesuaian)</label>
+                <label for="reason">Alasan (wajib selain stok awal)</label>
                 <input type="text" id="reason" name="reason" maxlength="500" value="{{ old('reason') }}" placeholder="Contoh: hasil hitung ulang rak">
             </div>
             <button type="submit" class="customer-btn primary">Simpan</button>
         </form>
+        <p class="form-hint">Stok masuk dari supplier dicatat lewat <a href="{{ route('admin.pembelian.create') }}">Pembelian</a>. "Tandai rusak" memindahkan stok tersedia ke stok rusak; "Buang barang rusak" mengurangi stok rusak.</p>
     </section>
 
     <section class="customers-card customer-form-card">
@@ -75,7 +83,7 @@
             <p class="customers-description">Belum ada mutasi.</p>
         @else
             <table class="history-table">
-                <thead><tr><th>Waktu</th><th>Jenis</th><th>Jumlah</th><th>Saldo</th><th>Alasan</th><th>Oleh</th></tr></thead>
+                <thead><tr><th>Waktu</th><th>Jenis</th><th>Tersedia</th><th>Saldo</th><th>Rusak</th><th>Harga modal</th><th>Alasan</th><th>Oleh</th></tr></thead>
                 <tbody>
                     @foreach ($movements as $movement)
                         <tr>
@@ -83,6 +91,8 @@
                             <td>{{ $movement->type->label() }}</td>
                             <td>{{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}</td>
                             <td>{{ $movement->balance_after }}</td>
+                            <td>{{ $movement->damaged_quantity === 0 ? '—' : ($movement->damaged_quantity > 0 ? '+' : '').$movement->damaged_quantity.' → '.$movement->damaged_after }}</td>
+                            <td>{{ $movement->unit_cost === null ? '—' : 'Rp '.number_format($movement->unit_cost, 0, ',', '.') }}</td>
                             <td>{{ $movement->reason ?? '—' }}</td>
                             <td>{{ $movement->creator->name }}</td>
                         </tr>

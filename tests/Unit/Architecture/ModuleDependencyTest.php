@@ -37,7 +37,8 @@ class ModuleDependencyTest extends TestCase
         // Inventori Dasar: pencatat mutasi stok (users).
         'Inventory' => ['Orders', 'Users'],
         'Repairs' => ['Orders', 'Diagnosis', 'Inventory'],
-        'Purchases' => ['Inventory', 'Orders'],
+        // Slice 5A: pencatat pembelian (users); stok lewat StockMovementService.
+        'Purchases' => ['Inventory', 'Orders', 'Users'],
         'SupplierReturns' => ['Purchases', 'Inventory'],
         'Payments' => ['Orders', 'Diagnosis'],
         'Warranties' => ['Orders', 'Inventory', 'Diagnosis'],
@@ -88,6 +89,9 @@ class ModuleDependencyTest extends TestCase
         'stock_movements' => 'Inventory',
         'payments' => 'Payments',
         'order_publications' => 'Tracking',
+        'suppliers' => 'Purchases',
+        'purchases' => 'Purchases',
+        'purchase_items' => 'Purchases',
         'audit_logs' => 'Support',
         // Fondasi cabang (ADR-001 §7, OD-01): hanya app/Support yang mengakses langsung.
         'branches' => 'Support',

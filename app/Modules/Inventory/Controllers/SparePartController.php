@@ -69,7 +69,7 @@ class SparePartController extends Controller
 
     public function show(Request $request, SparePart $sparePart, CrossBranchStock $crossBranch): View
     {
-        $sparePart->load(['category:id,name', 'deviceModels:id,brand,name', 'branchBalance:id,spare_part_id,available']);
+        $sparePart->load(['category:id,name', 'deviceModels:id,brand,name', 'branchBalance:id,spare_part_id,available,damaged,last_cost']);
 
         return view('admin.sparepart.show', [
             'part' => $sparePart,
@@ -81,7 +81,7 @@ class SparePartController extends Controller
                 ->latest('created_at')->latest('id')
                 ->paginate(20),
             'canInitialize' => ! $sparePart->movements()->exists(),
-            'types' => StockMovementType::cases(),
+            'types' => StockMovementType::manualCases(),
             'token' => (string) Str::uuid(),
         ]);
     }

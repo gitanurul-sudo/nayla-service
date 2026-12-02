@@ -42,7 +42,7 @@
                     <span>Dashboard</span>
                 </a>
 
-                @php($onSparepart = request()->routeIs('admin.sparepart*', 'admin.master-sparepart*'))
+                @php($onSparepart = request()->routeIs('admin.sparepart*', 'admin.master-sparepart*', 'admin.pembelian*', 'admin.supplier*'))
                 @php($onDiagnosis = request()->routeIs('admin.diagnosis*'))
                 @php($onAudit = request()->routeIs('admin.audit'))
                 @php($onOrders = ! $onSparepart && ! $onDiagnosis && ! $onAudit)

@@ -16,6 +16,8 @@ use App\Modules\Orders\Controllers\OrderIntakeController;
 use App\Modules\Orders\Controllers\OrderPhotoController;
 use App\Modules\Orders\Controllers\OrderWorkflowController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
+use App\Modules\Purchases\Controllers\PurchaseController;
+use App\Modules\Purchases\Controllers\SupplierController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
 use App\Modules\Tracking\Controllers\AdminPublicationController;
@@ -161,6 +163,27 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->name('master-sparepart.model.store');
     Route::patch('/master-sparepart/model/{deviceModel}', [CatalogMasterController::class, 'toggleDeviceModel'])
         ->whereNumber('deviceModel')->name('master-sparepart.model.toggle');
+
+    // Slice 5A — supplier global (OD-16) & pembelian per cabang (§14.4.3). Tanpa hapus:
+    // supplier dinonaktifkan; pembelian append-only (koreksi = penyesuaian stok beralasan).
+    Route::get('/supplier', [SupplierController::class, 'index'])
+        ->name('supplier');
+    Route::post('/supplier', [SupplierController::class, 'store'])
+        ->name('supplier.store');
+    Route::get('/supplier/{supplier}/edit', [SupplierController::class, 'edit'])
+        ->whereNumber('supplier')->name('supplier.edit');
+    Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])
+        ->whereNumber('supplier')->name('supplier.update');
+    Route::patch('/supplier/{supplier}/status', [SupplierController::class, 'toggle'])
+        ->whereNumber('supplier')->name('supplier.toggle');
+    Route::get('/pembelian', [PurchaseController::class, 'index'])
+        ->name('pembelian');
+    Route::get('/pembelian/tambah', [PurchaseController::class, 'create'])
+        ->name('pembelian.create');
+    Route::post('/pembelian', [PurchaseController::class, 'store'])
+        ->name('pembelian.store');
+    Route::get('/pembelian/{purchase}', [PurchaseController::class, 'show'])
+        ->whereNumber('purchase')->name('pembelian.show');
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');

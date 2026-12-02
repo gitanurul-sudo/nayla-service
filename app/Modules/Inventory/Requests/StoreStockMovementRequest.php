@@ -20,9 +20,9 @@ class StoreStockMovementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', Rule::enum(StockMovementType::class)],
+            'type' => ['required', Rule::enum(StockMovementType::class)->only(StockMovementType::manualCases())],
             'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
-            'reason' => ['nullable', 'string', 'max:500', Rule::requiredIf(fn () => $this->input('type') !== StockMovementType::StokAwal->value)],
+            'reason' => ['nullable', 'string', 'max:500', Rule::requiredIf(fn () => StockMovementType::tryFrom((string) $this->input('type'))?->requiresReason() ?? false)],
             'submission_token' => ['required', 'uuid'],
         ];
     }
@@ -34,7 +34,8 @@ class StoreStockMovementRequest extends FormRequest
     {
         return [
             'quantity.min' => 'Jumlah minimal 1.',
-            'reason.required' => 'Alasan penyesuaian wajib diisi.',
+            'reason.required' => 'Alasan wajib diisi.',
+            'type.enum' => 'Jenis mutasi tidak valid. Stok pembelian dicatat lewat menu Pembelian.',
         ];
     }
 

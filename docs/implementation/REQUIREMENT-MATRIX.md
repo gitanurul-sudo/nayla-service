@@ -166,7 +166,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | FR-ADM-INV-11 | Sparepart terpakai tidak dihapus, dinonaktifkan; import Excel → V2 | Admin | Inventory | Belum | Belum | `spare_parts.is_active`* | rencana | BELUM |
 | §14.4.1 (DEC-25) | Kategori Layanan & Kategori Sparepart terpisah, CRUD, nonaktifkan | Admin | Orders (layanan), Inventory (sparepart) | Kategori layanan: ada (`admin.kategori-layanan`, 3.2.2). Sparepart: belum | Kategori layanan: ada (`ServiceCategoryController`, belum commit). Sparepart: belum | `service_categories` (migration 3.2.2, belum dijalankan di dev), `spare_part_categories`* | Kategori layanan: `tests/Feature/Orders/ServiceCategoryManagementTest.php` | Kategori layanan: IMPLEMENTED 3.2.2, menunggu persetujuan final dan commit (D6, global, boleh kosong; AC-20 bagian 1; bagian 2 menunggu tabel `orders`). Kategori sparepart: TERBLOKIR OD-07, OD-15 (bagian OPEN) |
 | §14.4.2 (DEC-26, DEC-27) | Data master minimal; stok awal 0; identifikasi baterai/LCD/konektor/tombol | Admin | Inventory | Belum | Belum | `spare_parts` | AT-26 | BELUM |
-| §14.4.3 (DEC-28) | Stok masuk hanya Admin; harga modal terkini = pembelian terakhir; snapshot tidak berubah | Admin | Purchases, Inventory | Belum | Belum | `purchases`*, `purchase_items`*, `stock_movements` | AT-27, AT-36 | BELUM |
+| §14.4.3 (DEC-28) | Stok masuk hanya Admin; harga modal terkini = pembelian terakhir; snapshot tidak berubah | Admin | Purchases, Inventory | Implemented | Slice 5A | `purchases`, `purchase_items`, `stock_movements`, `stock_balances.last_cost` | AT-27, AT-36 (`PurchaseFlowTest`) | IMPLEMENTED |
 | §14.4.4 (DEC-29) | Pemakaian Admin/Teknisi; bertahap; banyak item; tidak bisa minus; anti double submit | Admin, Teknisi | Repairs → Inventory | Belum | Belum | `stock_movements` | AT-28, AT-29, AT-30 | BELUM |
 | §14.4.5 (DEC-30) | Penyesuaian & pengembalian oleh Admin; transaksi baru merujuk awal; barang rusak terpisah | Admin | Inventory | Belum | Belum | `stock_movements` | AT-32 | TERBLOKIR OD-17 |
 | §14.4.6 (DEC-31) | Ledger: semua mutasi, tidak dihapus, cari per sparepart/Order ID/tanggal, pagination | Admin | Inventory | Belum | Belum | `stock_movements` | AT-34 | BELUM |
@@ -315,7 +315,7 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | AT-24 | Foto tahap lain opsional; foto internal tidak tampil publik | Orders, Tracking | `OrderPhotoTest`, `PublicTrackingTest` | TERBLOKIR OD-10 |
 | AT-25 | Klaim garansi valid gratis; stok/modal tetap dicatat | Warranties | `WarrantyClaimTest` | BELUM |
 | AT-26 | Sparepart stok 0; katalog bertahap | Inventory | `SparePartTest` | BELUM |
-| AT-27 | Pembelian menambah stok, perbarui harga modal tanpa ubah snapshot lama | Purchases | `PurchaseTest` | BELUM |
+| AT-27 | Pembelian menambah stok, perbarui harga modal tanpa ubah snapshot lama | Purchases | `PurchaseFlowTest` | IMPLEMENTED |
 | AT-28 | Satu order banyak sparepart; bertahap | Repairs/Inventory | `PartUsageTest` | BELUM |
 | AT-29 | Pemilihan belum mengurangi stok; Simpan Pemakaian mengurangi | Repairs/Inventory | `PartUsageTest` | BELUM |
 | AT-30 | Tolak pemakaian yang membuat stok negatif | Inventory | `StockMovementTest` | BELUM |

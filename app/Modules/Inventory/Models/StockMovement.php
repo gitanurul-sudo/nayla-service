@@ -16,14 +16,24 @@ class StockMovement extends Model
 
     public const UPDATED_AT = null;
 
-    protected $fillable = ['spare_part_id', 'type', 'quantity', 'balance_after', 'reason', 'created_by', 'submission_token'];
+    protected $fillable = [
+        'spare_part_id', 'type', 'quantity', 'balance_after', 'damaged_quantity', 'damaged_after',
+        'unit_cost', 'reference_movement_id', 'reason', 'created_by', 'submission_token',
+    ];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['type' => StockMovementType::class, 'quantity' => 'integer', 'balance_after' => 'integer'];
+        return [
+            'type' => StockMovementType::class,
+            'quantity' => 'integer',
+            'balance_after' => 'integer',
+            'damaged_quantity' => 'integer',
+            'damaged_after' => 'integer',
+            'unit_cost' => 'integer',
+        ];
     }
 
     protected static function booted(): void

@@ -12,54 +12,88 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Satu-satunya jalur ubah stok (SRS §2.3; §14.4.5, §14.4.6; FR-ADM-INV-02/06).
+ * Satu-satunya jalur ubah stok (SRS §2.3; §14.4.3–§14.4.6; FR-ADM-INV-02/03/06; OD-17).
  *
  * - Cabang dari konteks tepercaya (BelongsToBranch), bukan input.
- * - Saldo dikunci lockForUpdate; stok tidak boleh minus.
+ * - Saldo dikunci lockForUpdate; saldo tersedia dan saldo rusak tidak boleh minus.
  * - submission_token: klik ganda tidak mencatat dua kali (idempoten).
  * - Stok awal hanya sekali per sparepart per cabang; setelahnya pakai penyesuaian beralasan.
+ * - Pembelian memperbarui harga modal terkini cabang (DEC-28); unit_cost di mutasi = snapshot.
  */
 class StockMovementService
 {
-    public function record(SparePart $part, StockMovementType $type, int $quantity, ?string $reason, User $admin, string $token): StockMovement
+    public function record(SparePart $part, StockMovementType $type, int $quantity, ?string $reason, User $actor, string $token): StockMovement
+    {
+        return DB::transaction(fn () => $this->apply($part, $type, $quantity, $reason, $actor, $token));
+    }
+
+    /**
+     * Stok masuk dari pembelian. Wajib dipanggil di dalam transaksi pemanggil (Purchases), sehingga
+     * pembelian + seluruh mutasinya tersimpan utuh atau tidak sama sekali.
+     */
+    public function recordPurchase(SparePart $part, int $quantity, int $unitCost, User $admin, string $token): StockMovement
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('recordPurchase wajib dipanggil di dalam transaksi.');
+        }
+
+        if ($unitCost < 0) {
+            throw ValidationException::withMessages(['unit_cost' => 'Harga modal tidak boleh minus.']);
+        }
+
+        return $this->apply($part, StockMovementType::Pembelian, $quantity, null, $admin, $token, $unitCost);
+    }
+
+    private function apply(SparePart $part, StockMovementType $type, int $quantity, ?string $reason, User $actor, string $token, ?int $unitCost = null): StockMovement
     {
         if ($quantity < 1) {
             throw ValidationException::withMessages(['quantity' => 'Jumlah minimal 1.']);
         }
 
-        if ($type->requiresReason() && trim((string) $reason) === '') {
-            throw ValidationException::withMessages(['reason' => 'Alasan penyesuaian wajib diisi.']);
+        $reason = $reason !== null && trim($reason) !== '' ? trim($reason) : null;
+        if ($type->requiresReason() && $reason === null) {
+            throw ValidationException::withMessages(['reason' => 'Alasan wajib diisi.']);
         }
 
-        return DB::transaction(function () use ($part, $type, $quantity, $reason, $admin, $token) {
-            $existing = StockMovement::query()->where('submission_token', $token)->first();
-            if ($existing !== null) {
-                return $existing;
-            }
+        $existing = StockMovement::query()->where('submission_token', $token)->first();
+        if ($existing !== null) {
+            return $existing;
+        }
 
-            $balance = $this->lockBalance($part);
+        $balance = $this->lockBalance($part);
 
-            if ($type === StockMovementType::StokAwal && $part->movements()->exists()) {
-                throw ValidationException::withMessages(['type' => 'Stok awal sudah pernah dicatat di cabang ini. Gunakan penyesuaian.']);
-            }
+        if ($type === StockMovementType::StokAwal && $part->movements()->exists()) {
+            throw ValidationException::withMessages(['type' => 'Stok awal sudah pernah dicatat di cabang ini. Gunakan penyesuaian.']);
+        }
 
-            $after = $balance->available + ($type->sign() * $quantity);
-            if ($after < 0) {
-                throw ValidationException::withMessages(['quantity' => "Stok tidak cukup. Stok tersedia {$balance->available} pcs."]);
-            }
+        $available = $balance->available + ($type->availableSign() * $quantity);
+        if ($available < 0) {
+            throw ValidationException::withMessages(['quantity' => "Stok tidak cukup. Stok tersedia {$balance->available} pcs."]);
+        }
 
-            $balance->forceFill(['available' => $after])->save();
+        $damaged = $balance->damaged + ($type->damagedSign() * $quantity);
+        if ($damaged < 0) {
+            throw ValidationException::withMessages(['quantity' => "Stok rusak tidak cukup. Stok rusak {$balance->damaged} pcs."]);
+        }
 
-            return StockMovement::query()->create([
-                'spare_part_id' => $part->getKey(),
-                'type' => $type,
-                'quantity' => $type->sign() * $quantity,
-                'balance_after' => $after,
-                'reason' => $reason !== null && trim($reason) !== '' ? trim($reason) : null,
-                'created_by' => $admin->getKey(),
-                'submission_token' => $token,
-            ]);
-        });
+        $balance->forceFill(array_filter([
+            'available' => $available,
+            'damaged' => $damaged,
+            'last_cost' => $type === StockMovementType::Pembelian ? $unitCost : null,
+        ], fn ($value) => $value !== null))->save();
+
+        return StockMovement::query()->create([
+            'spare_part_id' => $part->getKey(),
+            'type' => $type,
+            'quantity' => $type->availableSign() * $quantity,
+            'balance_after' => $available,
+            'damaged_quantity' => $type->damagedSign() * $quantity,
+            'damaged_after' => $damaged,
+            'unit_cost' => $unitCost,
+            'reason' => $reason,
+            'created_by' => $actor->getKey(),
+            'submission_token' => $token,
+        ]);
     }
 
     private function lockBalance(SparePart $part): StockBalance
@@ -71,7 +105,8 @@ class StockMovementService
         }
 
         try {
-            return StockBalance::query()->create(['spare_part_id' => $part->getKey()]);
+            // Savepoint: bentrok unik tidak membatalkan transaksi luar (mis. pembelian banyak item).
+            return DB::transaction(fn () => StockBalance::query()->create(['spare_part_id' => $part->getKey()]));
         } catch (UniqueConstraintViolationException) {
             return StockBalance::query()->where('spare_part_id', $part->getKey())->lockForUpdate()->firstOrFail();
         }

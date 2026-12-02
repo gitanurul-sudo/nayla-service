@@ -14,6 +14,8 @@
             </p>
         </div>
         <div style="display:flex;gap:8px">
+            <a href="{{ route('admin.pembelian') }}" class="customer-btn ghost"><i data-lucide="shopping-cart"></i><span>Pembelian</span></a>
+            <a href="{{ route('admin.supplier') }}" class="customer-btn ghost"><i data-lucide="truck"></i><span>Supplier</span></a>
             <a href="{{ route('admin.master-sparepart') }}" class="customer-btn ghost"><i data-lucide="tags"></i><span>Kategori & Model HP</span></a>
             <a href="{{ route('admin.sparepart.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Tambah Sparepart</span></a>
         </div>
