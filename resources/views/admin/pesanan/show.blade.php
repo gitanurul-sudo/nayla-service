@@ -185,6 +185,9 @@
         @endif
     </section>
 
+    {{-- Slice 4: update untuk pelanggan; data dari modul Tracking lewat view composer. --}}
+    @include('tracking.admin-publications')
+
     {{-- FOTO: awal vs tambahan dibedakan (D2, G14, AC-49) --}}
     <section class="customers-card customer-form-card">
         <p class="field-label">FOTO PENERIMAAN ({{ $order->photos->count() }}/{{ \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS }})</p>

@@ -65,6 +65,13 @@ class BranchIsolationArchitectureTest extends TestCase
         // Wajib melihat SEMUA cabang termasuk nonaktif agar foto cabang nonaktif tidak terhapus;
         // hanya membaca photo_path, tidak menampilkan data. SystemBranchContext tidak cocok
         // (hanya cabang aktif). Diuji di Tests\Feature\Security\FollowUpHardeningTest.
+        // Slice 4 (2 Des 2026, keputusan 1a/5a): cek status publik tanpa login. Cabang diambil dari
+        // kode di nomor nota dan wajib aktif; pesanan dibatasi branch_id cabang itu; lolos hanya bila
+        // 4 digit WA cocok. Data minimal. Diuji di Tests\Feature\Tracking\PublicTrackingTest.
+        'app/Modules/Tracking/Queries/PublicTracking.php' => [
+            'reason' => 'Pelanggan cek status pesanan lewat nomor nota + 4 digit WA di cabang pemilik nota.',
+            'branch_scoped' => true,
+        ],
         'app/Modules/Consultations/Console/PruneOrphanConsultationPhotosCommand.php' => [
             'reason' => 'Cek keberadaan path foto konsultasi di semua cabang sebelum menghapus file yatim.',
             'branch_scoped' => true,

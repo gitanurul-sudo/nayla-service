@@ -2,10 +2,12 @@
 
 use App\Modules\Consultations\ConsultationsServiceProvider;
 use App\Modules\Orders\OrdersServiceProvider;
+use App\Modules\Tracking\TrackingServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
     AppServiceProvider::class,
     OrdersServiceProvider::class,
     ConsultationsServiceProvider::class,
+    TrackingServiceProvider::class,
 ];

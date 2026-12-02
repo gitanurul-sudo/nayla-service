@@ -3,6 +3,8 @@
 use App\Http\Controllers\customer\homeController;
 use App\Modules\Consultations\ConsultationsServiceProvider;
 use App\Modules\Consultations\Controllers\PublicConsultationController;
+use App\Modules\Tracking\Controllers\PublicTrackingController;
+use App\Modules\Tracking\TrackingServiceProvider;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +45,15 @@ Route::get('/customer/konsultasi', '\\'.RedirectController::class)
 
 Route::redirect('/customer/status', '/#cek-status')
     ->name('customer.status');
+
+// Cek status pesanan (Slice 4): nomor nota + 4 digit WA, throttle 10/menit/IP (IP tidak disimpan).
+Route::post('/customer/status/cek', [PublicTrackingController::class, 'lookup'])
+    ->middleware('throttle:'.TrackingServiceProvider::RATE_LIMITER)
+    ->name('customer.status.cek');
+Route::get('/customer/status/hasil', [PublicTrackingController::class, 'show'])
+    ->name('customer.status.hasil');
+Route::post('/customer/status/keluar', [PublicTrackingController::class, 'forget'])
+    ->name('customer.status.keluar');
 
 // Memproses formulir konsultasi
 // Throttle 5 kiriman / 10 menit / IP + honeypot di request (§9.3, Slice 2).

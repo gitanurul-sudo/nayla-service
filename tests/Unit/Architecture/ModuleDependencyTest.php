@@ -33,7 +33,7 @@ class ModuleDependencyTest extends TestCase
         'Consultations' => ['Users'],
         'Orders' => ['Customers', 'Users'],
         'Diagnosis' => ['Orders', 'Users', 'Inventory'],
-        'Tracking' => ['Orders', 'Diagnosis'],
+        'Tracking' => ['Orders', 'Diagnosis', 'Users'],
         // Inventori Dasar: pencatat mutasi stok (users).
         'Inventory' => ['Orders', 'Users'],
         'Repairs' => ['Orders', 'Diagnosis', 'Inventory'],

@@ -64,9 +64,9 @@ persetujuan final dan commit; 3.2.3–3.2.8 baru berupa spesifikasi.
 | FR-PUB-04 | Admin melihat data persis sesuai kiriman, termasuk foto & waktu | Admin | Consultations | Dummy (localStorage) | Belum | `consultations` + file privat | AT-01 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
 | FR-PUB-05 | Admin menghubungi via WhatsApp di luar sistem | Admin | Consultations | Dummy | Belum | — | §16.16 #6 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
 | FR-PUB-06 | Konsultasi tidak otomatis menjadi pelanggan/pesanan | Sistem | Consultations | — | Belum | — | AT-01 | IMPLEMENTED (Slice 2, `ConsultationFlowTest`) |
-| FR-PUB-07 | Tracking dengan nomor nota tanpa login | Pelanggan | Tracking | Dummy (localStorage) | Belum | `orders`, `order_publications` | rencana `PublicTrackingTest` | BELUM (lihat OD-32) |
-| FR-PUB-08 | Tracking hanya menampilkan yang sudah dipublikasikan | Pelanggan | Tracking | Dummy | Belum | `order_publications` | AT-08 | BELUM |
-| FR-PUB-09 | Pelanggan hanya melihat total penawaran; modal/biaya internal/kredensial tersembunyi | Pelanggan | Tracking, Diagnosis | Dummy | Belum | `quotes` | AT-10 | BELUM |
+| FR-PUB-07 | Tracking dengan nomor nota tanpa login (+ 4 digit WA, CR OD-32) | Pelanggan | Tracking | Implemented | Slice 4 | `orders`, `order_publications` | `PublicTrackingTest` | IMPLEMENTED |
+| FR-PUB-08 | Tracking hanya menampilkan yang sudah dipublikasikan | Pelanggan | Tracking | Implemented | Slice 4 | `order_publications` | AT-08 (`PublicTrackingTest`) | IMPLEMENTED |
+| FR-PUB-09 | Pelanggan hanya melihat total penawaran; modal/biaya internal/kredensial tersembunyi | Pelanggan | Tracking, Diagnosis | Implemented | Slice 4 | `quotes` | AT-10 (`PublicTrackingTest`) | IMPLEMENTED |
 | FR-PUB-10 | Persetujuan via token unik | Pelanggan | — | Dummy (tombol setuju/tolak masih ada — OD-33) | — | ~~`quote_approval_tokens`~~ | ~~AT-11~~ | DIGANTIKAN v0.6 (§16.5, APPROVAL-01) |
 | FR-PUB-11 | Diam/tidak merespons bukan persetujuan | Sistem | Diagnosis | — | Belum | `quote_decisions` | §16.5 | BELUM |
 | FR-PUB-12 | Penolakan membatalkan pesanan; pengembalian perangkat dicatat terpisah | Admin | Diagnosis, Orders | Belum | Belum | `quote_decisions`, `device_handovers` | AT-12 | BELUM |

@@ -165,8 +165,9 @@ class StaffBranchContextTest extends TestCase
         // + 2 route foto & hubungi konsultasi (Slice 2)
         // + 12 route sparepart, stok, data master (Inventori Dasar)
         // + 15 route diagnosis (Slice 3A) + 2 route penawaran (Slice 3B)
-        // + 1 route audit log (follow-up; update-status kini redirect, tetap dihitung).
-        $this->assertSame(69, $checked, 'Seluruh 69 route staf harus diperiksa.');
+        // + 1 route audit log (follow-up; update-status kini redirect, tetap dihitung)
+        // + 1 route publikasi update pelanggan (Slice 4).
+        $this->assertSame(70, $checked, 'Seluruh 70 route staf harus diperiksa.');
     }
 
     public function test_branch_from_request_input_is_never_used(): void

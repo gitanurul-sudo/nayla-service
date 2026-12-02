@@ -18,6 +18,7 @@ use App\Modules\Orders\Controllers\OrderWorkflowController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
+use App\Modules\Tracking\Controllers\AdminPublicationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -87,6 +88,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('order')->name('diagnosis.revisi');
     Route::post('/pesanan/{order}/diagnosis/foto', [AdminDiagnosisController::class, 'photos'])
         ->whereNumber('order')->name('diagnosis.foto');
+
+    // Slice 4 — publikasikan update untuk pelanggan (FR-PUB-08).
+    Route::post('/pesanan/{order}/publikasi', [AdminPublicationController::class, 'store'])
+        ->whereNumber('order')->name('pesanan.publikasi');
 
     // Slice 3B — penawaran (kirim via WhatsApp) dan keputusan pelanggan dicatat Admin.
     Route::post('/pesanan/{order}/penawaran', [QuoteController::class, 'send'])

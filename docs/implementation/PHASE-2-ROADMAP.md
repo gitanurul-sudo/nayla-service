@@ -208,6 +208,10 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **Pemblokir:** OD-13, OD-23, OD-26 (+ OD-10 foto diagnosis).
 
 ### 2.5 — Slice 4: Transisi status, publikasi, tracking pelanggan
+- **IMPLEMENTED, menunggu persetujuan (2 Des 2026):** `order_publications` (Admin klik Publikasikan +
+  catatan publik; pelanggan hanya melihat yang dipublikasikan), cek status nomor nota + 4 digit WA
+  (OD-32 CR), data minimal, total penawaran terakhir, nama + alamat toko (OD-05), tombol setuju/tolak
+  dihapus (OD-33), throttle 10/menit/IP. Transisi `dalam_perbaikan → siap_diambil` dkk tetap Slice 5/6.
 - **Requirement:** §7.1, §7.3, FR-ADM-STS-01, 06, 08; FR-PUB-07..09; §9.1 (StatusTransitionService).
 - **Tabel:** `order_publications` (+ penggunaan `order_status_histories`).
 - **Test:** `StatusTransitionTest` (transisi sah/tidak sah), AT-08, AT-10, AT-24 (foto tidak publik),

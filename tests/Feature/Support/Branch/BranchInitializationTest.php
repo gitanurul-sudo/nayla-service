@@ -23,7 +23,9 @@ class BranchInitializationTest extends TestCase
     {
         $columns = collect(Schema::getColumns('branches'))->keyBy('name');
 
-        $this->assertSame(['id', 'code', 'name', 'is_active', 'created_at', 'updated_at'], $columns->keys()->all());
+        $this->assertSame(['id', 'code', 'name', 'address', 'is_active', 'created_at', 'updated_at'], $columns->keys()->all());
+        // Slice 4 (OD-05): alamat toko opsional untuk halaman cek status.
+        $this->assertTrue($columns['address']['nullable']);
         $this->assertFalse($columns['code']['nullable']);
         $this->assertFalse($columns['name']['nullable']);
         $this->assertFalse($columns['is_active']['nullable']);

@@ -5,6 +5,7 @@ use App\Modules\Authentication\StaffHome;
 use App\Modules\Users\Console\CreateStaffUserCommand;
 use App\Modules\Users\Console\ResetStaffPasswordCommand;
 use App\Support\Branches\Console\CreateBranchCommand;
+use App\Support\Branches\Console\SetBranchAddressCommand;
 use App\Support\Branches\Middleware\EnsureStaffBranch;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         CreateStaffUserCommand::class,
         ResetStaffPasswordCommand::class,
         CreateBranchCommand::class,
+        SetBranchAddressCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
