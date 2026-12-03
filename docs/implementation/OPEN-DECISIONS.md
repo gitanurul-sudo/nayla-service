@@ -79,7 +79,7 @@ pesanan yang sebagian masih OPEN.
 | ID | Status | Tipe | Pertanyaan | Sumber | Memblokir | Rekomendasi |
 |---|---|---|---|---|---|---|
 | OD-24 | DECIDED (3 Des 2026) | TECH | Ubah `.env` `SESSION_DRIVER=database` (SRS §2.2; tabel `sessions` sudah ada). Queue sudah `database`. | §2.2 | Tidak memblokir | Diterapkan di Slice 11A (`.env` lokal; `.env.example` sudah `database`). |
-| OD-27 | OPEN | TECH | Hosting, lokasi backup terenkripsi, jadwal, otomasi, prosedur restore (30 harian, 12 bulanan). | §16.14, §16.19 | Fase deployment | — |
+| OD-27 | FINAL sebagian | TECH | **FINAL (3 Des 2026, Slice 11B):** backup terenkripsi `BACKUP_KEY` (terpisah dari `APP_KEY`, disimpan di luar server), harian 02:00 WIB, retensi 30 harian + 12 bulanan, prosedur restore (BACKUP-RESTORE.md). **OPEN:** hosting & salinan luar server. | §16.14, §16.19 | Fase deployment | — |
 
 ## D. Keputusan FINAL
 

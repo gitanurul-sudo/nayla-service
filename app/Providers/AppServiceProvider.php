@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Support\Branches\OwnerBranchContext;
 use App\Support\Branches\PublicBranchContext;
 use App\Support\Branches\SystemBranchContext;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,15 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::createAssetPathsUsing(function ($path, $secure) {
             return '/'.ltrim($path, '/');
+        });
+
+        // Slice 11B: backup harian terenkripsi (butuh cron schedule:run di server, OD-27).
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('nayla:backup')
+                ->dailyAt((string) config('backup.schedule_at'))
+                ->timezone('Asia/Jakarta')
+                ->withoutOverlapping()
+                ->onOneServer();
         });
     }
 }

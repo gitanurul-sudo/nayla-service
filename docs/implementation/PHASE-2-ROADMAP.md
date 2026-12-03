@@ -303,8 +303,12 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   (`pragmarx/google2fa` + `bacon/bacon-qr-code`, QR scan; kode anti-replay; 8 kode cadangan sekali pakai
   disimpan sebagai HMAC terenkripsi, tampil sekali; `nayla:two-factor-reset` untuk HP hilang);
   `SESSION_DRIVER=database`; header keamanan dasar (`SecurityHeaders`). CSP ketat = follow-up.
-- **11B (berikutnya):** uji transaksi bersamaan (nota, stok, pembayaran), update `laravel/framework`
-  (composer audit), prosedur backup/restore.
+- **11B (selesai, 3 Des 2026; keputusan 1a 2a 3a 4a):** `laravel/framework` 12.75 + symfony 7.4.25
+  (composer audit bersih); uji transaksi bersamaan sungguhan (2 proses PHP: nomor nota, stok terakhir,
+  stok pertama, pelunasan, terima transfer) — menemukan & memperbaiki: pembayaran/retur supplier/versi
+  penawaran membaca snapshot lama (kunci kini lebih dulu + baca terkunci), deadlock nomor pertama periode
+  (nota, konsultasi) dan saldo stok pertama (kunci baris induk dulu); `nayla:backup` / `nayla:backup-restore`
+  / `nayla:backup-key` (lihat BACKUP-RESTORE.md).
 
 ---
 

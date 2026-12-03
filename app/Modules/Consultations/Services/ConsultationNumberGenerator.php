@@ -30,12 +30,14 @@ class ConsultationNumberGenerator
         }
 
         $period = ($at ?? Carbon::now())->copy()->setTimezone(config('consultations.timezone'))->format('ym');
+        // Slice 11B: kunci baris cabang dulu (antrean per cabang) agar kode pertama periode baru yang
+        // dibuat bersamaan tidak deadlock di gap lock (lihat OrderNumberGenerator).
+        $code = Branch::query()->whereKey($this->branches->forWrite())->lockForUpdate()->firstOrFail()->code;
+
         $sequence = $this->lockSequence($period);
 
         $sequence->last_number++;
         $sequence->save();
-
-        $code = Branch::query()->findOrFail($this->branches->forWrite())->code;
 
         return sprintf('KS-%s-%s-%s', $code, $period, str_pad((string) $sequence->last_number, 4, '0', STR_PAD_LEFT));
     }

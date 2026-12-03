@@ -166,6 +166,10 @@ class StockMovementService
 
     private function lockBalance(SparePart $part): StockBalance
     {
+        // Slice 11B: kunci baris sparepart (selalu ada) dulu. Bila saldo cabang belum ada, dua mutasi
+        // pertama yang bersamaan sama-sama memegang gap lock lalu saling menunggu saat insert (deadlock).
+        SparePart::query()->whereKey($part->getKey())->lockForUpdate()->first();
+
         $balance = StockBalance::query()->where('spare_part_id', $part->getKey())->lockForUpdate()->first();
 
         if ($balance !== null) {

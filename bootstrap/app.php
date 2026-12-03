@@ -5,6 +5,9 @@ use App\Modules\Authentication\Middleware\EnsureUserHasRole;
 use App\Modules\Authentication\StaffHome;
 use App\Modules\Users\Console\CreateStaffUserCommand;
 use App\Modules\Users\Console\ResetStaffPasswordCommand;
+use App\Support\Backup\Console\BackupCommand;
+use App\Support\Backup\Console\BackupKeyCommand;
+use App\Support\Backup\Console\BackupRestoreCommand;
 use App\Support\Branches\Console\ActivateBranchCommand;
 use App\Support\Branches\Console\CreateBranchCommand;
 use App\Support\Branches\Console\SetBranchAddressCommand;
@@ -28,6 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
         SetBranchAddressCommand::class,
         ActivateBranchCommand::class,
         ResetTwoFactorCommand::class,
+        BackupCommand::class,
+        BackupKeyCommand::class,
+        BackupRestoreCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {
         // Slice 11A: header keamanan dasar di semua respons.

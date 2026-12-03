@@ -31,12 +31,15 @@ class OrderNumberGenerator
         }
 
         $period = $this->period($at ?? Carbon::now());
+
+        // Slice 11B: kunci baris cabang (selalu ada) lebih dulu sebagai antrean per cabang. Tanpa ini,
+        // nota pertama periode baru yang disimpan bersamaan saling menunggu di gap lock lalu deadlock.
+        $code = Branch::query()->whereKey($this->branches->forWrite())->lockForUpdate()->firstOrFail()->code;
+
         $sequence = $this->lockSequence($period);
 
         $sequence->last_number++;
         $sequence->save();
-
-        $code = Branch::query()->findOrFail($this->branches->forWrite())->code;
 
         return sprintf('%s-%s-%s', $code, $period, str_pad((string) $sequence->last_number, 4, '0', STR_PAD_LEFT));
     }

@@ -43,12 +43,13 @@ class QuoteWorkflow
     public function send(Order $order, int $total, string $duration, ?string $note, string $token, User $admin): Quote
     {
         return DB::transaction(function () use ($order, $total, $duration, $note, $token, $admin) {
+            // Kunci dulu sebelum baca apa pun (Slice 11B; lihat PaymentService).
+            $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
             $existing = Quote::query()->where('submission_token', $token)->first();
             if ($existing !== null) {
                 return $existing;
             }
-
-            $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
 
             $revision = self::isRevision($order);
 
@@ -72,7 +73,7 @@ class QuoteWorkflow
             Quote::query()->where('order_id', $order->getKey())->where('status', QuoteStatus::Terkirim)
                 ->update(['status' => QuoteStatus::Diganti->value, 'updated_at' => now()]);
 
-            $number = (int) Quote::query()->where('order_id', $order->getKey())->max('version_number') + 1;
+            $number = (int) Quote::query()->where('order_id', $order->getKey())->sharedLock()->max('version_number') + 1;
 
             $quote = new Quote;
             $quote->forceFill([

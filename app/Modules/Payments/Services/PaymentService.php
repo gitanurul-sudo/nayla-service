@@ -51,13 +51,17 @@ class PaymentService
         }
 
         return DB::transaction(function () use ($order, $type, $method, $amount, $paidAt, $note, $admin, $token) {
+            // Kunci DULU sebelum baca apa pun (Slice 11B): di MySQL REPEATABLE READ, baca biasa pertama
+            // membuat snapshot; bila terjadi sebelum kunci, pembayaran proses lain tidak terlihat.
+            $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
             $existing = Payment::query()->where('submission_token', $token)->first();
             if ($existing !== null) {
                 return $existing;
             }
 
-            $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
-            $summary = $this->billing->summary($order);
+            // Baca terkunci = selalu data ter-commit terbaru, aman walau dipanggil di transaksi luar.
+            $summary = $this->billing->summary($order, Payment::query()->sharedLock());
 
             if ($type === PaymentType::Pembayaran) {
                 if ($order->service_status === ServiceStatus::Selesai) {

@@ -101,13 +101,15 @@ class SupplierReturnService
         self::assertNotFuture($resolvedOn, 'resolved_on');
 
         return DB::transaction(function () use ($return, $result, $quantity, $amount, $note, $resolvedOn, $admin, $token) {
+            // Kunci dulu, lalu jumlahkan dengan baca terkunci (Slice 11B; lihat PaymentService).
+            $return = SupplierReturn::query()->whereKey($return->getKey())->lockForUpdate()->firstOrFail();
+
             $existing = SupplierReturnOutcome::query()->where('submission_token', $token)->first();
             if ($existing !== null) {
                 return $existing;
             }
 
-            $return = SupplierReturn::query()->whereKey($return->getKey())->lockForUpdate()->firstOrFail();
-            $pending = $return->quantity - (int) $return->outcomes()->sum('quantity');
+            $pending = $return->quantity - (int) $return->outcomes()->sharedLock()->sum('quantity');
 
             if ($quantity > $pending) {
                 throw ValidationException::withMessages(['quantity' => "Melebihi sisa retur yang menunggu jawaban ({$pending} pcs)."]);
