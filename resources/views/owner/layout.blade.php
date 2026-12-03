@@ -56,6 +56,11 @@
                     <i data-lucide="store" class="nav-icon"></i>
                     <span>Cabang</span>
                 </a>
+                @php($onSecurity = request()->routeIs('owner.keamanan*'))
+                <a href="{{ route('owner.keamanan') }}" @class(['nav-item', 'active' => $onSecurity]) @if ($onSecurity) aria-current="page" @endif>
+                    <i data-lucide="shield-ellipsis" class="nav-icon"></i>
+                    <span>Keamanan</span>
+                </a>
                 <a href="{{ route('password.change') }}" class="nav-item">
                     <i data-lucide="key-round" class="nav-icon"></i>
                     <span>Ganti Password</span>

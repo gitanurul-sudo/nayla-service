@@ -49,6 +49,8 @@ class User extends Authenticatable implements HasStaffBranch, OverseesAllBranche
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -63,6 +65,10 @@ class User extends Authenticatable implements HasStaffBranch, OverseesAllBranche
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',
             'branch_id' => 'integer',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_step' => 'integer',
         ];
     }
 
@@ -85,6 +91,17 @@ class User extends Authenticatable implements HasStaffBranch, OverseesAllBranche
         $branchId = $this->getAttribute('branch_id');
 
         return $branchId === null ? null : (int) $branchId;
+    }
+
+    /** Slice 11A (keputusan 2a): hanya Owner yang wajib 2FA. */
+    public function requiresTwoFactor(): bool
+    {
+        return $this->role === Role::Owner;
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
     public function hasRole(Role ...$roles): bool

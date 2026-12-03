@@ -1250,3 +1250,117 @@
 .bc-address {
     min-height: 35px;
 }
+
+/* ==========================================
+   2FA: kode cadangan (dipakai auth & owner)
+========================================== */
+.recovery-box {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba(237, 174, 80, .35);
+    border-radius: 12px;
+    background: rgba(237, 174, 80, .05);
+    margin: 14px 0;
+}
+
+.recovery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recovery-grid code {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #0f1210;
+    color: #f5f3ef;
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.recovery-box .copy-btn {
+    justify-self: start;
+}
+
+.recovery-notes {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding-left: 18px;
+    color: #a9a59f;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.recovery-notes strong {
+    color: #f5f3ef;
+}
+
+.security-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.security-grid > * { min-width: 0; }
+
+.security-list {
+    display: grid;
+    margin: 0 0 12px;
+}
+
+.security-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #232424;
+}
+
+.security-list dt { color: #85817d; font-size: 13px; }
+.security-list dd { margin: 0; color: #f5f3f0; font-size: 13px; font-weight: 700; }
+
+.security-text {
+    margin-bottom: 14px;
+    color: #a9a59f;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.security-form {
+    display: grid;
+    gap: 8px;
+    max-width: 360px;
+}
+
+.security-form label { color: #85817d; font-size: 12px; font-weight: 600; }
+
+.security-form input {
+    padding: 10px 12px;
+    border: 1px solid #393a3a;
+    border-radius: 8px;
+    background: #111212;
+    color: #f5f3f0;
+    outline: none;
+}
+
+.security-form input:focus { border-color: #dda955; }
+.security-form .customer-btn { justify-self: start; margin-top: 4px; }
+
+@media (max-width: 900px) {
+    .security-grid { grid-template-columns: 1fr; }
+}
+
+.security-body {
+    padding: 4px 20px 20px;
+}
+
+.security-list > div:last-child { border-bottom: 0; }

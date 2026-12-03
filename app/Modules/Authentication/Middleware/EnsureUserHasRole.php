@@ -39,6 +39,11 @@ class EnsureUserHasRole
             return redirect()->route('password.change');
         }
 
+        // Slice 11A: Owner wajib memasang 2FA sebelum memakai sistem.
+        if ($user->requiresTwoFactor() && ! $user->hasTwoFactorEnabled()) {
+            return redirect()->route('two-factor.setup');
+        }
+
         $allowed = array_filter(array_map(fn (string $role) => Role::tryFrom($role), $roles));
 
         abort_unless($user->hasRole(...$allowed), Response::HTTP_FORBIDDEN);

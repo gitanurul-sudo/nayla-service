@@ -299,6 +299,12 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - Uji role isolation, versi penawaran, pencegahan duplikat, stok, pembayaran, snapshot historis
   (§12 Tahap 7); uji transaksi bersamaan; audit keamanan §16.15; prosedur backup/restore §16.14
   (OD-27); OD-24 session driver.
+- **11A (selesai, 3 Des 2026; keputusan 1b 2a 3a 4a 5a):** 2FA TOTP wajib untuk Owner
+  (`pragmarx/google2fa` + `bacon/bacon-qr-code`, QR scan; kode anti-replay; 8 kode cadangan sekali pakai
+  disimpan sebagai HMAC terenkripsi, tampil sekali; `nayla:two-factor-reset` untuk HP hilang);
+  `SESSION_DRIVER=database`; header keamanan dasar (`SecurityHeaders`). CSP ketat = follow-up.
+- **11B (berikutnya):** uji transaksi bersamaan (nota, stok, pembayaran), update `laravel/framework`
+  (composer audit), prosedur backup/restore.
 
 ---
 

@@ -67,7 +67,26 @@ class UserFactory extends Factory
     /** Slice 10: Owner tidak terikat cabang. */
     public function owner(): static
     {
-        return $this->state(fn () => ['role' => Role::Owner, 'branch_id' => null]);
+        return $this->state(fn () => [
+            'role' => Role::Owner,
+            'branch_id' => null,
+            // Slice 11A: Owner wajib 2FA; default factory sudah terpasang (pakai withoutTwoFactor()).
+            'two_factor_secret' => self::TWO_FACTOR_TEST_SECRET,
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
+    /** Secret TOTP tetap untuk test (base32, 32 karakter). */
+    public const TWO_FACTOR_TEST_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+
+    public function withoutTwoFactor(): static
+    {
+        return $this->state(fn () => [
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+            'two_factor_last_step' => null,
+        ]);
     }
 
     public function teknisi(): static

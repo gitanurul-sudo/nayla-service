@@ -2,6 +2,7 @@
 
 namespace App\Modules\Authentication\Requests;
 
+use App\Modules\Users\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -52,9 +53,12 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Cek email + password TANPA langsung login (Slice 11A: Owner dengan 2FA masih harus
+     * memasukkan kode). Login dilakukan controller.
+     *
      * @throws ValidationException
      */
-    public function authenticate(): void
+    public function authenticate(): User
     {
         $this->ensureIsNotRateLimited();
 
@@ -64,7 +68,9 @@ class LoginRequest extends FormRequest
             'is_active' => true,
         ];
 
-        if (! Auth::attempt($credentials)) {
+        $guard = Auth::guard('web');
+
+        if (! $guard->validate($credentials)) {
             RateLimiter::hit($this->throttleKey(), self::DECAY_SECONDS);
 
             throw ValidationException::withMessages([
@@ -73,6 +79,11 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        /** @var User $user */
+        $user = $guard->getLastAttempted();
+
+        return $user;
     }
 
     /**

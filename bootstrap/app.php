@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Authentication\Console\ResetTwoFactorCommand;
 use App\Modules\Authentication\Middleware\EnsureUserHasRole;
 use App\Modules\Authentication\StaffHome;
 use App\Modules\Users\Console\CreateStaffUserCommand;
@@ -8,6 +9,7 @@ use App\Support\Branches\Console\ActivateBranchCommand;
 use App\Support\Branches\Console\CreateBranchCommand;
 use App\Support\Branches\Console\SetBranchAddressCommand;
 use App\Support\Branches\Middleware\EnsureStaffBranch;
+use App\Support\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,8 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
         CreateBranchCommand::class,
         SetBranchAddressCommand::class,
         ActivateBranchCommand::class,
+        ResetTwoFactorCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {
+        // Slice 11A: header keamanan dasar di semua respons.
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
             // Cabang staf (ADR-001 §7.3 A); dipasang setelah auth, auth.session, role:*.

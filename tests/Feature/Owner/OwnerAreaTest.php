@@ -10,7 +10,9 @@ use App\Support\Branches\Branch;
 use App\Support\Branches\Exceptions\CrossBranchWriteRejected;
 use App\Support\Branches\Exceptions\StaffBranchUnavailable;
 use App\Support\Branches\OwnerBranchContext;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 /**
@@ -50,7 +52,10 @@ class OwnerAreaTest extends TestCase
 
     public function test_owner_logs_in_to_overview_of_all_branches(): void
     {
+        // Slice 11A: Owner lolos password -> wajib kode 2FA dulu.
         $this->post(route('login.attempt'), ['email' => $this->owner->email, 'password' => 'password'])
+            ->assertRedirect(route('two-factor.challenge'));
+        $this->post(route('two-factor.verify'), ['code' => (new Google2FA)->getCurrentOtp(UserFactory::TWO_FACTOR_TEST_SECRET)])
             ->assertRedirect(route('owner.dashboard'));
 
         $this->get(route('owner.dashboard', ['periode' => 'hari_ini']))->assertOk()

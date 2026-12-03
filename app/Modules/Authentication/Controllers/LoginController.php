@@ -22,10 +22,22 @@ class LoginController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+        $user = $request->authenticate();
 
         // Mencegah session fixation.
         $request->session()->regenerate();
+
+        // Slice 11A: password benar belum cukup bila 2FA aktif; login baru terjadi setelah kode benar.
+        if ($user->hasTwoFactorEnabled()) {
+            $request->session()->put(TwoFactorChallengeController::SESSION_KEY, [
+                'id' => (int) $user->getKey(),
+                'at' => now()->getTimestamp(),
+            ]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
+        Auth::guard('web')->login($user);
 
         $intended = $request->session()->pull('url.intended');
 

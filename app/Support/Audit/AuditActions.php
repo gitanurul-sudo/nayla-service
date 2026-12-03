@@ -42,6 +42,10 @@ final class AuditActions
         'account.password_changed' => 'Password diganti pemilik akun',
         'account.activated' => 'Akun diaktifkan',
         'account.deactivated' => 'Akun dinonaktifkan',
+        'account.two_factor_enabled' => '2FA dipasang',
+        'account.two_factor_recovery_used' => 'Masuk memakai kode cadangan 2FA',
+        'account.two_factor_codes_regenerated' => 'Kode cadangan 2FA dibuat ulang',
+        'account.two_factor_reset' => '2FA dimatikan lewat artisan',
     ];
 
     /** @var array<string, string> */

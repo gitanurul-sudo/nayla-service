@@ -358,3 +358,130 @@ a { text-decoration: none; color: inherit; }
     .auth-side { min-height: auto; padding: 24px 20px 40px; }
     .auth-card { max-width: 100%; }
 }
+/* ==========================================
+   2FA: kode cadangan (dipakai auth & owner)
+========================================== */
+.recovery-box {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba(237, 174, 80, .35);
+    border-radius: 12px;
+    background: rgba(237, 174, 80, .05);
+    margin: 14px 0;
+}
+
+.recovery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recovery-grid code {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #0f1210;
+    color: #f5f3ef;
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.recovery-box .copy-btn {
+    justify-self: start;
+}
+
+.recovery-notes {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding-left: 18px;
+    color: #a9a59f;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.recovery-notes strong {
+    color: #f5f3ef;
+}
+
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid rgba(237, 174, 80, .4);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.copy-btn svg { width: 14px; height: 14px; }
+
+.twofa-steps {
+    display: grid;
+    gap: 6px;
+    margin: 6px 0 16px;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.twofa-steps strong { color: var(--text); }
+
+.twofa-qr {
+    display: grid;
+    place-items: center;
+    width: 216px;
+    height: 216px;
+    margin: 0 auto 12px;
+    padding: 8px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.twofa-qr svg { width: 200px; height: 200px; display: block; }
+
+.twofa-manual {
+    margin-bottom: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.twofa-manual summary { cursor: pointer; }
+
+.twofa-manual code {
+    display: block;
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    word-break: break-all;
+    user-select: all;
+}
+
+.otp-input {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: 18px !important;
+    letter-spacing: 6px;
+}
+
+.twofa-links {
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+}

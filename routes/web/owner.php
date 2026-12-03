@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Authentication\Controllers\TwoFactorSettingsController;
 use App\Modules\Reports\Controllers\OwnerController;
 use App\Modules\Users\Controllers\Owner\StoreAccountController;
 use App\Modules\Users\Controllers\Owner\StoreBranchController;
@@ -28,4 +29,9 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/cabang', [StoreBranchController::class, 'index'])->name('cabang');
     Route::patch('/cabang/{branch}/alamat', [StoreBranchController::class, 'address'])->whereNumber('branch')->name('cabang.alamat');
     Route::patch('/cabang/{branch}/status', [StoreBranchController::class, 'status'])->whereNumber('branch')->name('cabang.status');
+
+    // Slice 11A: keamanan akun Owner (2FA, kode cadangan).
+    Route::get('/keamanan', [TwoFactorSettingsController::class, 'show'])->name('keamanan');
+    Route::post('/keamanan/kode-cadangan', [TwoFactorSettingsController::class, 'regenerate'])
+        ->middleware('throttle:5,1')->name('keamanan.kode');
 });
