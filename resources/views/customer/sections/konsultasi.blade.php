@@ -284,7 +284,7 @@
         </section>
 
     </main>
-    <script>
+    <script @nonce>
 document.addEventListener('DOMContentLoaded', function () {
 
     const menuToggle = document.getElementById('menuToggle');

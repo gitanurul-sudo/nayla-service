@@ -4,11 +4,17 @@ import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+    // CSP: alamat IPv4 agar server dev bisa diizinkan di CSP (alamat IPv6 [::1] tidak bisa ditulis di CSP).
+    server: {
+        host: '127.0.0.1',
+    },
     plugins: [
         laravel({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                // CSP: pengganti onclick/onsubmit (data-confirm, data-print)
+                'resources/js/csp-actions.js',
 
                 // Halaman login staff
                 'resources/css/auth.css',

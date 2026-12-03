@@ -30,10 +30,11 @@
         .toolbar button { padding: 8px 16px; font: inherit; cursor: pointer; }
         @media print { body { padding: 0; } .toolbar { display: none; } tr { break-inside: avoid; } }
     </style>
+    @vite('resources/js/csp-actions.js')
 </head>
 <body>
     <div class="toolbar">
-        <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button type="button" data-print>Cetak / Simpan PDF</button>
     </div>
 
     <header>

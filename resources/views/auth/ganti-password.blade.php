@@ -10,7 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite('resources/css/auth.css')
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ asset('vendor/lucide/lucide-0.468.0.min.js') }}" defer></script>
+    @vite('resources/js/csp-actions.js')
 </head>
 <body>
     <main class="auth-layout">
@@ -90,7 +91,7 @@
         </section>
     </main>
 
-    <script>
+    <script @nonce>
     document.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) lucide.createIcons();
         else window.addEventListener('load', () => window.lucide && lucide.createIcons(), { once: true });

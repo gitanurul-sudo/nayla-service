@@ -26,10 +26,10 @@
     </table>
     <button type="button" class="customer-btn ghost small" data-usage-add style="margin-top:8px"><i data-lucide="plus"></i><span>Tambah baris</span></button>
     <button type="submit" class="customer-btn primary" style="margin-top:8px" data-usage-submit
-            onclick="return confirm('Simpan pemakaian? Stok cabang langsung dikurangi.')">Simpan Pemakaian</button>
+            data-confirm="Simpan pemakaian? Stok cabang langsung dikurangi.">Simpan Pemakaian</button>
     <p class="form-hint">★ = kebutuhan dari diagnosis. Stok berkurang saat disimpan. Salah catat? Minta Admin mencatat pengembalian.</p>
 </form>
-<script>
+<script @nonce>
     (() => {
         const form = document.currentScript.previousElementSibling;
         const body = form.querySelector('[data-usage-rows]');

@@ -6,6 +6,7 @@ use App\Support\Branches\OwnerBranchContext;
 use App\Support\Branches\PublicBranchContext;
 use App\Support\Branches\SystemBranchContext;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         Vite::createAssetPathsUsing(function ($path, $secure) {
             return '/'.ltrim($path, '/');
         });
+
+        // CSP (follow-up 11A): `<script @nonce>` -> nonce="..." per request (lihat SecurityHeaders).
+        Blade::directive('nonce', fn () => '<?php echo \'nonce="\'.e((string) \Illuminate\Support\Facades\Vite::cspNonce()).\'"\'; ?>');
 
         // Slice 11B: backup harian terenkripsi (butuh cron schedule:run di server, OD-27).
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

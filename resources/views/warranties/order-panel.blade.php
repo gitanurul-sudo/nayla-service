@@ -43,7 +43,7 @@
                 <p class="customers-description" style="margin-top:12px">Putuskan setelah teknisi memeriksa dan diagnosis disetujui. Valid → gratis (tagihan Rp 0), stok & modal sparepart tetap dicatat. Tidak valid → lanjut penawaran berbayar biasa atau batalkan.</p>
                 <div class="lookup-form" style="flex-wrap:wrap">
                     <form method="POST" action="{{ route('admin.pesanan.klaim-garansi', $order) }}"
-                          onsubmit="return confirm('Klaim valid? Pesanan lanjut Dalam Perbaikan dengan tagihan Rp 0.')">
+                          data-confirm="Klaim valid? Pesanan lanjut Dalam Perbaikan dengan tagihan Rp 0.">
                         @csrf
                         <input type="hidden" name="decision" value="valid">
                         <button type="submit" class="customer-btn primary" @disabled($order->service_status !== ServiceStatus::DalamPemeriksaan)>Klaim Valid (Gratis)</button>

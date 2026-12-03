@@ -14,7 +14,7 @@
     <li>Simpan di tempat aman (catatan terkunci / kertas di rumah), bukan di HP yang sama.</li>
     <li>Kode ini <strong>tidak bisa dilihat lagi</strong> setelah halaman ditutup.</li>
 </ul>
-<script>
+<script @nonce>
 document.querySelector('[data-copy-recovery]')?.addEventListener('click', async (event) => {
     const label = event.currentTarget.querySelector('span');
     const text = [...document.querySelectorAll('[data-recovery-codes] code')].map((el) => el.textContent.trim()).join('\n');

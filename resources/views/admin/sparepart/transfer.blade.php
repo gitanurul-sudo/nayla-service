@@ -45,7 +45,7 @@
                                 <td>{{ $transfer->note ?? '—' }}</td>
                                 <td>
                                     <form method="POST" action="{{ route('admin.transfer-stok.terima', $transfer->id) }}"
-                                          onsubmit="return confirm('Barang sudah sampai dan jumlahnya sesuai? Stok cabang ini akan ditambah.')">
+                                          data-confirm="Barang sudah sampai dan jumlahnya sesuai? Stok cabang ini akan ditambah.">
                                         @csrf
                                         <button type="submit" class="customer-btn primary small">Terima</button>
                                     </form>

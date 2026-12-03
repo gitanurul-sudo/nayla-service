@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ asset('vendor/lucide/lucide-0.468.0.min.js') }}" defer></script>
 
     <style>
         :root {
@@ -199,6 +199,7 @@
             }
         }
     </style>
+    @vite('resources/js/csp-actions.js')
 </head>
 
 <body>
@@ -273,7 +274,7 @@
         </div>
     </main>
 
-    <script>
+    <script @nonce>
         document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) {
                 lucide.createIcons();

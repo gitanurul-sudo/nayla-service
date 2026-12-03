@@ -28,7 +28,7 @@
                 @csrf
                 <input type="hidden" name="decision" value="setuju">
                 <button type="submit" class="customer-btn primary"
-                        onclick="return confirm('Catat pelanggan SETUJU {{ $pending->formattedTotal() }}? Status pesanan menjadi Dalam Perbaikan.')">
+                        data-confirm="Catat pelanggan SETUJU {{ $pending->formattedTotal() }}? Status pesanan menjadi Dalam Perbaikan.">
                     <i data-lucide="check"></i><span>Pelanggan Setuju</span>
                 </button>
             </form>
@@ -40,14 +40,14 @@
                     <input type="text" id="reject_note" name="note" maxlength="500" required placeholder="Contoh: harga terlalu mahal">
                 </div>
                 <button type="submit" class="customer-btn"
-                        onclick="return confirm('{{ $accepted ? 'Catat pelanggan MENOLAK tambahan? Perbaikan lanjut sesuai penawaran versi '.$accepted->version_number.'.' : 'Catat pelanggan MENOLAK? Pesanan dibatalkan tanpa biaya cek.' }}')">Pelanggan Tolak</button>
+                        data-confirm="{{ $accepted ? 'Catat pelanggan MENOLAK tambahan? Perbaikan lanjut sesuai penawaran versi '.$accepted->version_number.'.' : 'Catat pelanggan MENOLAK? Pesanan dibatalkan tanpa biaya cek.' }}">Pelanggan Tolak</button>
             </form>
         @endif
 
         @if ($canSend)
             <p class="field-label" style="margin-top:16px">{{ $accepted ? 'KIRIM PENAWARAN REVISI (kerusakan tambahan)' : ($pending ? 'KIRIM VERSI BARU (harga/durasi berubah)' : 'KIRIM PENAWARAN') }}</p>
             <form method="POST" action="{{ route('admin.penawaran.kirim', $order) }}" target="_blank" class="lookup-form" style="flex-wrap:wrap"
-                  onsubmit="setTimeout(() => window.location.reload(), 800)">
+                  data-reload-after="800">
                 @csrf
                 <input type="hidden" name="submission_token" value="{{ $quoteToken }}">
                 <div class="form-field">

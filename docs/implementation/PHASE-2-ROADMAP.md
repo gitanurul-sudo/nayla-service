@@ -309,6 +309,11 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
   penawaran membaca snapshot lama (kunci kini lebih dulu + baca terkunci), deadlock nomor pertama periode
   (nota, konsultasi) dan saldo stok pertama (kunci baris induk dulu); `nayla:backup` / `nayla:backup-restore`
   / `nayla:backup-key` (lihat BACKUP-RESTORE.md).
+- **CSP (selesai, 3 Des 2026; keputusan 1a 2a 3a 4a):** `Content-Security-Policy` ketat untuk script
+  (`'self'` + nonce per request lewat `<script @nonce>`, tanpa `unsafe-inline`/`unsafe-eval`); lucide
+  0.468.0 di-host sendiri (`public/vendor/lucide`); 15 handler `onclick/onsubmit` diganti `data-confirm` /
+  `data-print` / `data-reload-after` (`resources/js/csp-actions.js`); style inline tetap diizinkan;
+  `form-action` mengizinkan wa.me. Dijaga `CspArchitectureTest` + `ContentSecurityPolicyTest`.
 
 ---
 

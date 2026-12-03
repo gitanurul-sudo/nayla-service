@@ -89,8 +89,8 @@ class RouteRegressionTest extends TestCase
         $this->assertNotSame('pilih-akses', $response->original->name());
         $this->assertSame(['GET', 'HEAD'], Route::getRoutes()->match(request()->create('/'))->methods());
 
-        // Konten sama persis dengan /beranda (abaikan token CSRF).
-        $strip = fn (string $html) => preg_replace('/(csrf-token" content="|name="_token" value=")[^"]+/', '$1', $html);
+        // Konten sama persis dengan /beranda (abaikan token CSRF dan nonce CSP yang berubah tiap request).
+        $strip = fn (string $html) => preg_replace('/(csrf-token" content="|name="_token" value="|nonce=")[^"]+/', '$1', $html);
         $this->assertSame($strip($this->get('/beranda')->getContent()), $strip($response->getContent()));
     }
 

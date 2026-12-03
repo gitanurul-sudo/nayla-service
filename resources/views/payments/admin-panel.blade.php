@@ -91,7 +91,7 @@
         <details style="margin-top:12px">
             <summary class="field-label" style="cursor:pointer">CATAT REFUND</summary>
             <form method="POST" action="{{ route('admin.pesanan.refund', $order) }}" class="lookup-form" style="flex-wrap:wrap;margin-top:8px"
-                  onsubmit="return confirm('Catat refund? Pembayaran bersih berkurang.')">
+                  data-confirm="Catat refund? Pembayaran bersih berkurang.">
                 @csrf
                 <input type="hidden" name="submission_token" value="{{ $refundToken }}">
                 <div class="form-field">
@@ -131,7 +131,7 @@
             <p class="customers-description" data-handover-blocked>Belum lunas. Catat pembayaran sisa {{ $rp($billing['remaining']) }} dulu sebelum HP diserahkan.</p>
         @else
             <form method="POST" action="{{ route('admin.pesanan.serah-terima', $order) }}" class="lookup-form" style="flex-wrap:wrap"
-                  onsubmit="return confirm('{{ $status === ServiceStatus::SiapDiambil ? 'Catat serah terima? Pesanan menjadi Selesai dan PIN/pola dihapus.' : 'Catat HP sudah dikembalikan ke pelanggan?' }}')">
+                  data-confirm="{{ $status === ServiceStatus::SiapDiambil ? 'Catat serah terima? Pesanan menjadi Selesai dan PIN/pola dihapus.' : 'Catat HP sudah dikembalikan ke pelanggan?' }}">
                 @csrf
                 <div class="form-field">
                     <label for="receiver_name">Nama penerima</label>

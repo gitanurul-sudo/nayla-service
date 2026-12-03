@@ -22,7 +22,7 @@
             <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:8px 0 4px">
                 <form method="POST" action="{{ route('admin.pesanan.siap-diambil', $order) }}">
                     @csrf
-                    <button type="submit" class="customer-btn primary" onclick="return confirm('Ubah status ke Siap Diambil? Penugasan teknisi berakhir.')">
+                    <button type="submit" class="customer-btn primary" data-confirm="Ubah status ke Siap Diambil? Penugasan teknisi berakhir.">
                         <i data-lucide="package-check"></i><span>Siap Diambil</span>
                     </button>
                 </form>

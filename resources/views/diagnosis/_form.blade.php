@@ -138,7 +138,7 @@
                 @else
                     <button type="submit" class="customer-btn">Simpan Draft</button>
                     <button type="submit" class="customer-btn primary" formaction="{{ route($prefix.'.kirim', $order) }}"
-                            onclick="return confirm('Kirim diagnosis ke Admin? Setelah dikirim, Teknisi tidak bisa mengubah sampai Admin meminta revisi.')">
+                            data-confirm="Kirim diagnosis ke Admin? Setelah dikirim, Teknisi tidak bisa mengubah sampai Admin meminta revisi.">
                         Kirim ke Admin
                     </button>
                     <small class="form-hint" data-autosave-state>Tersimpan otomatis tiap 30 detik bila ada perubahan.</small>
@@ -241,7 +241,7 @@
     </template>
 
     @push('scripts')
-        <script>
+        <script @nonce>
         (function () {
             const form = document.getElementById('diagnosisForm');
             if (!form) return;

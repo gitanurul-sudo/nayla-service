@@ -43,7 +43,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.querySelector('[data-copy-password]')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const label = button.querySelector('span');

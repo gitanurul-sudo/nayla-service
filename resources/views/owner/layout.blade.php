@@ -18,7 +18,8 @@
         'resources/css/admin-pesanan-form.css',
         'resources/css/owner.css'
     ])
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ asset('vendor/lucide/lucide-0.468.0.min.js') }}" defer></script>
+    @vite('resources/js/csp-actions.js')
 </head>
 
 <body>
@@ -106,7 +107,7 @@
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');

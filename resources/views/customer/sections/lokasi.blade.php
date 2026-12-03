@@ -102,7 +102,7 @@
         </section>
 
     </main>
-    <script>
+    <script @nonce>
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
 

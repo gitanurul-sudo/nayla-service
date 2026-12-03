@@ -272,7 +272,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('intakeForm');
     if (!form) return;

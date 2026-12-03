@@ -13,7 +13,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/admin-dashboard.css', 'resources/css/admin-konsultasi.css'])
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ asset('vendor/lucide/lucide-0.468.0.min.js') }}" defer></script>
+    @vite('resources/js/csp-actions.js')
 </head>
 <body>
 <div class="admin-layout">
@@ -169,7 +170,7 @@
     </div>
 </div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', () => {
     const icons = () => { if (window.lucide) window.lucide.createIcons(); };
     if (window.lucide) icons(); else window.addEventListener('load', icons, { once: true });

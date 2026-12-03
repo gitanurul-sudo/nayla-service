@@ -13,6 +13,7 @@
         rel="stylesheet">
 
     @vite('resources/css/customer-layanan.css')
+    @vite('resources/js/csp-actions.js')
 </head>
 
 <body>
@@ -365,7 +366,7 @@
     </main>
     </div>
 
-    <script>
+    <script @nonce>
         document.addEventListener('DOMContentLoaded', function() {
 
             // NAVBAR MOBILE

@@ -69,12 +69,12 @@
                                     </div>
                                     <div class="account-actions">
                                         <form method="POST" action="{{ route('owner.akun.reset', $account) }}"
-                                              onsubmit="return confirm('Reset password {{ $account->email }}?\nPassword lama langsung tidak berlaku dan sesi yang terbuka berakhir.')">
+                                              data-confirm="Reset password {{ $account->email }}?&#10;Password lama langsung tidak berlaku dan sesi yang terbuka berakhir.">
                                             @csrf
                                             <button type="submit" class="customer-btn small"><i data-lucide="key-round"></i><span>Reset password</span></button>
                                         </form>
                                         <form method="POST" action="{{ route('owner.akun.status', $account) }}"
-                                              onsubmit="return confirm('{{ $account->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ $account->email }}?')">
+                                              data-confirm="{{ $account->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ $account->email }}?">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="active" value="{{ $account->is_active ? 0 : 1 }}">

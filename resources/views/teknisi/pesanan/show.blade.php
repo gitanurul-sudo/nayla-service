@@ -112,7 +112,7 @@
 
 @if ($hasSecret)
 @push('scripts')
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', function () {
     const button = document.getElementById('revealAccess');
     if (!button) return;

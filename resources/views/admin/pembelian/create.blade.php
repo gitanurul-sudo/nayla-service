@@ -86,7 +86,7 @@
         </form>
     </section>
 
-    <script>
+    <script @nonce>
         (() => {
             const form = document.getElementById('purchase-form');
             const body = document.getElementById('purchase-rows');

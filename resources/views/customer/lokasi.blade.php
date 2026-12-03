@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite('resources/css/customer-lokasi.css')
+    @vite('resources/js/csp-actions.js')
 </head>
 <body>
 
@@ -171,7 +172,7 @@
 
 </div>
 
-<script>
+<script @nonce>
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
 

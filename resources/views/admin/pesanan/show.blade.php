@@ -149,7 +149,7 @@
         @foreach ($nextStatuses as $next)
             @if ($next === \App\Modules\Orders\Enums\ServiceStatus::Dibatalkan)
                 <form method="POST" action="{{ route('admin.pesanan.status', $order) }}" class="lookup-form" style="margin-top:14px"
-                      onsubmit="return confirm('Batalkan pesanan ini? Penugasan ditutup dan PIN dikosongkan.');">
+                      data-confirm="Batalkan pesanan ini? Penugasan ditutup dan PIN dikosongkan.">
                     @csrf
                     <input type="hidden" name="status" value="{{ $next->value }}">
                     <div class="form-field">
@@ -299,7 +299,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', function () {
     const button = document.getElementById('revealAccess');
     if (!button) return;

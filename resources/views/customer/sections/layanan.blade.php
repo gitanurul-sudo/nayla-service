@@ -303,7 +303,7 @@
     </main>
     </div>
 
-    <script>
+    <script @nonce>
         document.addEventListener('DOMContentLoaded', function() {
 
             // NAVBAR MOBILE

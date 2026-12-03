@@ -19,6 +19,7 @@
     'resources/css/customer-konsultasi.css',
     'resources/css/customer-status.css'
 ])
+    @vite('resources/js/csp-actions.js')
 </head>
 
 <body>
@@ -260,7 +261,7 @@
 
 </div>
 
-<script>
+<script @nonce>
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
 
@@ -282,7 +283,7 @@
     });
 </script>
 
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', function () {
 
     const navLinks = document.querySelectorAll(
