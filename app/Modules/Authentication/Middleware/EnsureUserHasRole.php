@@ -34,6 +34,11 @@ class EnsureUserHasRole
                 ->withErrors(['email' => 'Akun Anda tidak aktif. Hubungi Admin.']);
         }
 
+        // Slice 10B: password sementara dari Owner wajib diganti sebelum memakai sistem.
+        if ($user->must_change_password) {
+            return redirect()->route('password.change');
+        }
+
         $allowed = array_filter(array_map(fn (string $role) => Role::tryFrom($role), $roles));
 
         abort_unless($user->hasRole(...$allowed), Response::HTTP_FORBIDDEN);

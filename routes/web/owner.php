@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Reports\Controllers\OwnerController;
+use App\Modules\Users\Controllers\Owner\StoreAccountController;
+use App\Modules\Users\Controllers\Owner\StoreBranchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,4 +17,15 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('dashboard');
     Route::get('/dashboard/ekspor', [OwnerController::class, 'export'])->name('ekspor');
     Route::get('/audit-log', [OwnerController::class, 'audit'])->name('audit');
+
+    // Slice 10B: akun toko & toko.
+    Route::get('/akun', [StoreAccountController::class, 'index'])->name('akun');
+    Route::post('/akun', [StoreAccountController::class, 'store'])->name('akun.store');
+    Route::post('/akun/{account}/reset-password', [StoreAccountController::class, 'resetPassword'])
+        ->whereNumber('account')->name('akun.reset');
+    Route::patch('/akun/{account}/status', [StoreAccountController::class, 'status'])
+        ->whereNumber('account')->name('akun.status');
+    Route::get('/cabang', [StoreBranchController::class, 'index'])->name('cabang');
+    Route::patch('/cabang/{branch}/alamat', [StoreBranchController::class, 'address'])->whereNumber('branch')->name('cabang.alamat');
+    Route::patch('/cabang/{branch}/status', [StoreBranchController::class, 'status'])->whereNumber('branch')->name('cabang.status');
 });

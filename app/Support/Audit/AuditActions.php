@@ -36,6 +36,12 @@ final class AuditActions
         'report.inventory_exported' => 'Laporan inventori diekspor (CSV)',
         'branch.activated' => 'Cabang diaktifkan',
         'branch.deactivated' => 'Cabang dinonaktifkan',
+        'branch.address_updated' => 'Alamat cabang diubah',
+        'account.created' => 'Akun toko dibuat',
+        'account.password_reset' => 'Password akun di-reset Owner',
+        'account.password_changed' => 'Password diganti pemilik akun',
+        'account.activated' => 'Akun diaktifkan',
+        'account.deactivated' => 'Akun dinonaktifkan',
     ];
 
     /** @var array<string, string> */
@@ -50,6 +56,7 @@ final class AuditActions
         'stock_transfer' => 'Transfer stok',
         'report' => 'Laporan',
         'branch' => 'Cabang',
+        'account' => 'Akun',
     ];
 
     public static function label(string $action): string

@@ -5,6 +5,7 @@
     use App\Modules\Payments\Models\Payment;
 
     $rp = fn (int $value) => ($value < 0 ? '−' : '').Payment::rupiah(abs($value));
+    $cashBase = max(0, $total['cash']);
 @endphp
 
 @section('title', 'Ringkasan Cabang')
@@ -12,58 +13,118 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
+    <header class="owner-head">
         <div>
-            <p class="eyebrow">SEMUA CABANG · BACA SAJA</p>
+            <span class="owner-kicker">SEMUA CABANG · BACA SAJA</span>
             <h2>Ringkasan Cabang</h2>
+            <p>Kinerja seluruh toko dalam satu layar. Angka tiap toko dihitung sama persis dengan laporan Admin toko itu.</p>
         </div>
-        <a href="{{ route('owner.ekspor', $period->query()) }}" class="customer-btn ghost">
-            <i data-lucide="download"></i>
-            <span>Ekspor CSV</span>
-        </a>
-    </section>
+        <div class="owner-actions">
+            <a href="{{ route('owner.ekspor', $period->query()) }}" class="customer-btn">
+                <i data-lucide="download"></i>
+                <span>Ekspor CSV</span>
+            </a>
+        </div>
+    </header>
 
     @include('reports.period-bar', ['route' => 'owner.dashboard'])
 
-    <div class="section-caption">
-        <span>GABUNGAN SEMUA CABANG</span>
-        <span class="section-caption-meta">{{ $period->label() }}</span>
-    </div>
-    <section class="customer-stats stats-row dash-stats" aria-label="Ringkasan gabungan">
-        <article class="customer-stat-card">
-            <span class="stat-label">PESANAN MASUK</span>
-            <strong data-total="received">{{ $total['received'] }}</strong>
-            <span>{{ $total['completed'] }} selesai</span>
-        </article>
-        <article class="customer-stat-card">
-            <span class="stat-label">DALAM PROSES</span>
-            <strong data-total="active">{{ $total['active'] }}</strong>
-            <span>{{ $total['ready'] }} siap diambil</span>
-        </article>
-        <article class="customer-stat-card is-highlight">
-            <span class="stat-label">KAS MASUK BERSIH</span>
+    {{-- KPI gabungan --}}
+    <section class="owner-kpis" aria-label="Ringkasan gabungan · {{ $period->label() }}">
+        <article class="owner-kpi is-primary">
+            <span class="owner-kpi-label"><i data-lucide="wallet"></i> KAS MASUK BERSIH</span>
             <strong data-total="cash">{{ $rp($total['cash']) }}</strong>
-            <span>per tanggal bayar</span>
+            <small>{{ $period->label() }} · per tanggal bayar</small>
         </article>
-        <article class="customer-stat-card">
-            <span class="stat-label">LABA KOTOR</span>
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="trending-up"></i> LABA KOTOR</span>
             <strong data-total="profit">{{ $rp($total['profit']) }}</strong>
-            <span>omzet {{ $rp($total['revenue']) }}</span>
+            <small>Omzet {{ $rp($total['revenue']) }}</small>
         </article>
-        <article class="customer-stat-card">
-            <span class="stat-label">NILAI STOK</span>
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="smartphone"></i> PESANAN MASUK</span>
+            <strong data-total="received">{{ $total['received'] }}</strong>
+            <small>{{ $total['completed'] }} selesai · {{ $total['active'] }} dalam proses</small>
+        </article>
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="package"></i> NILAI STOK</span>
             <strong data-total="stock_value">{{ $rp($total['stock_value']) }}</strong>
-            <span>{{ $total['low_stock'] }} item menipis/habis</span>
+            <small>{{ $total['low_stock'] ? $total['low_stock'].' item menipis/habis' : 'Stok aman' }}</small>
         </article>
     </section>
 
-    <section class="customers-card">
-        <p class="table-toolbar-title">Per Cabang</p>
-        <div class="table-scroll">
-            <table class="history-table" data-branch-table>
+    {{-- Perbandingan per toko --}}
+    <section aria-labelledby="branch-compare">
+        <div class="section-caption">
+            <span id="branch-compare">PERBANDINGAN TOKO</span>
+            <span class="section-caption-meta">{{ $period->label() }}</span>
+        </div>
+        <div class="branch-grid">
+            @foreach ($rows as $row)
+                @php
+                    $branch = $row['branch'];
+                    $share = $cashBase > 0 ? max(0, $row['cash']) / $cashBase * 100 : 0;
+                    $shortName = preg_replace('/^Nayla Service\s*[–-]\s*/u', '', $branch->name) ?: $branch->name;
+                @endphp
+                <article @class(['branch-card', 'is-inactive' => ! $branch->is_active]) data-branch-card="{{ $branch->code }}">
+                    <header class="bc-head">
+                        <span class="branch-code">{{ $branch->code }}</span>
+                        <div class="bc-title">
+                            <strong title="{{ $branch->name }}">{{ $shortName }}</strong>
+                            @if ($branch->is_active)
+                                <span class="pill is-success">Aktif</span>
+                            @else
+                                <span class="pill is-muted">NONAKTIF</span>
+                            @endif
+                        </div>
+                    </header>
+                    <p class="bc-address" title="{{ $branch->address }}">
+                        <i data-lucide="map-pin"></i>
+                        <span>{{ $branch->address ?: 'Alamat belum diisi' }}</span>
+                    </p>
+
+                    <div class="bc-hero">
+                        <div class="bc-hero-top">
+                            <span>Kas masuk bersih</span>
+                            <b>{{ number_format($share, 0, ',', '.') }}% dari total</b>
+                        </div>
+                        <strong>{{ $rp($row['cash']) }}</strong>
+                        <div class="branch-share-track" role="img" aria-label="Porsi kas {{ $branch->code }} {{ number_format($share, 0) }} persen">
+                            <div class="branch-share-fill" style="width: {{ number_format($share, 2, '.', '') }}%"></div>
+                        </div>
+                    </div>
+
+                    <dl class="bc-stats">
+                        <div><dt>Pesanan masuk</dt><dd>{{ $row['received'] }}</dd></div>
+                        <div><dt>Selesai</dt><dd>{{ $row['completed'] }}</dd></div>
+                        <div><dt>Dalam proses</dt><dd>{{ $row['active'] }}</dd></div>
+                        <div><dt>Siap diambil</dt><dd>{{ $row['ready'] }}</dd></div>
+                        <div><dt>Laba kotor</dt><dd>{{ $rp($row['profit']) }}</dd></div>
+                        <div><dt>Nilai stok</dt><dd>{{ $rp($row['stock_value']) }}</dd></div>
+                    </dl>
+
+                    @if ($row['low_stock'] || $row['cost_unknown'])
+                        <div class="branch-flags">
+                            @if ($row['low_stock'])<span class="pill is-warning">{{ $row['low_stock'] }} stok menipis/habis</span>@endif
+                            @if ($row['cost_unknown'])<span class="pill is-danger">{{ $row['cost_unknown'] }} nota modal belum lengkap</span>@endif
+                        </div>
+                    @endif
+                </article>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- Detail angka --}}
+    <section class="owner-panel" aria-labelledby="branch-detail">
+        <div class="owner-panel-head">
+            <h3 id="branch-detail">Detail Angka per Toko</h3>
+            <span class="owner-meta">{{ $period->label() }}</span>
+        </div>
+        <div class="owner-table-wrap">
+            <table class="owner-table" data-branch-table>
                 <thead>
                     <tr>
-                        <th scope="col">Cabang</th>
+                        <th scope="col">Toko</th>
                         <th scope="col">Masuk</th>
                         <th scope="col">Selesai</th>
                         <th scope="col">Dalam proses</th>
@@ -80,7 +141,7 @@
                         <tr data-branch-row="{{ $row['branch']->code }}">
                             <th scope="row">
                                 {{ $row['branch']->code }} · {{ $row['branch']->name }}
-                                @unless ($row['branch']->is_active)<br><small class="badge-soft">NONAKTIF</small>@endunless
+                                @unless ($row['branch']->is_active)<span class="cell-sub">Nonaktif</span>@endunless
                             </th>
                             <td>{{ $row['received'] }}</td>
                             <td>{{ $row['completed'] }}</td>
@@ -88,15 +149,15 @@
                             <td>{{ $row['ready'] }}</td>
                             <td>{{ $rp($row['cash']) }}</td>
                             <td>{{ $rp($row['revenue']) }}</td>
-                            <td>{{ $rp($row['cost']) }}@if ($row['cost_unknown'])<br><small>{{ $row['cost_unknown'] }} nota modal belum lengkap</small>@endif</td>
+                            <td>{{ $rp($row['cost']) }}</td>
                             <td>{{ $rp($row['profit']) }}</td>
-                            <td>{{ $rp($row['stock_value']) }}@if ($row['low_stock'])<br><small>{{ $row['low_stock'] }} menipis/habis</small>@endif</td>
+                            <td>{{ $rp($row['stock_value']) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
                 <tfoot>
                     <tr data-branch-row="TOTAL">
-                        <th scope="row">Total</th>
+                        <th scope="row">Total semua toko</th>
                         <td>{{ $total['received'] }}</td>
                         <td>{{ $total['completed'] }}</td>
                         <td>{{ $total['active'] }}</td>
@@ -110,7 +171,7 @@
                 </tfoot>
             </table>
         </div>
-        <p class="customers-description" style="margin-top:12px">Laba kotor = harga servis nota yang Selesai di periode ini − modal sparepart terpakai. Klaim garansi dihitung di cabang yang mengerjakan.</p>
+        <p class="owner-note">Laba kotor = harga servis nota yang Selesai di periode ini − modal sparepart terpakai. Klaim garansi dihitung di toko yang mengerjakan. Kas masuk bersih = pembayaran − refund, per tanggal bayar.</p>
     </section>
 
 @endsection

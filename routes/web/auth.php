@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Authentication\Controllers\LoginController;
+use App\Modules\Authentication\Controllers\PasswordChangeController;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,13 @@ Route::middleware('guest')->group(function () {
         ->defaults('destination', '/login')
         ->defaults('status', 302)
         ->name('register');
+});
+
+// Slice 10B: ganti password sendiri (wajib setelah dibuat / di-reset Owner).
+Route::middleware(['auth', 'auth.session'])->group(function () {
+    Route::get('/akun/ganti-password', [PasswordChangeController::class, 'edit'])->name('password.change');
+    Route::put('/akun/ganti-password', [PasswordChangeController::class, 'update'])
+        ->middleware('throttle:10,1')->name('password.change.update');
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])

@@ -290,7 +290,9 @@ segera setelah Slice 1, atau lebih dulu bila keputusan Slice 1 belum siap (lihat
 - **10A (selesai):** role Owner — `/owner` ringkasan semua cabang (gabungan + per cabang, ekspor CSV),
   Audit Log semua cabang; baca lewat `OwnerBranchContext` (scope cabang tetap, tulis ditolak);
   `nayla:staff-create --role=owner` (tanpa cabang).
-- **10B:** kelola akun toko (buat, nonaktifkan, reset password) + aktivasi cabang dari web.
+- **10B (selesai):** Owner kelola akun toko (buat / reset password: password sementara tampil sekali,
+  wajib diganti saat login; nonaktifkan dengan proteksi Admin terakhir), halaman Cabang (alamat +
+  aktif/nonaktif lewat `BranchActivation`, aturan sama dengan artisan), ganti password sendiri.
   Tanpa pindah cabang (akun dipakai bersama per toko, keputusan 4b).
 
 ### 2.10 — Hardening

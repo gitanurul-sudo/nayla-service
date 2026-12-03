@@ -15,7 +15,8 @@
     @vite([
         'resources/css/admin-dashboard.css',
         'resources/css/admin-pelanggan.css',
-        'resources/css/admin-pesanan-form.css'
+        'resources/css/admin-pesanan-form.css',
+        'resources/css/owner.css'
     ])
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
 </head>
@@ -45,7 +46,20 @@
                     <i data-lucide="shield-check" class="nav-icon"></i>
                     <span>Audit Log</span>
                 </a>
-                @stack('owner-nav')
+                @php($onAccounts = request()->routeIs('owner.akun*'))
+                @php($onBranches = request()->routeIs('owner.cabang*'))
+                <a href="{{ route('owner.akun') }}" @class(['nav-item', 'active' => $onAccounts]) @if ($onAccounts) aria-current="page" @endif>
+                    <i data-lucide="users-round" class="nav-icon"></i>
+                    <span>Akun Toko</span>
+                </a>
+                <a href="{{ route('owner.cabang') }}" @class(['nav-item', 'active' => $onBranches]) @if ($onBranches) aria-current="page" @endif>
+                    <i data-lucide="store" class="nav-icon"></i>
+                    <span>Cabang</span>
+                </a>
+                <a href="{{ route('password.change') }}" class="nav-item">
+                    <i data-lucide="key-round" class="nav-icon"></i>
+                    <span>Ganti Password</span>
+                </a>
             </nav>
         </div>
 
@@ -74,7 +88,7 @@
             <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
         </header>
 
-        <main class="customers-page">
+        <main class="customers-page owner-page">
             @if (session('status'))
                 <div class="customer-alert success" role="status">{{ session('status') }}</div>
             @endif

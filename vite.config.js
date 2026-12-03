@@ -27,6 +27,9 @@ export default defineConfig({
                 'resources/css/admin-pelanggan.css',
                 'resources/css/admin-laporan.css',
                 'resources/css/admin-konsultasi.css',
+
+                // Area Owner (Slice 10)
+                'resources/css/owner.css',
             ],
             refresh: true,
         }),

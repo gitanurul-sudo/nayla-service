@@ -61,6 +61,7 @@ class User extends Authenticatable implements HasStaffBranch, OverseesAllBranche
             'password' => 'hashed',
             'role' => Role::class,
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
             'branch_id' => 'integer',
         ];
     }
