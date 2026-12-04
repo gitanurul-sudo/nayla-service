@@ -98,11 +98,10 @@ final class StockImportFile
         $sample = (string) file_get_contents($path, false, null, 0, 64 * 1024);
         $firstLine = strtok(preg_replace('/^\xEF\xBB\xBF/', '', $sample) ?? '', "\r\n") ?: '';
 
-        $options = new CsvOptions;
-        $options->FIELD_DELIMITER = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
-        $options->ENCODING = mb_check_encoding($sample, 'UTF-8') ? 'UTF-8' : 'Windows-1252';
-
-        return new CsvReader($options);
+        return new CsvReader(new CsvOptions(
+            FIELD_DELIMITER: substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',',
+            ENCODING: mb_check_encoding($sample, 'UTF-8') ? 'UTF-8' : 'Windows-1252',
+        ));
     }
 
     /**

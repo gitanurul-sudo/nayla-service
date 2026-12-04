@@ -102,7 +102,7 @@ class StockImportTest extends TestCase
         $this->assertSame(['Data', 'Petunjuk'], array_keys($sheets));
         $this->assertSame(['Nama barang', 'Kategori', 'Merek/Kualitas', 'Tipe HP cocok', 'SKU', 'Stok min', 'Harga modal', 'Jumlah'], $sheets['Data'][0]);
         $this->assertCount(1, $sheets['Data']); // tanpa contoh di sheet Data
-        $this->assertContains(['Tombol Dalam'], $sheets['Petunjuk']);
+        $this->assertContains('Tombol Dalam', array_column($sheets['Petunjuk'], 0));
     }
 
     public function test_initial_stock_from_semicolon_csv_creates_parts_models_and_skips_stocked(): void

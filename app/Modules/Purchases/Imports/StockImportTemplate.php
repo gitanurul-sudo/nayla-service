@@ -20,20 +20,20 @@ final class StockImportTemplate
     public function write(): string
     {
         $path = sys_get_temp_dir().DIRECTORY_SEPARATOR.'template-import-'.Str::uuid().'.xlsx';
-        $bold = (new Style)->setFontBold()->setBackgroundColor('F1C47B');
-        $muted = (new Style)->setFontItalic()->setFontColor('808080');
+        $bold = new Style(fontBold: true, backgroundColor: 'F1C47B');
+        $muted = new Style(fontItalic: true, fontColor: '808080');
 
         $writer = new Writer;
         $writer->openToFile($path);
 
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Data');
-        $sheet->setSheetView((new SheetView)->setFreezeRow(2));
+        $sheet->setSheetView((new SheetView)->withFreezeRow(2));
         $sheet->setColumnWidth(30, 1);
         $sheet->setColumnWidth(16, 2, 5, 6, 7, 8);
         $sheet->setColumnWidth(20, 3);
         $sheet->setColumnWidth(32, 4);
-        $writer->addRow(Row::fromValues(self::HEADERS, $bold));
+        $writer->addRow(Row::fromValuesWithStyle(self::HEADERS, $bold));
 
         $writer->addNewSheetAndMakeItCurrent()->setName('Petunjuk');
         $guide = $writer->getCurrentSheet();
@@ -58,11 +58,11 @@ final class StockImportTemplate
         }
 
         $writer->addRow(Row::fromValues(['']));
-        $writer->addRow(Row::fromValues(['Contoh isi'], $bold));
-        $writer->addRow(Row::fromValues(self::HEADERS, $bold));
-        $writer->addRow(Row::fromValues(['LCD iPhone 11', 'LCD/Layar', 'GX Incell', 'iPhone 11', '', 2, 350000, 3], $muted));
-        $writer->addRow(Row::fromValues(['Baterai iPhone 11', 'Baterai', 'Vizz', 'iPhone 11', '', 2, 120000, 5], $muted));
-        $writer->addRow(Row::fromValues(['Antigores 9D', 'Aksesoris', '', 'Samsung A15, Samsung A25', '', 5, 8000, 20], $muted));
+        $writer->addRow(Row::fromValuesWithStyle(['Contoh isi'], $bold));
+        $writer->addRow(Row::fromValuesWithStyle(self::HEADERS, $bold));
+        $writer->addRow(Row::fromValuesWithStyle(['LCD iPhone 11', 'LCD/Layar', 'GX Incell', 'iPhone 11', '', 2, 350000, 3], $muted));
+        $writer->addRow(Row::fromValuesWithStyle(['Baterai iPhone 11', 'Baterai', 'Vizz', 'iPhone 11', '', 2, 120000, 5], $muted));
+        $writer->addRow(Row::fromValuesWithStyle(['Antigores 9D', 'Aksesoris', '', 'Samsung A15, Samsung A25', '', 5, 8000, 20], $muted));
 
         $writer->close();
 
