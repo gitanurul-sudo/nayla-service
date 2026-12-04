@@ -20,7 +20,7 @@
             @csrf
             @if ($editing) @method('PUT') @endif
 
-            <div class="form-grid">
+            <div class="form-grid is-spaced">
                 <div class="form-field">
                     <label for="name">Nama barang <span aria-hidden="true">*</span></label>
                     <input type="text" id="name" name="name" maxlength="120" required value="{{ old('name', $part->exists ? $part->baseName() : '') }}" placeholder="Contoh: LCD iPhone 11">
@@ -35,11 +35,6 @@
                     @error('variant') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="form-field">
-                    <label for="sku">Kode / SKU (opsional)</label>
-                    <input type="text" id="sku" name="sku" maxlength="50" value="{{ old('sku', $part->sku) }}">
-                    @error('sku') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
-                <div class="form-field">
                     <label for="spare_part_category_id">Kategori <span aria-hidden="true">*</span></label>
                     <select id="spare_part_category_id" name="spare_part_category_id" required>
                         <option value="">— Pilih —</option>
@@ -50,10 +45,19 @@
                     @error('spare_part_category_id') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="form-field">
+                    <label for="sku">Kode / SKU (opsional)</label>
+                    <input type="text" id="sku" name="sku" maxlength="50" value="{{ old('sku', $part->sku) }}">
+                    @error('sku') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+                <div class="form-field">
                     <label for="min_stock">Stok minimum (peringatan)</label>
                     <input type="number" id="min_stock" name="min_stock" min="0" max="100000" required value="{{ old('min_stock', $part->min_stock) }}">
                     @error('min_stock') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
+                <label class="check-field">
+                    <input type="hidden" name="is_active" value="0">
+                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $part->is_active))> <span>Aktif (bisa dipilih di diagnosis)</span>
+                </label>
                 <div class="form-field wide">
                     <label for="device_model_ids">Cocok untuk model HP (boleh lebih dari satu)</label>
                     @if ($deviceModels->isEmpty())
@@ -69,10 +73,6 @@
                     @error('device_model_ids') <p class="field-error">{{ $message }}</p> @enderror
                     @error('device_model_ids.*') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
-                <label class="form-field" style="flex-direction:row;align-items:center;gap:6px">
-                    <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $part->is_active))> Aktif (bisa dipilih di diagnosis)
-                </label>
             </div>
 
             <button type="submit" class="customer-btn primary" style="margin-top:16px">{{ $editing ? 'Simpan Perubahan' : 'Simpan Sparepart' }}</button>

@@ -21,7 +21,7 @@ class StaffBranchContextTest extends TestCase
     use RefreshDatabase;
 
     /** Middleware tambahan yang boleh dipasang setelah staff.branch (follow-up 2 Des 2026). */
-    private const ALLOWED_EXTRA_MIDDLEWARE = ['throttle:device-access'];
+    private const ALLOWED_EXTRA_MIDDLEWARE = ['throttle:device-access', 'throttle:stock-import'];
 
     private function ns01(): Branch
     {
@@ -166,8 +166,9 @@ class StaffBranchContextTest extends TestCase
         // + 12 route sparepart, stok, data master (Inventori Dasar)
         // + 15 route diagnosis (Slice 3A) + 2 route penawaran (Slice 3B)
         // + 1 route audit log (follow-up; update-status kini redirect, tetap dihitung)
-        // + 1 route publikasi update pelanggan (Slice 4).
-        $this->assertSame(105, $checked, 'Seluruh 105 route staf harus diperiksa.');
+        // + 1 route publikasi update pelanggan (Slice 4)
+        // + 5 route import stok dari file (Slice 13B).
+        $this->assertSame(110, $checked, 'Seluruh 110 route staf harus diperiksa.');
     }
 
     public function test_branch_from_request_input_is_never_used(): void

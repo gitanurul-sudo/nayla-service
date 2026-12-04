@@ -11,6 +11,7 @@ use App\Modules\Inventory\Controllers\SparePartController;
 use App\Modules\Inventory\Controllers\StockMovementController;
 use App\Modules\Inventory\Controllers\StockTransferController;
 use App\Modules\Purchases\Controllers\PurchaseController;
+use App\Modules\Purchases\Controllers\StockImportController;
 use App\Modules\Purchases\Controllers\SupplierController;
 use App\Modules\Purchases\Controllers\SupplierReturnController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,17 @@ Route::get('/sparepart/tambah', [SparePartController::class, 'create'])
     ->name('sparepart.create');
 Route::post('/sparepart', [SparePartController::class, 'store'])
     ->name('sparepart.store');
+// Slice 13B — import stok dari file (.xlsx/.csv): unggah → pratinjau → simpan.
+Route::get('/sparepart/import', [StockImportController::class, 'create'])
+    ->name('sparepart.import');
+Route::get('/sparepart/import/template', [StockImportController::class, 'template'])
+    ->name('sparepart.import.template');
+Route::post('/sparepart/import', [StockImportController::class, 'upload'])
+    ->middleware('throttle:stock-import')->name('sparepart.import.upload');
+Route::get('/sparepart/import/{token}', [StockImportController::class, 'preview'])
+    ->whereUuid('token')->name('sparepart.import.preview');
+Route::post('/sparepart/import/{token}', [StockImportController::class, 'store'])
+    ->whereUuid('token')->name('sparepart.import.store');
 Route::get('/sparepart/{sparePart}', [SparePartController::class, 'show'])
     ->whereNumber('sparePart')->name('sparepart.show');
 Route::get('/sparepart/{sparePart}/edit', [SparePartController::class, 'edit'])

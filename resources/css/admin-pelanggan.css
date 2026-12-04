@@ -503,6 +503,13 @@
     font-size: 13px;
 }
 
+/* Slice 13B: alert error (tanpa .success) sebelumnya tanpa warna. */
+.customer-alert:not(.success) {
+    color: #f0a08f;
+    background: rgba(226, 114, 91, .1);
+    border: 1px solid rgba(226, 114, 91, .35);
+}
+
 .customer-alert.success {
     color: #47d198;
     background: #193c2e;

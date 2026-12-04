@@ -19,6 +19,7 @@
             <a href="{{ $ws->route('retur-supplier') }}" class="customer-btn ghost"><i data-lucide="undo-2"></i><span>Retur Supplier</span></a>
             <a href="{{ $ws->route('transfer-stok') }}" class="customer-btn ghost"><i data-lucide="arrow-left-right"></i><span>Transfer Stok</span></a>
             <a href="{{ $ws->route('master-sparepart') }}" class="customer-btn ghost"><i data-lucide="tags"></i><span>Kategori & Model HP</span></a>
+            <a href="{{ $ws->route('sparepart.import') }}" class="customer-btn ghost" data-import-link><i data-lucide="file-spreadsheet"></i><span>Import Excel</span></a>
             <a href="{{ $ws->route('sparepart.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Tambah Sparepart</span></a>
         </div>
     </section>
@@ -47,8 +48,8 @@
                     @endforeach
                 </select>
             </div>
-            <label class="form-field" style="flex-direction:row;align-items:center;gap:6px">
-                <input type="checkbox" name="menipis" value="1" @checked($onlyLow)> Stok habis/menipis di cabang ini
+            <label class="check-field">
+                <input type="checkbox" name="menipis" value="1" @checked($onlyLow)> <span>Stok habis/menipis di cabang ini</span>
             </label>
             <button type="submit" class="customer-btn">Terapkan</button>
         </form>

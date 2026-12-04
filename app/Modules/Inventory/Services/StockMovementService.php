@@ -43,6 +43,21 @@ class StockMovementService
     }
 
     /**
+     * Stok awal dari import file (Slice 13B). Harga modal opsional; bila diisi menjadi harga modal
+     * terkini cabang. Wajib di dalam transaksi pemanggil (import utuh atau tidak sama sekali).
+     */
+    public function recordInitial(SparePart $part, int $quantity, ?int $unitCost, User $actor, string $token): StockMovement
+    {
+        $this->assertInTransaction();
+
+        if ($unitCost !== null && $unitCost < 0) {
+            throw ValidationException::withMessages(['unit_cost' => 'Harga modal tidak boleh minus.']);
+        }
+
+        return $this->apply($part, StockMovementType::StokAwal, $quantity, null, $actor, $token, $unitCost);
+    }
+
+    /**
      * Stok keluar karena dipakai di pesanan (§14.4.4; AT-13, AT-29, AT-30). unit_cost = snapshot
      * harga modal terkini cabang saat dipakai. Wajib di dalam transaksi pemanggil (Repairs).
      */
@@ -146,7 +161,7 @@ class StockMovementService
         $balance->forceFill(array_filter([
             'available' => $available,
             'damaged' => $damaged,
-            'last_cost' => in_array($type, [StockMovementType::Pembelian, StockMovementType::TransferMasuk], true) ? $unitCost : null,
+            'last_cost' => in_array($type, [StockMovementType::Pembelian, StockMovementType::TransferMasuk, StockMovementType::StokAwal], true) ? $unitCost : null,
         ], fn ($value) => $value !== null))->save();
 
         return StockMovement::query()->create([

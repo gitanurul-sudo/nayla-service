@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Modules\Purchases\Imports;
+
+use App\Modules\Inventory\Queries\CatalogOptions;
+use Illuminate\Support\Str;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Entity\SheetView;
+use OpenSpout\Writer\XLSX\Writer;
+
+/** Template .xlsx import stok (Slice 13B): sheet "Data" + sheet "Petunjuk" berisi daftar kategori. */
+final class StockImportTemplate
+{
+    public const HEADERS = ['Nama barang', 'Kategori', 'Merek/Kualitas', 'Tipe HP cocok', 'SKU', 'Stok min', 'Harga modal', 'Jumlah'];
+
+    public function __construct(private readonly CatalogOptions $catalog) {}
+
+    /** Tulis template ke file sementara dan kembalikan path-nya. */
+    public function write(): string
+    {
+        $path = sys_get_temp_dir().DIRECTORY_SEPARATOR.'template-import-'.Str::uuid().'.xlsx';
+        $bold = (new Style)->setFontBold()->setBackgroundColor('F1C47B');
+        $muted = (new Style)->setFontItalic()->setFontColor('808080');
+
+        $writer = new Writer;
+        $writer->openToFile($path);
+
+        $sheet = $writer->getCurrentSheet();
+        $sheet->setName('Data');
+        $sheet->setSheetView((new SheetView)->setFreezeRow(2));
+        $sheet->setColumnWidth(30, 1);
+        $sheet->setColumnWidth(16, 2, 5, 6, 7, 8);
+        $sheet->setColumnWidth(20, 3);
+        $sheet->setColumnWidth(32, 4);
+        $writer->addRow(Row::fromValues(self::HEADERS, $bold));
+
+        $writer->addNewSheetAndMakeItCurrent()->setName('Petunjuk');
+        $guide = $writer->getCurrentSheet();
+        $guide->setColumnWidth(30, 1);
+        $guide->setColumnWidth(16, 2, 3, 5, 6, 7, 8);
+        $guide->setColumnWidth(26, 4);
+        foreach ([
+            ['Cara isi: tulis data di sheet "Data", satu baris = satu sparepart.'],
+            ['• Nama barang & Kategori wajib. Kategori harus salah satu dari daftar di bawah.'],
+            ['• Merek/Kualitas: beda merek = sparepart sendiri, mis. "GX Incell", "Original". Boleh kosong.'],
+            ['• Tipe HP cocok: pisahkan dengan koma, tulis merek + tipe, mis. "iPhone 11, iPhone 11 Pro". Tipe baru dibuat otomatis.'],
+            ['• Stok min kosong = 2. Harga modal per pcs dalam rupiah, tanpa titik juga boleh.'],
+            ['• Jumlah: mode Stok awal = stok sekarang di toko (dilewati bila sparepart sudah punya stok); mode Barang datang = jumlah yang datang.'],
+            ['• Sparepart yang namanya sudah ada di katalog tidak diubah; hanya stok dan tipe HP yang ditambahkan.'],
+            [''],
+            ['Daftar kategori'],
+        ] as $line) {
+            $writer->addRow(Row::fromValues($line));
+        }
+        foreach ($this->catalog->categories() as $category) {
+            $writer->addRow(Row::fromValues([$category->name]));
+        }
+
+        $writer->addRow(Row::fromValues(['']));
+        $writer->addRow(Row::fromValues(['Contoh isi'], $bold));
+        $writer->addRow(Row::fromValues(self::HEADERS, $bold));
+        $writer->addRow(Row::fromValues(['LCD iPhone 11', 'LCD/Layar', 'GX Incell', 'iPhone 11', '', 2, 350000, 3], $muted));
+        $writer->addRow(Row::fromValues(['Baterai iPhone 11', 'Baterai', 'Vizz', 'iPhone 11', '', 2, 120000, 5], $muted));
+        $writer->addRow(Row::fromValues(['Antigores 9D', 'Aksesoris', '', 'Samsung A15, Samsung A25', '', 5, 8000, 20], $muted));
+
+        $writer->close();
+
+        return $path;
+    }
+}
