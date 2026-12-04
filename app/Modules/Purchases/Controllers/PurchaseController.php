@@ -73,7 +73,7 @@ class PurchaseController extends Controller
             $request->validated('submission_token'),
         );
 
-        return redirect()->route('admin.pembelian.show', $purchase)
+        return $this->toWorkspace('pembelian.show', $purchase)
             ->with('status', 'Pembelian tercatat. Stok cabang ini bertambah dan harga modal diperbarui.');
     }
 

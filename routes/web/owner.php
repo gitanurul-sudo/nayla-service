@@ -40,9 +40,22 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/stok', [OwnerStockController::class, 'index'])->name('stok');
     Route::get('/stok/daftar-belanja', [OwnerStockController::class, 'export'])->name('stok.ekspor');
     Route::get('/stok/{part}', [OwnerStockController::class, 'show'])->whereNumber('part')->name('stok.part');
+    // Slice 13A: masuk ke kelola stok toko aktif pertama (pilih toko lain di sidebar).
+    Route::get('/kelola-stok', [OwnerStockController::class, 'manage'])->name('kelola-stok');
 
     // Slice 11A: keamanan akun Owner (2FA, kode cadangan).
     Route::get('/keamanan', [TwoFactorSettingsController::class, 'show'])->name('keamanan');
+    Route::post('/keamanan/atur-ulang-2fa', [TwoFactorSettingsController::class, 'reset'])
+        ->middleware('throttle:5,1')->name('keamanan.reset');
     Route::post('/keamanan/kode-cadangan', [TwoFactorSettingsController::class, 'regenerate'])
         ->middleware('throttle:5,1')->name('keamanan.kode');
 });
+
+// Slice 13A (keputusan 3a): Owner mengelola sparepart & stok toko mana pun. Halaman/controller sama
+// dengan Admin (routes/web/partials/inventory.php); cabang = {branch} lewat OwnerActsForBranch.
+Route::prefix('owner/toko/{branch}')->name('owner.toko.')
+    ->middleware(['auth', 'auth.session', 'role:owner', 'owner.branch'])
+    ->where(['branch' => 'NS[0-9]{2}'])
+    ->group(function () {
+        require __DIR__.'/partials/inventory.php';
+    });

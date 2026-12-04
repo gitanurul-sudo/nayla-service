@@ -57,7 +57,7 @@ class InventoryBasicsTest extends TestCase
     public function test_default_categories_are_seeded(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['Aksesoris', 'Baterai', 'Kamera', 'Konektor Cas', 'LCD/Layar', 'Lainnya', 'Mesin/IC', 'Speaker/Mic', 'Tombol'],
+            ['Aksesoris', 'Baterai', 'Kamera', 'Konektor Cas', 'LCD/Layar', 'Lainnya', 'Mesin/IC', 'Speaker/Mic', 'Tombol Dalam', 'Tombol Luar'],
             SparePartCategory::query()->pluck('name')->all(),
         );
     }
@@ -79,7 +79,7 @@ class InventoryBasicsTest extends TestCase
 
         // Nama unik termasuk nonaktif; kategori nonaktif ditolak.
         $this->post(route('admin.sparepart.store'), ['name' => 'LCD iPhone 11 Original', 'spare_part_category_id' => $category, 'min_stock' => 0])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('full_name');
         $inactive = SparePartCategory::query()->create(['name' => 'Lama']);
         $inactive->forceFill(['is_active' => false])->save();
         $this->post(route('admin.sparepart.store'), ['name' => 'Baru', 'spare_part_category_id' => $inactive->id, 'min_stock' => 0])

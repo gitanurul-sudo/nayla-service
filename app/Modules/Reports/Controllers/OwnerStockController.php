@@ -9,6 +9,7 @@ use App\Modules\Reports\Queries\OwnerStock;
 use App\Modules\Reports\Support\CsvExport;
 use App\Support\Audit\SecurityAudit;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -62,6 +63,15 @@ class OwnerStockController extends Controller
         return CsvExport::download('daftar-belanja-'.now('Asia/Jakarta')->format('Ymd').'.csv',
             ['Cabang', 'Sparepart', 'Kategori', 'Stok', 'Stok minimum', 'Perkiraan habis (hari)', 'Saran beli', 'Harga modal terakhir (Rp)', 'Perkiraan biaya (Rp)'],
             $lines);
+    }
+
+    /** Slice 13A: buka kelola stok toko aktif pertama (/owner/toko/{kode}/sparepart). */
+    public function manage(OwnerStock $stock): RedirectResponse
+    {
+        $branch = $stock->branches()->first();
+        abort_if($branch === null, 404);
+
+        return redirect()->route('owner.toko.sparepart', ['branch' => $branch->code]);
     }
 
     public function show(SparePart $part, OwnerStock $stock): View

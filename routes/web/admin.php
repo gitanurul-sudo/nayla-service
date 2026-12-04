@@ -4,10 +4,6 @@ use App\Modules\Consultations\Controllers\AdminConsultationController;
 use App\Modules\Customers\Controllers\CustomerController;
 use App\Modules\Diagnosis\Controllers\AdminDiagnosisController;
 use App\Modules\Diagnosis\Controllers\QuoteController;
-use App\Modules\Inventory\Controllers\CatalogMasterController;
-use App\Modules\Inventory\Controllers\SparePartController;
-use App\Modules\Inventory\Controllers\StockMovementController;
-use App\Modules\Inventory\Controllers\StockTransferController;
 use App\Modules\Orders\Controllers\AuditLogController;
 use App\Modules\Orders\Controllers\CustomerServiceHistoryController;
 use App\Modules\Orders\Controllers\DeviceAccessController;
@@ -18,9 +14,6 @@ use App\Modules\Orders\Controllers\OrderPhotoController;
 use App\Modules\Orders\Controllers\OrderWorkflowController;
 use App\Modules\Orders\Controllers\ServiceCategoryController;
 use App\Modules\Payments\Controllers\PaymentController;
-use App\Modules\Purchases\Controllers\PurchaseController;
-use App\Modules\Purchases\Controllers\SupplierController;
-use App\Modules\Purchases\Controllers\SupplierReturnController;
 use App\Modules\Repairs\Controllers\AdminRepairController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
@@ -169,76 +162,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
     Route::patch('/kategori-layanan/{serviceCategory}/nonaktifkan', [ServiceCategoryController::class, 'deactivate'])
         ->whereNumber('serviceCategory')->name('kategori-layanan.deactivate');
 
-    // Inventori Dasar — katalog global, stok per cabang (OD-06/07/15), stok cabang lain baca-saja.
-    // Sengaja tanpa hapus: sparepart/kategori/model dinonaktifkan; ledger append-only.
-    Route::get('/sparepart', [SparePartController::class, 'index'])
-        ->name('sparepart');
-    Route::get('/sparepart/tambah', [SparePartController::class, 'create'])
-        ->name('sparepart.create');
-    Route::post('/sparepart', [SparePartController::class, 'store'])
-        ->name('sparepart.store');
-    Route::get('/sparepart/{sparePart}', [SparePartController::class, 'show'])
-        ->whereNumber('sparePart')->name('sparepart.show');
-    Route::get('/sparepart/{sparePart}/edit', [SparePartController::class, 'edit'])
-        ->whereNumber('sparePart')->name('sparepart.edit');
-    Route::put('/sparepart/{sparePart}', [SparePartController::class, 'update'])
-        ->whereNumber('sparePart')->name('sparepart.update');
-    Route::post('/sparepart/{sparePart}/stok', [StockMovementController::class, 'store'])
-        ->whereNumber('sparePart')->name('sparepart.stok');
-    Route::get('/master-sparepart', [CatalogMasterController::class, 'index'])
-        ->name('master-sparepart');
-    Route::post('/master-sparepart/kategori', [CatalogMasterController::class, 'storeCategory'])
-        ->name('master-sparepart.kategori.store');
-    Route::patch('/master-sparepart/kategori/{category}', [CatalogMasterController::class, 'toggleCategory'])
-        ->whereNumber('category')->name('master-sparepart.kategori.toggle');
-    // Slice 7B (OD-18): masa garansi default per kategori sparepart.
-    Route::patch('/master-sparepart/kategori/{category}/garansi', [CatalogMasterController::class, 'categoryWarranty'])
-        ->whereNumber('category')->name('master-sparepart.kategori.garansi');
-    Route::post('/master-sparepart/model', [CatalogMasterController::class, 'storeDeviceModel'])
-        ->name('master-sparepart.model.store');
-    Route::patch('/master-sparepart/model/{deviceModel}', [CatalogMasterController::class, 'toggleDeviceModel'])
-        ->whereNumber('deviceModel')->name('master-sparepart.model.toggle');
-
-    // Slice 5A — supplier global (OD-16) & pembelian per cabang (§14.4.3). Tanpa hapus:
-    // supplier dinonaktifkan; pembelian append-only (koreksi = penyesuaian stok beralasan).
-    Route::get('/supplier', [SupplierController::class, 'index'])
-        ->name('supplier');
-    Route::post('/supplier', [SupplierController::class, 'store'])
-        ->name('supplier.store');
-    Route::get('/supplier/{supplier}/edit', [SupplierController::class, 'edit'])
-        ->whereNumber('supplier')->name('supplier.edit');
-    Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])
-        ->whereNumber('supplier')->name('supplier.update');
-    Route::patch('/supplier/{supplier}/status', [SupplierController::class, 'toggle'])
-        ->whereNumber('supplier')->name('supplier.toggle');
-    Route::get('/pembelian', [PurchaseController::class, 'index'])
-        ->name('pembelian');
-    Route::get('/pembelian/tambah', [PurchaseController::class, 'create'])
-        ->name('pembelian.create');
-    Route::post('/pembelian', [PurchaseController::class, 'store'])
-        ->name('pembelian.store');
-    Route::get('/pembelian/{purchase}', [PurchaseController::class, 'show'])
-        ->whereNumber('purchase')->name('pembelian.show');
-
-    // Slice 7A — retur ke supplier (§16.9): append-only, hasil boleh dipecah per jumlah.
-    Route::get('/retur-supplier', [SupplierReturnController::class, 'index'])
-        ->name('retur-supplier');
-    Route::post('/retur-supplier', [SupplierReturnController::class, 'store'])
-        ->name('retur-supplier.store');
-    Route::get('/retur-supplier/{supplierReturn}', [SupplierReturnController::class, 'show'])
-        ->whereNumber('supplierReturn')->name('retur-supplier.show');
-    Route::post('/retur-supplier/{supplierReturn}/hasil', [SupplierReturnController::class, 'resolve'])
-        ->whereNumber('supplierReturn')->name('retur-supplier.hasil');
-
-    // Slice 9A — transfer stok antar cabang. {transfer} = id; dicari lewat scope pengirim / IncomingTransfers.
-    Route::get('/transfer-stok', [StockTransferController::class, 'index'])
-        ->name('transfer-stok');
-    Route::post('/transfer-stok', [StockTransferController::class, 'store'])
-        ->name('transfer-stok.store');
-    Route::post('/transfer-stok/{transfer}/terima', [StockTransferController::class, 'receive'])
-        ->whereNumber('transfer')->name('transfer-stok.terima');
-    Route::post('/transfer-stok/{transfer}/batal', [StockTransferController::class, 'cancel'])
-        ->whereNumber('transfer')->name('transfer-stok.batal');
+    // Inventori, supplier, pembelian, retur, transfer — dipakai bersama grup Owner per toko (Slice 13A).
+    require __DIR__.'/partials/inventory.php';
 
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');

@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @php($rows = max(3, count((array) old('items', []))))
 
@@ -8,7 +8,7 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.pembelian') }}" class="customer-back">← Pembelian</a>
+        <a href="{{ $ws->route('pembelian') }}" class="customer-back">← Pembelian</a>
         <p class="eyebrow">CABANG INI</p>
         <h2>Catat Pembelian</h2>
         <p class="customers-description">Stok cabang ini bertambah saat disimpan. Harga beli menjadi harga modal terkini; harga modal di transaksi lama tidak berubah.</p>
@@ -19,7 +19,7 @@
     @endif
 
     <section class="customers-card customer-form-card">
-        <form method="POST" action="{{ route('admin.pembelian.store') }}" id="purchase-form">
+        <form method="POST" action="{{ $ws->route('pembelian.store') }}" id="purchase-form">
             @csrf
             <input type="hidden" name="submission_token" value="{{ old('submission_token', $token) }}">
 
@@ -32,7 +32,7 @@
                             <option value="{{ $supplier->id }}" @selected((int) old('supplier_id') === $supplier->id)>{{ $supplier->name }}</option>
                         @endforeach
                     </select>
-                    <p class="form-hint">Belum ada? <a href="{{ route('admin.supplier') }}">Tambah supplier</a>.</p>
+                    <p class="form-hint">Belum ada? <a href="{{ $ws->route('supplier') }}">Tambah supplier</a>.</p>
                 </div>
                 <div class="form-field">
                     <label for="supplier_invoice">No. nota supplier</label>

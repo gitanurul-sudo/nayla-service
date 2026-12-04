@@ -40,6 +40,9 @@
                             <span class="pill {{ $pill[$cell['status']][0] }}">{{ $pill[$cell['status']][1] }}</span>
                         </div>
                     </header>
+                    <a href="{{ route('owner.toko.sparepart.show', ['branch' => $branch->code, 'sparePart' => $part]) }}" class="shopping-manage" data-manage-part="{{ $branch->code }}">
+                        <i data-lucide="sliders-horizontal"></i> Kelola stok di {{ $branch->code }}
+                    </a>
                     <dl class="bc-stats">
                         <div><dt>Stok</dt><dd>{{ $cell['available'] }}</dd></div>
                         <div><dt>Pakai {{ OwnerStock::USAGE_DAYS }} hari</dt><dd>{{ $cell['usage'] }}</dd></div>

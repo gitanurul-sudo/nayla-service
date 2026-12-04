@@ -15,7 +15,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class SparePart extends Model
 {
-    protected $fillable = ['spare_part_category_id', 'name', 'sku', 'min_stock', 'is_active'];
+    protected $fillable = ['spare_part_category_id', 'name', 'variant', 'sku', 'min_stock', 'is_active'];
+
+    /** Pemisah nama barang dan merek/kualitas pada nama lengkap (Slice 13A). */
+    public const VARIANT_SEPARATOR = ' · ';
 
     /** Slice 12A: stok minimum awal 2 (form tambah sparepart langsung terisi 2). */
     protected $attributes = ['min_stock' => 2];
@@ -32,6 +35,25 @@ class SparePart extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
+    }
+
+    /**
+     * Nama lengkap unik yang tampil di semua halaman: "LCD iPhone 11" + "GX Incell" →
+     * "LCD iPhone 11 · GX Incell" (Slice 13A, keputusan 1a).
+     */
+    public static function composeName(string $baseName, ?string $variant): string
+    {
+        return $variant === null || $variant === '' ? $baseName : $baseName.self::VARIANT_SEPARATOR.$variant;
+    }
+
+    /** Nama barang tanpa merek/kualitas (untuk form edit). */
+    public function baseName(): string
+    {
+        $suffix = self::VARIANT_SEPARATOR.$this->variant;
+
+        return $this->variant !== null && str_ends_with((string) $this->name, $suffix)
+            ? mb_substr((string) $this->name, 0, mb_strlen((string) $this->name) - mb_strlen($suffix))
+            : (string) $this->name;
     }
 
     /** @return BelongsTo<SparePartCategory, $this> */

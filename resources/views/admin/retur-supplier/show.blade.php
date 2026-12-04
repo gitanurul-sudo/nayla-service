@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @php($rupiah = fn (int $amount) => \App\Modules\Purchases\Models\Purchase::rupiah($amount))
 @php($tz = config('orders.number_timezone'))
@@ -9,7 +9,7 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.retur-supplier') }}" class="customer-back">← Retur Supplier</a>
+        <a href="{{ $ws->route('retur-supplier') }}" class="customer-back">← Retur Supplier</a>
         <p class="eyebrow">RETUR #{{ $return->id }} · {{ $return->sent_on->locale('id')->translatedFormat('j F Y') }}</p>
         <h2>{{ $return->sparePart->name }} — {{ $return->quantity }} pcs</h2>
         <p class="customers-description">
@@ -43,7 +43,7 @@
             @if ($errors->any())
                 <div class="customer-alert" role="alert" style="margin-top:12px">{{ $errors->first() }}</div>
             @endif
-            <form method="POST" action="{{ route('admin.retur-supplier.hasil', $return) }}" class="lookup-form" style="flex-wrap:wrap;margin-top:12px">
+            <form method="POST" action="{{ $ws->route('retur-supplier.hasil', $return) }}" class="lookup-form" style="flex-wrap:wrap;margin-top:12px">
                 @csrf
                 <input type="hidden" name="submission_token" value="{{ $token }}">
                 <div class="form-field">

@@ -22,8 +22,7 @@ class StockMovementController extends Controller
             $request->validated('submission_token'),
         );
 
-        return redirect()
-            ->route('admin.sparepart.show', $sparePart)
+        return $this->toWorkspace('sparepart.show', $sparePart)
             ->with('status', $movement->type->label().' tercatat. Stok cabang ini sekarang '.$movement->balance_after.' pcs.');
     }
 }

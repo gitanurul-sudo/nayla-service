@@ -168,4 +168,33 @@ class TwoFactorTest extends TestCase
         $this->assertStringContainsString('camera=()', (string) $response->headers->get('Permissions-Policy'));
         $response->assertHeaderMissing('Strict-Transport-Security');
     }
+
+    public function test_owner_resets_two_factor_with_password_and_current_code(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $this->actingAs($owner);
+        $this->get(route('owner.keamanan'))->assertOk()->assertSee('Atur ulang 2FA');
+
+        // Password benar tapi kode salah → ditolak, 2FA tetap.
+        $this->from(route('owner.keamanan'))->post(route('owner.keamanan.reset'), ['current_password' => 'password', 'code' => '000000'])
+            ->assertRedirect(route('owner.keamanan'))->assertSessionHasErrorsIn('reset', 'code');
+        $this->assertNotNull($owner->fresh()->two_factor_secret);
+
+        $this->from(route('owner.keamanan'))->post(route('owner.keamanan.reset'), [
+            'current_password' => 'salah', 'code' => (new Google2FA)->getCurrentOtp(UserFactory::TWO_FACTOR_TEST_SECRET),
+        ])->assertSessionHasErrorsIn('reset', 'current_password');
+
+        $this->post(route('owner.keamanan.reset'), [
+            'current_password' => 'password', 'code' => (new Google2FA)->getCurrentOtp(UserFactory::TWO_FACTOR_TEST_SECRET),
+        ])->assertRedirect(route('two-factor.setup'));
+
+        $fresh = $owner->fresh();
+        $this->assertNull($fresh->two_factor_secret);
+        $this->assertNull($fresh->two_factor_confirmed_at);
+        $this->assertTrue(AuditLog::query()->where('action', 'account.two_factor_reset')->where('user_id', $owner->id)->exists());
+
+        // QR baru tampil; halaman Owner lain dialihkan ke pemasangan sampai 2FA terpasang lagi.
+        $this->get(route('two-factor.setup'))->assertOk()->assertSee('<svg', false);
+        $this->get(route('owner.dashboard'))->assertRedirect(route('two-factor.setup'));
+    }
 }

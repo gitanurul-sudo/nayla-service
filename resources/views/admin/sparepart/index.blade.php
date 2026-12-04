@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @section('title', 'Sparepart')
 @section('heading', 'Sparepart')
@@ -14,17 +14,17 @@
             </p>
         </div>
         <div style="display:flex;gap:8px">
-            <a href="{{ route('admin.pembelian') }}" class="customer-btn ghost"><i data-lucide="shopping-cart"></i><span>Pembelian</span></a>
-            <a href="{{ route('admin.supplier') }}" class="customer-btn ghost"><i data-lucide="truck"></i><span>Supplier</span></a>
-            <a href="{{ route('admin.retur-supplier') }}" class="customer-btn ghost"><i data-lucide="undo-2"></i><span>Retur Supplier</span></a>
-            <a href="{{ route('admin.transfer-stok') }}" class="customer-btn ghost"><i data-lucide="arrow-left-right"></i><span>Transfer Stok</span></a>
-            <a href="{{ route('admin.master-sparepart') }}" class="customer-btn ghost"><i data-lucide="tags"></i><span>Kategori & Model HP</span></a>
-            <a href="{{ route('admin.sparepart.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Tambah Sparepart</span></a>
+            <a href="{{ $ws->route('pembelian') }}" class="customer-btn ghost"><i data-lucide="shopping-cart"></i><span>Pembelian</span></a>
+            <a href="{{ $ws->route('supplier') }}" class="customer-btn ghost"><i data-lucide="truck"></i><span>Supplier</span></a>
+            <a href="{{ $ws->route('retur-supplier') }}" class="customer-btn ghost"><i data-lucide="undo-2"></i><span>Retur Supplier</span></a>
+            <a href="{{ $ws->route('transfer-stok') }}" class="customer-btn ghost"><i data-lucide="arrow-left-right"></i><span>Transfer Stok</span></a>
+            <a href="{{ $ws->route('master-sparepart') }}" class="customer-btn ghost"><i data-lucide="tags"></i><span>Kategori & Model HP</span></a>
+            <a href="{{ $ws->route('sparepart.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Tambah Sparepart</span></a>
         </div>
     </section>
 
     <section class="customers-card">
-        <form method="GET" action="{{ route('admin.sparepart') }}" class="lookup-form" style="padding:16px;flex-wrap:wrap">
+        <form method="GET" action="{{ $ws->route('sparepart') }}" class="lookup-form" style="padding:16px;flex-wrap:wrap">
             <div class="form-field">
                 <label for="q">Cari</label>
                 <input type="search" id="q" name="q" value="{{ $keyword }}" maxlength="100" placeholder="Nama atau kode">
@@ -72,7 +72,7 @@
                             @php($mine = $part->branchBalance?->available ?? 0)
                             <tr>
                                 <td>
-                                    <a href="{{ route('admin.sparepart.show', $part) }}">{{ $part->name }}</a>
+                                    <a href="{{ $ws->route('sparepart.show', $part) }}">{{ $part->name }}</a>
                                     @if ($part->sku)<br><small>{{ $part->sku }}</small>@endif
                                     @unless ($part->is_active)<br><small>(nonaktif)</small>@endunless
                                 </td>

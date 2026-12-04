@@ -511,3 +511,56 @@
     color: #a9a59f;
     font-size: 12px;
 }
+
+/* Owner mengelola stok satu toko (Slice 13A) */
+.store-switch {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.store-switch-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #262727;
+    border-radius: 8px;
+    color: #a9a59f;
+    font-size: 12px;
+}
+
+.store-switch-item b {
+    color: #dda955;
+    font-size: 11px;
+    letter-spacing: .5px;
+}
+
+.store-switch-item:hover { border-color: #3d3a35; color: #f5f3f0; }
+
+.store-switch-item.active {
+    border-color: #dda955;
+    background: rgba(221, 169, 85, .08);
+    color: #f5f3f0;
+}
+
+.owner-acting-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 10px 14px;
+    border: 1px solid rgba(221, 169, 85, .35);
+    border-radius: 10px;
+    background: rgba(221, 169, 85, .07);
+    color: #e9d3ab;
+    font-size: 13px;
+}
+
+.owner-acting-banner svg { width: 16px; height: 16px; flex: none; color: #dda955; }
+
+.field-hint {
+    margin: 6px 0 0;
+    color: #85817d;
+    font-size: 12px;
+}

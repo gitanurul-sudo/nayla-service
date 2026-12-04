@@ -14,7 +14,7 @@ use Illuminate\Contracts\Auth\Factory as AuthFactory;
  *
  * Urutan konteks tepercaya:
  *   0. Owner sedang melihat satu cabang (OwnerBranchContext::run, Slice 10) → baca = cabang itu;
- *      tulis data ber-cabang DITOLAK (Owner hanya mengawasi).
+ *      tulis data ber-cabang DITOLAK, kecuali OwnerBranchContext::act() (kelola stok, Slice 13A).
  *   1. Sesi staf (guard web)  → StaffBranchContext. Bila konteks sistem juga
  *      aktif, keduanya wajib menunjuk cabang yang sama.
  *   2. Konteks sistem aktif   → SystemBranchContext (CLI/queue/terjadwal).
@@ -66,7 +66,8 @@ final class TrustedBranchResolver
     public function forWrite(): int
     {
         if ($this->owner->isActive()) {
-            throw new CrossBranchWriteRejected;
+            // Hanya OwnerBranchContext::act() (stok, Slice 13A) yang boleh menulis.
+            return $this->owner->isWritable() ? $this->owner->id() : throw new CrossBranchWriteRejected;
         }
 
         if ($this->hasStaffSession()) {

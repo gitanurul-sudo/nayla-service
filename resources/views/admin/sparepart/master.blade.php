@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @section('title', 'Kategori & Model HP')
 @section('heading', 'Sparepart')
@@ -6,7 +6,7 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.sparepart') }}" class="customer-back">← Katalog Sparepart</a>
+        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
         <p class="eyebrow">DATA MASTER GLOBAL</p>
         <h2>Kategori Sparepart & Model HP</h2>
         <p class="customers-description">Dipakai bersama semua toko. Tidak bisa dihapus; nonaktifkan bila tidak dipakai lagi.</p>
@@ -18,7 +18,7 @@
 
     <section class="customers-card customer-form-card">
         <p class="field-label">KATEGORI SPAREPART ({{ $categories->count() }})</p>
-        <form method="POST" action="{{ route('admin.master-sparepart.kategori.store') }}" class="lookup-form">
+        <form method="POST" action="{{ $ws->route('master-sparepart.kategori.store') }}" class="lookup-form">
             @csrf
             <div class="form-field">
                 <label for="category_name">Kategori baru</label>
@@ -34,7 +34,7 @@
                         <td>{{ $category->name }}</td>
                         <td>{{ $category->is_active ? 'Aktif' : 'Nonaktif' }}</td>
                         <td>
-                            <form method="POST" action="{{ route('admin.master-sparepart.kategori.garansi', $category) }}" style="display:flex;gap:6px">
+                            <form method="POST" action="{{ $ws->route('master-sparepart.kategori.garansi', $category) }}" style="display:flex;gap:6px">
                                 @csrf @method('PATCH')
                                 <select name="warranty_days" aria-label="Garansi default {{ $category->name }}">
                                     @foreach (config('warranties.day_options') as $days)
@@ -45,7 +45,7 @@
                             </form>
                         </td>
                         <td>
-                            <form method="POST" action="{{ route('admin.master-sparepart.kategori.toggle', $category) }}">
+                            <form method="POST" action="{{ $ws->route('master-sparepart.kategori.toggle', $category) }}">
                                 @csrf @method('PATCH')
                                 <button type="submit" class="customer-btn ghost small">{{ $category->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                             </form>
@@ -58,7 +58,7 @@
 
     <section class="customers-card customer-form-card">
         <p class="field-label">MODEL HP ({{ $deviceModels->count() }})</p>
-        <form method="POST" action="{{ route('admin.master-sparepart.model.store') }}" class="lookup-form">
+        <form method="POST" action="{{ $ws->route('master-sparepart.model.store') }}" class="lookup-form">
             @csrf
             <div class="form-field">
                 <label for="brand">Merek</label>
@@ -81,7 +81,7 @@
                             <td>{{ $model->label() }}</td>
                             <td>{{ $model->is_active ? 'Aktif' : 'Nonaktif' }}</td>
                             <td>
-                                <form method="POST" action="{{ route('admin.master-sparepart.model.toggle', $model) }}">
+                                <form method="POST" action="{{ $ws->route('master-sparepart.model.toggle', $model) }}">
                                     @csrf @method('PATCH')
                                     <button type="submit" class="customer-btn ghost small">{{ $model->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                 </form>

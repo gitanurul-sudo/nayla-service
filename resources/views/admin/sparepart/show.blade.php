@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @php($tz = config('orders.number_timezone'))
 @php($mine = $part->branchBalance?->available ?? 0)
@@ -12,7 +12,7 @@
 
     <section class="customers-heading customers-heading-row">
         <div>
-            <a href="{{ route('admin.sparepart') }}" class="customer-back">← Katalog Sparepart</a>
+            <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
             <p class="eyebrow">{{ mb_strtoupper($part->category->name) }}</p>
             <h2>{{ $part->name }}</h2>
             <p class="customers-description">
@@ -20,7 +20,7 @@
                 @unless ($part->is_active) · <strong>Nonaktif</strong> @endunless
             </p>
         </div>
-        <a href="{{ route('admin.sparepart.edit', $part) }}" class="customer-btn ghost"><i data-lucide="pencil-line"></i><span>Edit</span></a>
+        <a href="{{ $ws->route('sparepart.edit', $part) }}" class="customer-btn ghost"><i data-lucide="pencil-line"></i><span>Edit</span></a>
     </section>
 
     @if ($errors->any())
@@ -51,7 +51,7 @@
 
     <section class="customers-card customer-form-card">
         <p class="field-label">CATAT STOK CABANG INI (sekarang {{ $mine }} pcs)</p>
-        <form method="POST" action="{{ route('admin.sparepart.stok', $part) }}" class="lookup-form" style="flex-wrap:wrap">
+        <form method="POST" action="{{ $ws->route('sparepart.stok', $part) }}" class="lookup-form" style="flex-wrap:wrap">
             @csrf
             <input type="hidden" name="submission_token" value="{{ $token }}">
             <div class="form-field">
@@ -74,7 +74,7 @@
             </div>
             <button type="submit" class="customer-btn primary">Simpan</button>
         </form>
-        <p class="form-hint">Stok masuk dari supplier dicatat lewat <a href="{{ route('admin.pembelian.create') }}">Pembelian</a>. "Tandai rusak" memindahkan stok tersedia ke stok rusak; "Buang barang rusak" mengurangi stok rusak.</p>
+        <p class="form-hint">Stok masuk dari supplier dicatat lewat <a href="{{ $ws->route('pembelian.create') }}">Pembelian</a>. "Tandai rusak" memindahkan stok tersedia ke stok rusak; "Buang barang rusak" mengurangi stok rusak.</p>
     </section>
 
     <section class="customers-card customer-form-card">

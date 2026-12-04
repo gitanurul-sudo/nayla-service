@@ -45,8 +45,8 @@
             <div class="security-body">
             <p class="security-text">Kode lama langsung tidak berlaku. Pakai ini kalau kode cadangan hilang atau tinggal sedikit.</p>
 
-            @if ($errors->any())
-                <div class="owner-error" role="alert">{{ $errors->first() }}</div>
+            @if ($errors->default->any())
+                <div class="owner-error" role="alert">{{ $errors->default->first() }}</div>
             @endif
 
             <form method="POST" action="{{ route('owner.keamanan.kode') }}" class="security-form">
@@ -55,6 +55,30 @@
                 <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
                 <button type="submit" class="customer-btn primary">
                     <i data-lucide="refresh-cw"></i><span>Buat 8 kode baru</span>
+                </button>
+            </form>
+            </div>
+        </section>
+
+        <section class="owner-panel" aria-labelledby="twofa-reset">
+            <div class="owner-panel-head">
+                <h3 id="twofa-reset">Atur ulang 2FA</h3>
+            </div>
+            <div class="security-body">
+            <p class="security-text">Ganti ke QR baru, misalnya supaya bisa dipasang di dua HP sekaligus. Setelah ini kamu langsung diminta scan QR baru; kode lama di aplikasi tidak berlaku lagi.</p>
+
+            @if ($errors->reset->any())
+                <div class="owner-error" role="alert">{{ $errors->reset->first() }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('owner.keamanan.reset') }}" class="security-form" data-confirm="Atur ulang 2FA? Kode di aplikasi authenticator yang sekarang tidak akan berlaku lagi.">
+                @csrf
+                <label for="reset_password">Password kamu</label>
+                <input type="password" id="reset_password" name="current_password" autocomplete="current-password" required>
+                <label for="reset_code">Kode 2FA saat ini (6 digit) atau kode cadangan</label>
+                <input type="text" id="reset_code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required>
+                <button type="submit" class="customer-btn">
+                    <i data-lucide="rotate-ccw"></i><span>Atur ulang 2FA</span>
                 </button>
             </form>
             </div>

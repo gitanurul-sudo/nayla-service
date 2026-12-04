@@ -58,6 +58,10 @@
                     <span>Audit Log</span>
                 </a>
                 @php($onAccounts = request()->routeIs('owner.akun*'))
+                <a href="{{ route('owner.kelola-stok') }}" class="nav-item" data-manage-stock>
+                    <i data-lucide="store" class="nav-icon"></i>
+                    <span>Kelola Stok Toko</span>
+                </a>
                 @php($onBranches = request()->routeIs('owner.cabang*'))
                 <a href="{{ route('owner.akun') }}" @class(['nav-item', 'active' => $onAccounts]) @if ($onAccounts) aria-current="page" @endif>
                     <i data-lucide="users-round" class="nav-icon"></i>

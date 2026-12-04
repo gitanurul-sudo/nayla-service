@@ -8,6 +8,7 @@ use App\Modules\Inventory\Models\StockTransfer;
 use App\Modules\Inventory\Queries\TransferBoard;
 use App\Modules\Inventory\Services\StockTransferService;
 use App\Support\Branches\Branch;
+use App\Support\Branches\TrustedBranchResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,9 +21,9 @@ class StockTransferController extends Controller
 {
     public const FORM_ROWS = 6;
 
-    public function index(Request $request, TransferBoard $board): View
+    public function index(TransferBoard $board, TrustedBranchResolver $branches): View
     {
-        $own = (int) $request->user()->branch_id;
+        $own = $branches->forRead();
 
         return view('admin.sparepart.transfer', [
             'targets' => Branch::query()->active()->where('id', '!=', $own)->orderBy('code')->get(['id', 'code', 'name']),
@@ -62,7 +63,7 @@ class StockTransferController extends Controller
 
         $transfers = $service->send($lines, $data['note'] ?? null, $request->user(), $data['batch_token']);
 
-        return redirect()->route('admin.transfer-stok')
+        return $this->toWorkspace('transfer-stok')
             ->with('status', 'Transfer dikirim ke '.$transfers->count().' cabang. Stok cabang ini sudah dikurangi; menunggu cabang tujuan klik Terima.');
     }
 
@@ -70,7 +71,7 @@ class StockTransferController extends Controller
     {
         $service->receive($transfer, $request->user());
 
-        return redirect()->route('admin.transfer-stok')->with('status', 'Transfer diterima. Stok cabang ini sudah ditambah.');
+        return $this->toWorkspace('transfer-stok')->with('status', 'Transfer diterima. Stok cabang ini sudah ditambah.');
     }
 
     public function cancel(Request $request, int $transfer, StockTransferService $service): RedirectResponse
@@ -78,6 +79,6 @@ class StockTransferController extends Controller
         $data = $request->validate(['cancel_reason' => ['required', 'string', 'max:'.StockTransfer::NOTE_MAX]]);
         $service->cancel($transfer, $data['cancel_reason'], $request->user());
 
-        return redirect()->route('admin.transfer-stok')->with('status', 'Transfer dibatalkan. Stok kembali ke cabang ini.');
+        return $this->toWorkspace('transfer-stok')->with('status', 'Transfer dibatalkan. Stok kembali ke cabang ini.');
     }
 }

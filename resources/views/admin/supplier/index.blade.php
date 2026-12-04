@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @section('title', 'Supplier')
 @section('heading', 'Sparepart')
@@ -6,7 +6,7 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.sparepart') }}" class="customer-back">← Katalog Sparepart</a>
+        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
         <p class="eyebrow">DATA MASTER GLOBAL</p>
         <h2>Supplier</h2>
         <p class="customers-description">Dipakai bersama semua toko untuk pembelian dan retur. Tidak bisa dihapus; nonaktifkan bila tidak dipakai lagi.</p>
@@ -18,7 +18,7 @@
 
     <section class="customers-card customer-form-card">
         <p class="field-label">TAMBAH SUPPLIER</p>
-        <form method="POST" action="{{ route('admin.supplier.store') }}" class="lookup-form" style="flex-wrap:wrap">
+        <form method="POST" action="{{ $ws->route('supplier.store') }}" class="lookup-form" style="flex-wrap:wrap">
             @csrf
             <div class="form-field">
                 <label for="name">Nama <span aria-hidden="true">*</span></label>
@@ -51,8 +51,8 @@
                             <td>{{ $supplier->address ?? '—' }}</td>
                             <td>{{ $supplier->is_active ? 'Aktif' : 'Nonaktif' }}</td>
                             <td style="display:flex;gap:6px">
-                                <a href="{{ route('admin.supplier.edit', $supplier) }}" class="customer-btn ghost small">Edit</a>
-                                <form method="POST" action="{{ route('admin.supplier.toggle', $supplier) }}">
+                                <a href="{{ $ws->route('supplier.edit', $supplier) }}" class="customer-btn ghost small">Edit</a>
+                                <form method="POST" action="{{ $ws->route('supplier.toggle', $supplier) }}">
                                     @csrf @method('PATCH')
                                     <button type="submit" class="customer-btn ghost small">{{ $supplier->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                 </form>

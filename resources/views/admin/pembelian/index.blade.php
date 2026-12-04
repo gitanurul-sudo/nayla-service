@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @php($rupiah = fn (int $amount) => \App\Modules\Purchases\Models\Purchase::rupiah($amount))
 
@@ -9,16 +9,16 @@
 
     <section class="customers-heading customers-heading-row">
         <div>
-            <a href="{{ route('admin.sparepart') }}" class="customer-back">← Katalog Sparepart</a>
+            <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
             <p class="eyebrow">CABANG INI</p>
             <h2>Pembelian Sparepart</h2>
             <p class="customers-description">Pembelian menambah stok cabang ini dan memperbarui harga modal. Tidak bisa diubah/dihapus; koreksi lewat penyesuaian stok beralasan.</p>
         </div>
-        <a href="{{ route('admin.pembelian.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Catat Pembelian</span></a>
+        <a href="{{ $ws->route('pembelian.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Catat Pembelian</span></a>
     </section>
 
     <section class="customers-card">
-        <form method="GET" action="{{ route('admin.pembelian') }}" class="lookup-form" style="padding:16px;flex-wrap:wrap">
+        <form method="GET" action="{{ $ws->route('pembelian') }}" class="lookup-form" style="padding:16px;flex-wrap:wrap">
             <div class="form-field">
                 <label for="supplier">Supplier</label>
                 <select id="supplier" name="supplier">
@@ -53,7 +53,7 @@
                             <td>{{ $purchase->items_count }}</td>
                             <td>{{ $rupiah($purchase->total) }}</td>
                             <td>{{ $purchase->creator->name }}</td>
-                            <td><a href="{{ route('admin.pembelian.show', $purchase) }}" class="customer-btn ghost small">Detail</a></td>
+                            <td><a href="{{ $ws->route('pembelian.show', $purchase) }}" class="customer-btn ghost small">Detail</a></td>
                         </tr>
                     @endforeach
                 </tbody>

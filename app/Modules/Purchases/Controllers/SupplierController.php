@@ -22,7 +22,7 @@ class SupplierController extends Controller
     {
         $supplier = Supplier::query()->create($request->validated());
 
-        return redirect()->route('admin.supplier')->with('status', 'Supplier "'.$supplier->name.'" ditambahkan.');
+        return $this->toWorkspace('supplier')->with('status', 'Supplier "'.$supplier->name.'" ditambahkan.');
     }
 
     public function edit(Supplier $supplier): View
@@ -34,7 +34,7 @@ class SupplierController extends Controller
     {
         $supplier->update($request->validated());
 
-        return redirect()->route('admin.supplier')->with('status', 'Supplier "'.$supplier->name.'" diperbarui.');
+        return $this->toWorkspace('supplier')->with('status', 'Supplier "'.$supplier->name.'" diperbarui.');
     }
 
     public function toggle(Supplier $supplier): RedirectResponse

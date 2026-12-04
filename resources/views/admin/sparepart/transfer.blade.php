@@ -1,5 +1,5 @@
 {{-- Transfer stok antar cabang (Slice 9A; OD-06). Kirim/bagi stok, terima kiriman masuk, batalkan kiriman keluar. --}}
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @php
     $tz = config('orders.number_timezone');
@@ -13,7 +13,7 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.sparepart') }}" class="customer-back">← Katalog Sparepart</a>
+        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
         <p class="eyebrow">ANTAR CABANG</p>
         <h2>Transfer Stok</h2>
         <p class="customers-description">Stok cabang ini langsung berkurang saat dikirim. Cabang tujuan klik <strong>Terima</strong> setelah barang sampai. Selama belum diterima, pengirim boleh membatalkan (stok kembali). Koordinasi tetap lewat WhatsApp.</p>
@@ -44,7 +44,7 @@
                                 <td>{{ $when($transfer->created_at) }}<br><small>{{ $transfer->sender->name }}</small></td>
                                 <td>{{ $transfer->note ?? '—' }}</td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.transfer-stok.terima', $transfer->id) }}"
+                                    <form method="POST" action="{{ $ws->route('transfer-stok.terima', $transfer->id) }}"
                                           data-confirm="Barang sudah sampai dan jumlahnya sesuai? Stok cabang ini akan ditambah.">
                                         @csrf
                                         <button type="submit" class="customer-btn primary small">Terima</button>
@@ -64,7 +64,7 @@
             <p class="customers-description" data-no-target>Belum ada cabang aktif lain untuk dikirimi.</p>
         @else
             <p class="customers-description">Satu baris = satu sparepart ke satu cabang. Barang datang di satu toko lalu mau dibagi? Isi beberapa baris dengan tujuan berbeda. Baris kosong diabaikan.</p>
-            <form method="POST" action="{{ route('admin.transfer-stok.store') }}" data-transfer-form>
+            <form method="POST" action="{{ $ws->route('transfer-stok.store') }}" data-transfer-form>
                 @csrf
                 <input type="hidden" name="batch_token" value="{{ old('batch_token', (string) \Illuminate\Support\Str::uuid()) }}">
                 <table class="history-table transfer-lines">
@@ -130,7 +130,7 @@
                                 <td>{{ $itemsText($transfer) }}</td>
                                 <td>{{ $when($transfer->created_at) }}</td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.transfer-stok.batal', $transfer->id) }}" class="table-toolbar-form">
+                                    <form method="POST" action="{{ $ws->route('transfer-stok.batal', $transfer->id) }}" class="table-toolbar-form">
                                         @csrf
                                         <label class="sr-only" for="cancel_{{ $transfer->id }}">Alasan batal transfer #{{ $transfer->id }}</label>
                                         <input type="text" id="cancel_{{ $transfer->id }}" name="cancel_reason" maxlength="500" required placeholder="Alasan" class="toolbar-select">

@@ -18,8 +18,15 @@ class SaveSparePartRequest extends FormRequest
     {
         $clean = fn ($value) => is_string($value) ? (preg_replace('/\s+/', ' ', trim($value)) ?: null) : $value;
 
+        $name = $clean($this->input('name'));
+        $variant = $clean($this->input('variant'));
+
         $this->merge([
-            'name' => $clean($this->input('name')),
+            'name' => $name,
+            'variant' => $variant,
+            // Nama lengkap unik (nama barang + merek/kualitas, Slice 13A). Kunci terpisah agar input
+            // "name" yang dikembalikan saat error tetap nama barang saja.
+            'full_name' => $name === null ? null : SparePart::composeName($name, $variant),
             'sku' => $clean($this->input('sku')),
             'is_active' => $this->boolean('is_active'),
         ]);
@@ -34,7 +41,9 @@ class SaveSparePartRequest extends FormRequest
         $ignore = $current instanceof SparePart ? $current->getKey() : null;
 
         return [
-            'name' => ['required', 'string', 'max:150', Rule::unique('spare_parts', 'name')->ignore($ignore)],
+            'name' => ['required', 'string', 'max:120', 'not_regex:/·/u'],
+            'variant' => ['nullable', 'string', 'max:80', 'not_regex:/·/u'],
+            'full_name' => ['nullable', 'string', 'max:150', Rule::unique('spare_parts', 'name')->ignore($ignore)],
             'sku' => ['nullable', 'string', 'max:50', Rule::unique('spare_parts', 'sku')->ignore($ignore)],
             'spare_part_category_id' => ['required', 'integer', Rule::exists('spare_part_categories', 'id')->where('is_active', true)],
             'min_stock' => ['required', 'integer', 'min:0', 'max:100000'],
@@ -51,7 +60,10 @@ class SaveSparePartRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama sparepart wajib diisi.',
-            'name.unique' => 'Nama sparepart sudah ada di katalog (termasuk yang nonaktif).',
+            'name.not_regex' => 'Nama tidak boleh memakai tanda "·".',
+            'variant.not_regex' => 'Merek/kualitas tidak boleh memakai tanda "·".',
+            'full_name.unique' => 'Sparepart dengan nama dan merek/kualitas ini sudah ada di katalog (termasuk yang nonaktif).',
+            'full_name.max' => 'Nama + merek/kualitas terlalu panjang (maks 150 karakter).',
             'sku.unique' => 'Kode/SKU sudah dipakai sparepart lain.',
             'spare_part_category_id.required' => 'Kategori wajib dipilih.',
             'spare_part_category_id.exists' => 'Kategori tidak valid atau nonaktif.',
@@ -59,11 +71,13 @@ class SaveSparePartRequest extends FormRequest
     }
 
     /**
-     * @return array{spare_part_category_id: int, name: string, sku: ?string, min_stock: int, is_active: bool}
+     * @return array{spare_part_category_id: int, name: string, variant: ?string, sku: ?string, min_stock: int, is_active: bool}
      */
     public function sparePartData(): array
     {
-        return $this->safe()->only(['spare_part_category_id', 'name', 'sku', 'min_stock', 'is_active']);
+        $data = $this->safe()->only(['spare_part_category_id', 'variant', 'sku', 'min_stock', 'is_active']);
+
+        return ['name' => (string) $this->validated('full_name')] + $data;
     }
 
     /** @return list<int> */

@@ -11,7 +11,7 @@ use App\Modules\Inventory\Queries\TransferBoard;
 use App\Modules\Users\Models\User;
 use App\Support\Audit\SecurityAudit;
 use App\Support\Branches\Branch;
-use App\Support\Branches\StaffBranchContext;
+use App\Support\Branches\TrustedBranchResolver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,7 +33,7 @@ class StockTransferService
     public function __construct(
         private readonly StockMovementService $stock,
         private readonly TransferBoard $board,
-        private readonly StaffBranchContext $staff,
+        private readonly TrustedBranchResolver $branches,
         private readonly SecurityAudit $audit,
     ) {}
 
@@ -44,7 +44,7 @@ class StockTransferService
     public function send(array $lines, ?string $note, User $admin, string $batchToken): Collection
     {
         return DB::transaction(function () use ($lines, $note, $admin, $batchToken) {
-            $ownBranch = $this->staff->id();
+            $ownBranch = $this->branches->forWrite();
             $existing = $this->board->outgoing()->where('batch_token', $batchToken)->get();
             if ($existing->isNotEmpty()) {
                 return $existing;
@@ -108,7 +108,7 @@ class StockTransferService
             }
 
             $transfer->forceFill(['status' => TransferStatus::Diterima, 'received_by' => $admin->getKey(), 'received_at' => now()])->save();
-            $this->audit->record('stock_transfer.received', 'stock_transfer', (int) $transfer->getKey(), $this->staff->id(), $admin);
+            $this->audit->record('stock_transfer.received', 'stock_transfer', (int) $transfer->getKey(), $this->branches->forWrite(), $admin);
 
             return $transfer;
         });
@@ -138,7 +138,7 @@ class StockTransferService
             $transfer->forceFill([
                 'status' => TransferStatus::Dibatalkan, 'cancelled_by' => $admin->getKey(), 'cancelled_at' => now(), 'cancel_reason' => mb_substr($reason, 0, StockTransfer::NOTE_MAX),
             ])->save();
-            $this->audit->record('stock_transfer.cancelled', 'stock_transfer', (int) $transfer->getKey(), $this->staff->id(), $admin);
+            $this->audit->record('stock_transfer.cancelled', 'stock_transfer', (int) $transfer->getKey(), $this->branches->forWrite(), $admin);
 
             return $transfer;
         });

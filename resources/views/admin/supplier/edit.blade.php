@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @section('title', 'Edit Supplier')
 @section('heading', 'Sparepart')
@@ -6,13 +6,13 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.supplier') }}" class="customer-back">← Supplier</a>
+        <a href="{{ $ws->route('supplier') }}" class="customer-back">← Supplier</a>
         <p class="eyebrow">DATA MASTER GLOBAL</p>
         <h2>Edit {{ $supplier->name }}</h2>
     </section>
 
     <section class="customers-card customer-form-card">
-        <form method="POST" action="{{ route('admin.supplier.update', $supplier) }}">
+        <form method="POST" action="{{ $ws->route('supplier.update', $supplier) }}">
             @csrf @method('PUT')
             <div class="form-grid">
                 <div class="form-field">

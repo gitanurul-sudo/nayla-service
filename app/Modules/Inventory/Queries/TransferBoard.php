@@ -4,32 +4,32 @@ namespace App\Modules\Inventory\Queries;
 
 use App\Modules\Inventory\Enums\TransferStatus;
 use App\Modules\Inventory\Models\StockTransfer;
-use App\Support\Branches\StaffBranchContext;
+use App\Support\Branches\TrustedBranchResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Satu-satunya jalur baca transfer stok (Slice 9A). Transfer adalah data DUA cabang, jadi tidak
  * memakai scope cabang otomatis; sebagai gantinya setiap query di sini dibatasi eksplisit ke cabang
- * staf login (StaffBranchContext, bukan input):
+ * cabang tepercaya (TrustedBranchResolver: akun staf, atau toko yang dikelola Owner — Slice 13A; bukan input):
  * - keluar  = from_branch_id cabang ini (boleh dibatalkan selama dalam perjalanan);
  * - masuk   = to_branch_id cabang ini (boleh diterima selama dalam perjalanan).
  * Hanya data transfer & item (sparepart, jumlah); saldo/ledger cabang lain tidak pernah dibaca.
  */
 final class TransferBoard
 {
-    public function __construct(private readonly StaffBranchContext $staff) {}
+    public function __construct(private readonly TrustedBranchResolver $branches) {}
 
     /** @return Builder<StockTransfer> */
     public function outgoing(): Builder
     {
-        return StockTransfer::query()->where('from_branch_id', $this->staff->id());
+        return StockTransfer::query()->where('from_branch_id', $this->branches->forRead());
     }
 
     /** @return Builder<StockTransfer> */
     public function incoming(): Builder
     {
-        return StockTransfer::query()->where('to_branch_id', $this->staff->id());
+        return StockTransfer::query()->where('to_branch_id', $this->branches->forRead());
     }
 
     /**

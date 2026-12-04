@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Support\Branches\OwnerBranchContext;
+use App\Support\Http\Workspace;
 use App\Support\Branches\PublicBranchContext;
 use App\Support\Branches\SystemBranchContext;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,10 +23,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PublicBranchContext::class);
         // Cabang yang sedang dilihat Owner (Slice 10) hanya selama run() di request ini.
         $this->app->scoped(OwnerBranchContext::class);
+        // Jalur halaman stok (Admin atau Owner per toko, Slice 13A) untuk satu request.
+        $this->app->scoped(Workspace::class);
     }
 
     public function boot(): void
     {
+        // Halaman sparepart/stok dipakai Admin dan Owner per toko: link & layout lewat $ws (Slice 13A).
+        View::composer(['admin.sparepart.*', 'admin.pembelian.*', 'admin.supplier.*', 'admin.retur-supplier.*', 'owner.toko-layout'],
+            fn (\Illuminate\View\View $view) => $view->with('ws', $this->app->make(Workspace::class)));
+
         Vite::createAssetPathsUsing(function ($path, $secure) {
             return '/'.ltrim($path, '/');
         });

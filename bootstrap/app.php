@@ -13,7 +13,9 @@ use App\Support\Branches\Console\CreateBranchCommand;
 use App\Support\Branches\Console\SetBranchAddressCommand;
 use App\Support\Branches\Middleware\EnsureStaffBranch;
 use App\Support\Http\Middleware\SecurityHeaders;
+use App\Support\Branches\Middleware\OwnerActsForBranch;
 use Illuminate\Foundation\Application;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
@@ -43,7 +45,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
             // Cabang staf (ADR-001 §7.3 A); dipasang setelah auth, auth.session, role:*.
             'staff.branch' => EnsureStaffBranch::class,
+            // Slice 13A: Owner mengelola stok satu toko (/owner/toko/{branch}/...).
+            'owner.branch' => OwnerActsForBranch::class,
         ]);
+        // Konteks toko Owner harus aktif sebelum model ber-cabang di URL di-bind.
+        $middleware->prependToPriorityList(SubstituteBindings::class, OwnerActsForBranch::class);
 
         // Guest yang membuka halaman staf diarahkan ke portal login (bawaan: route 'login').
         // Staf yang sudah login dan membuka /login diarahkan ke dashboard sesuai role.

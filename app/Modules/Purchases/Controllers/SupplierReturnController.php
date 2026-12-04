@@ -64,7 +64,7 @@ class SupplierReturnController extends Controller
             $request->user(), $data['submission_token'],
         );
 
-        return redirect()->route('admin.retur-supplier.show', $return)
+        return $this->toWorkspace('retur-supplier.show', $return)
             ->with('status', 'Retur tercatat. Barang keluar dari '.mb_strtolower($return->source->label()).' sambil menunggu jawaban supplier.');
     }
 
@@ -101,7 +101,7 @@ class SupplierReturnController extends Controller
             CarbonImmutable::createFromFormat('Y-m-d', $data['resolved_on']), $request->user(), $data['submission_token'],
         );
 
-        return redirect()->route('admin.retur-supplier.show', $supplierReturn)
+        return $this->toWorkspace('retur-supplier.show', $supplierReturn)
             ->with('status', 'Hasil retur tercatat: '.$outcome->result->label().' '.$outcome->quantity.' pcs.');
     }
 

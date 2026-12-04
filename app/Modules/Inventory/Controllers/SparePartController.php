@@ -10,6 +10,7 @@ use App\Modules\Inventory\Queries\CatalogOptions;
 use App\Modules\Inventory\Queries\CrossBranchStock;
 use App\Modules\Inventory\Queries\SparePartList;
 use App\Modules\Inventory\Requests\SaveSparePartRequest;
+use App\Support\Branches\TrustedBranchResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ use Illuminate\Support\Str;
  */
 class SparePartController extends Controller
 {
-    public function index(Request $request, SparePartList $list, CatalogOptions $options, CrossBranchStock $crossBranch): View
+    public function index(Request $request, SparePartList $list, CatalogOptions $options, CrossBranchStock $crossBranch, TrustedBranchResolver $branches): View
     {
         $keyword = trim((string) $request->query('q', ''));
         $categoryId = (int) $request->query('kategori', 0) ?: null;
@@ -41,14 +42,14 @@ class SparePartController extends Controller
             'categoryId' => $categoryId,
             'deviceModelId' => $deviceModelId,
             'onlyLow' => $onlyLow,
-            'branchId' => (int) $request->user()->branch_id,
+            'branchId' => $branches->forRead(),
         ]);
     }
 
     public function create(CatalogOptions $options): View
     {
         return view('admin.sparepart.form', [
-            'part' => new SparePart(['is_active' => true, 'min_stock' => 0]),
+            'part' => new SparePart(['is_active' => true]), // min_stock awal 2 (Slice 12A)
             'categories' => $options->categories(),
             'deviceModels' => $options->deviceModels(),
             'selectedModels' => [],
@@ -64,17 +65,17 @@ class SparePartController extends Controller
             return $part;
         });
 
-        return redirect()->route('admin.sparepart.show', $part)->with('status', 'Sparepart ditambahkan. Catat stok awal cabang ini di bawah.');
+        return $this->toWorkspace('sparepart.show', $part)->with('status', 'Sparepart ditambahkan. Catat stok awal cabang ini di bawah.');
     }
 
-    public function show(Request $request, SparePart $sparePart, CrossBranchStock $crossBranch): View
+    public function show(Request $request, SparePart $sparePart, CrossBranchStock $crossBranch, TrustedBranchResolver $branches): View
     {
         $sparePart->load(['category:id,name', 'deviceModels:id,brand,name', 'branchBalance:id,spare_part_id,available,damaged,last_cost']);
 
         return view('admin.sparepart.show', [
             'part' => $sparePart,
             'branches' => $crossBranch->forParts([$sparePart->id])->get($sparePart->id),
-            'branchId' => (int) $request->user()->branch_id,
+            'branchId' => $branches->forRead(),
             'movements' => StockMovement::query()
                 ->where('spare_part_id', $sparePart->id)
                 ->with('creator:id,name')
@@ -103,6 +104,6 @@ class SparePartController extends Controller
             $sparePart->deviceModels()->sync($request->deviceModelIds());
         });
 
-        return redirect()->route('admin.sparepart.show', $sparePart)->with('status', 'Sparepart diperbarui.');
+        return $this->toWorkspace('sparepart.show', $sparePart)->with('status', 'Sparepart diperbarui.');
     }
 }

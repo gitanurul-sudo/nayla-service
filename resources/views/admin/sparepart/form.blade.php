@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @php($editing = $part->exists)
 @php($chosen = old('device_model_ids', $selectedModels))
@@ -9,22 +9,30 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ $editing ? route('admin.sparepart.show', $part) : route('admin.sparepart') }}" class="customer-back">← Kembali</a>
+        <a href="{{ $editing ? $ws->route('sparepart.show', $part) : $ws->route('sparepart') }}" class="customer-back">← Kembali</a>
         <p class="eyebrow">KATALOG GLOBAL</p>
         <h2>{{ $editing ? 'Edit '.$part->name : 'Tambah Sparepart' }}</h2>
         <p class="customers-description">Nama dipakai bersama semua toko. Stok diisi terpisah per cabang setelah disimpan.</p>
     </section>
 
     <section class="customers-card customer-form-card">
-        <form method="POST" action="{{ $editing ? route('admin.sparepart.update', $part) : route('admin.sparepart.store') }}">
+        <form method="POST" action="{{ $editing ? $ws->route('sparepart.update', $part) : $ws->route('sparepart.store') }}">
             @csrf
             @if ($editing) @method('PUT') @endif
 
             <div class="form-grid">
                 <div class="form-field">
-                    <label for="name">Nama sparepart <span aria-hidden="true">*</span></label>
-                    <input type="text" id="name" name="name" maxlength="150" required value="{{ old('name', $part->name) }}" placeholder="Contoh: LCD iPhone 11 Original">
+                    <label for="name">Nama barang <span aria-hidden="true">*</span></label>
+                    <input type="text" id="name" name="name" maxlength="120" required value="{{ old('name', $part->exists ? $part->baseName() : '') }}" placeholder="Contoh: LCD iPhone 11">
                     @error('name') <p class="field-error">{{ $message }}</p> @enderror
+                    @error('full_name') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="form-field">
+                    <label for="variant">Merek / kualitas</label>
+                    <input type="text" id="variant" name="variant" maxlength="80" value="{{ old('variant', $part->variant) }}" placeholder="Contoh: GX Incell, Original, Vizz">
+                    <p class="field-hint">Beda merek/kualitas = sparepart sendiri (stok &amp; harga modal terpisah). Kosongkan bila tidak ada.</p>
+                    @error('variant') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="form-field">
                     <label for="sku">Kode / SKU (opsional)</label>
@@ -49,7 +57,7 @@
                 <div class="form-field wide">
                     <label for="device_model_ids">Cocok untuk model HP (boleh lebih dari satu)</label>
                     @if ($deviceModels->isEmpty())
-                        <p class="form-hint">Belum ada model HP. <a href="{{ route('admin.master-sparepart') }}">Tambah di Kategori & Model HP</a>.</p>
+                        <p class="form-hint">Belum ada model HP. <a href="{{ $ws->route('master-sparepart') }}">Tambah di Kategori & Model HP</a>.</p>
                     @else
                         <select id="device_model_ids" name="device_model_ids[]" multiple size="6">
                             @foreach ($deviceModels as $model)

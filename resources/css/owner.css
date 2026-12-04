@@ -1635,3 +1635,19 @@
 .owner-table.is-text.all-left th:last-child,
 .owner-table.is-text.all-left td:last-child { text-align: left; }
 .nota-list .cell-sub { display: block; margin-top: 2px; color: #85817d; font-size: 12px; font-weight: 500; }
+
+/* Link kelola stok toko (Slice 13A) */
+.shopping-manage {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-bottom: 1px solid #232424;
+    color: #f1c47b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.shopping-manage svg { width: 14px; height: 14px; }
+.shopping-manage:hover { background: rgba(221, 169, 85, .06); }
+.branch-card .shopping-manage { margin: 0 -18px; border-top: 1px solid #232424; }

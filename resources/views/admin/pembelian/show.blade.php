@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @php($rupiah = fn (int $amount) => \App\Modules\Purchases\Models\Purchase::rupiah($amount))
 @php($tz = config('orders.number_timezone'))
@@ -9,13 +9,13 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.pembelian') }}" class="customer-back">← Pembelian</a>
+        <a href="{{ $ws->route('pembelian') }}" class="customer-back">← Pembelian</a>
         <p class="eyebrow">PEMBELIAN {{ $purchase->purchased_on->locale('id')->translatedFormat('j F Y') }}</p>
         <h2>{{ $purchase->supplier?->name ?? 'Tanpa supplier' }}</h2>
         <p class="customers-description">
             Nota supplier: {{ $purchase->supplier_invoice ?? '—' }} ·
             @if ($purchase->order)
-                Untuk nota <a href="{{ route('admin.pesanan.show', $purchase->order) }}" data-purchase-order>{{ $purchase->order->order_number }}</a> ·
+                Untuk nota <a href="{{ $ws->route('pesanan.show', $purchase->order) }}" data-purchase-order>{{ $purchase->order->order_number }}</a> ·
             @endif
             Dicatat {{ $purchase->creator->name }}, {{ $purchase->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}
         </p>
@@ -27,7 +27,7 @@
             <tbody>
                 @foreach ($purchase->items as $item)
                     <tr>
-                        <td><a href="{{ route('admin.sparepart.show', $item->spare_part_id) }}">{{ $item->sparePart->name }}</a>{{ $item->sparePart->sku ? ' · '.$item->sparePart->sku : '' }}</td>
+                        <td><a href="{{ $ws->route('sparepart.show', $item->spare_part_id) }}">{{ $item->sparePart->name }}</a>{{ $item->sparePart->sku ? ' · '.$item->sparePart->sku : '' }}</td>
                         <td>{{ $item->quantity }} pcs</td>
                         <td>{{ $rupiah($item->unit_cost) }}</td>
                         <td>{{ $rupiah($item->subtotal()) }}</td>

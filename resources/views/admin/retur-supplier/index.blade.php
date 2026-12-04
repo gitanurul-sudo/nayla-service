@@ -1,4 +1,4 @@
-@extends('admin.pesanan.layout')
+@extends($ws->layout())
 
 @section('title', 'Retur Supplier')
 @section('heading', 'Sparepart')
@@ -6,7 +6,7 @@
 @section('content')
 
     <section class="customers-heading">
-        <a href="{{ route('admin.sparepart') }}" class="customer-back">← Katalog Sparepart</a>
+        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
         <p class="eyebrow">CABANG INI</p>
         <h2>Retur ke Supplier</h2>
         <p class="customers-description">Barang retur keluar dari stok saat dikirim. Jawaban supplier bisa dipecah: tukar barang (masuk stok tersedia), potong nota / uang kembali, atau ditolak (kembali ke stok asal). Tidak bisa diubah/dihapus.</p>
@@ -18,9 +18,9 @@
             <div class="customer-alert" role="alert">{{ $errors->first() }}</div>
         @endif
         @if ($suppliers->isEmpty())
-            <p class="customers-description">Belum ada supplier aktif. <a href="{{ route('admin.supplier') }}">Tambah supplier</a> dulu.</p>
+            <p class="customers-description">Belum ada supplier aktif. <a href="{{ $ws->route('supplier') }}">Tambah supplier</a> dulu.</p>
         @else
-            <form method="POST" action="{{ route('admin.retur-supplier.store') }}" class="lookup-form" style="flex-wrap:wrap" data-return-form>
+            <form method="POST" action="{{ $ws->route('retur-supplier.store') }}" class="lookup-form" style="flex-wrap:wrap" data-return-form>
                 @csrf
                 <input type="hidden" name="submission_token" value="{{ $token }}">
                 <div class="form-field">
@@ -68,8 +68,8 @@
 
     <section class="customers-card">
         <div style="padding:16px 16px 0;display:flex;gap:8px">
-            <a href="{{ route('admin.retur-supplier') }}" class="customer-btn small {{ $open ? 'primary' : 'ghost' }}">Menunggu jawaban</a>
-            <a href="{{ route('admin.retur-supplier', ['status' => 'semua']) }}" class="customer-btn small {{ $open ? 'ghost' : 'primary' }}">Semua</a>
+            <a href="{{ $ws->route('retur-supplier') }}" class="customer-btn small {{ $open ? 'primary' : 'ghost' }}">Menunggu jawaban</a>
+            <a href="{{ $ws->route('retur-supplier', ['status' => 'semua']) }}" class="customer-btn small {{ $open ? 'ghost' : 'primary' }}">Semua</a>
         </div>
         @if ($returns->isEmpty())
             <p class="customers-description" style="padding:16px">{{ $open ? 'Tidak ada retur yang menunggu jawaban supplier.' : 'Belum ada retur.' }}</p>
@@ -85,7 +85,7 @@
                             <td>{{ $return->source->label() }}</td>
                             <td>{{ $return->quantity }} pcs</td>
                             <td data-pending>{{ $return->pendingQuantity() }} pcs</td>
-                            <td><a href="{{ route('admin.retur-supplier.show', $return) }}" class="customer-btn ghost small">Detail</a></td>
+                            <td><a href="{{ $ws->route('retur-supplier.show', $return) }}" class="customer-btn ghost small">Detail</a></td>
                         </tr>
                     @endforeach
                 </tbody>

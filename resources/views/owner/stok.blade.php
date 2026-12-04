@@ -78,6 +78,9 @@
                             <b class="shopping-cost">{{ $rp($list['total_cost']) }}</b>
                         @endif
                     </header>
+                    <a href="{{ route('owner.toko.pembelian.create', ['branch' => $branch->code]) }}" class="shopping-manage" data-manage-store="{{ $branch->code }}">
+                        <i data-lucide="plus"></i> Catat barang datang · {{ $branch->code }}
+                    </a>
                     @if ($list)
                         <ul class="shopping-items">
                             @foreach ($list['items'] as $item)

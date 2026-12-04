@@ -7,11 +7,14 @@ use App\Modules\Authentication\TwoFactor\TwoFactorAuthenticator;
 use App\Support\Audit\SecurityAudit;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Halaman Keamanan Owner (Slice 11A): status 2FA + buat ulang kode cadangan (butuh password).
- * 2FA Owner tidak bisa dimatikan dari web; HP hilang tanpa kode cadangan -> artisan nayla:two-factor-reset.
+ * 2FA Owner tidak bisa dimatikan dari web. Atur ulang (Slice 13A) = ganti ke QR baru (mis. dipasang di dua HP),
+ * wajib password + kode 2FA saat ini; HP hilang tanpa kode cadangan -> artisan nayla:two-factor-reset.
  */
 class TwoFactorSettingsController extends Controller
 {
@@ -25,6 +28,37 @@ class TwoFactorSettingsController extends Controller
             'enabledAt' => $user->two_factor_confirmed_at,
             'remaining' => $this->twoFactor->remainingRecoveryCodes($user),
         ]);
+    }
+
+    /**
+     * Atur ulang 2FA: hapus kunci lama lalu langsung ke halaman pasang (QR baru). Butuh password dan kode
+     * dari aplikasi authenticator (atau kode cadangan), agar sesi yang tertinggal terbuka tidak cukup.
+     */
+    public function reset(Request $request): RedirectResponse
+    {
+        $data = $request->validateWithBag('reset', [
+            'current_password' => ['required', 'string', 'current_password:web'],
+            'code' => ['required', 'string', 'max:20'],
+        ], [
+            'current_password.current_password' => 'Password salah.',
+            'current_password.required' => 'Masukkan password.',
+            'code.required' => 'Masukkan kode 6 digit dari aplikasi authenticator.',
+        ]);
+
+        $user = $request->user();
+        $code = preg_replace('/\s+/', '', $data['code']);
+        $valid = preg_match('/^[0-9]{6}$/', $code) === 1
+            ? $this->twoFactor->verify($user, $code)
+            : $this->twoFactor->useRecoveryCode($user, $code);
+        if (! $valid) {
+            throw ValidationException::withMessages(['code' => 'Kode salah atau sudah dipakai.'])->errorBag('reset');
+        }
+
+        $this->twoFactor->reset($user);
+        app(SecurityAudit::class)->record('account.two_factor_reset', 'user', (int) $user->id, $user->branch_id, $user);
+
+        return redirect()->route('two-factor.setup')
+            ->with('status', '2FA lama sudah dihapus. Scan QR baru ini (boleh di dua HP sekaligus), lalu masukkan kodenya.');
     }
 
     public function regenerate(Request $request): Response
