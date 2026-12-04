@@ -43,6 +43,11 @@
                     <i data-lucide="layout-grid" class="nav-icon"></i>
                     <span>Ringkasan Cabang</span>
                 </a>
+                @php($onService = request()->routeIs('owner.layanan*'))
+                <a href="{{ route('owner.layanan') }}" @class(['nav-item', 'active' => $onService]) @if ($onService) aria-current="page" @endif>
+                    <i data-lucide="clipboard-list" class="nav-icon"></i>
+                    <span>Laporan Service</span>
+                </a>
                 @php($onStock = request()->routeIs('owner.stok*'))
                 <a href="{{ route('owner.stok') }}" @class(['nav-item', 'active' => $onStock]) @if ($onStock) aria-current="page" @endif>
                     <i data-lucide="package" class="nav-icon"></i>

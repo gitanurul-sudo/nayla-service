@@ -485,3 +485,29 @@
 
 .annual-table tfoot td,
 .annual-table tfoot th { border-top: 1px solid #3a3b3b; font-weight: 700; }
+
+/* Pesanan macet di dashboard Admin (Slice 12B) */
+.stuck-card {
+    margin-bottom: 20px;
+    border-color: rgba(226, 114, 91, .35);
+}
+
+.stuck-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(226, 114, 91, .15);
+    color: #ef8a73;
+    font-size: 12px;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+.stuck-hint {
+    color: #a9a59f;
+    font-size: 12px;
+}

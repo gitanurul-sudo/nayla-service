@@ -103,9 +103,10 @@
                         <div><dt>Nilai stok</dt><dd>{{ $rp($row['stock_value']) }}</dd></div>
                     </dl>
 
-                    @if ($row['low_stock'] || $row['cost_unknown'])
+                    @if ($row['low_stock'] || $row['cost_unknown'] || $row['stuck'])
                         <div class="branch-flags">
-                            @if ($row['low_stock'])<span class="pill is-warning">{{ $row['low_stock'] }} stok menipis/habis</span>@endif
+                            @if ($row['stuck'])<a href="{{ route('owner.layanan', ['cabang' => $branch->code]) }}#stuck-title" class="pill is-danger" data-stuck-flag>{{ $row['stuck'] }} pesanan macet</a>@endif
+                            @if ($row['low_stock'])<a href="{{ route('owner.stok') }}" class="pill is-warning">{{ $row['low_stock'] }} stok menipis/habis</a>@endif
                             @if ($row['cost_unknown'])<span class="pill is-danger">{{ $row['cost_unknown'] }} nota modal belum lengkap</span>@endif
                         </div>
                     @endif

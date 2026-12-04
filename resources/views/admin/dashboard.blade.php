@@ -4,6 +4,7 @@
 @php
     use App\Modules\Orders\Enums\ServiceStatus;
     use App\Modules\Payments\Models\Payment;
+    use App\Modules\Reports\Queries\StuckOrders;
 
     $tz = config('orders.number_timezone');
     // Pencarian tabel ikut dibawa saat ganti periode, dan sebaliknya (FR-ADM-DSH-06).
@@ -70,6 +71,42 @@
             <span>bruto − refund</span>
         </article>
     </section>
+
+    {{-- Pesanan macet (Slice 12B): > 7 hari tanpa update, siap diambil > 30 hari. Hanya tampil bila ada. --}}
+    @if ($stuck->isNotEmpty())
+        <section class="customers-card stuck-card" id="pesanan-macet" data-stuck-panel>
+            <div class="table-toolbar">
+                <p class="table-toolbar-title">Pesanan Macet <span class="stuck-count">{{ $stuck->count() }}</span></p>
+                <span class="stuck-hint">&gt; {{ StuckOrders::IDLE_DAYS }} hari tanpa update · siap diambil &gt; {{ StuckOrders::UNCLAIMED_DAYS }} hari. Mohon ditindaklanjuti.</span>
+            </div>
+            <div class="history-table-wrap" style="padding: 0 16px">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nomor Nota</th>
+                            <th scope="col">Pelanggan</th>
+                            <th scope="col">Perangkat</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Alasan</th>
+                            <th scope="col">Lama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($stuck as $order)
+                            <tr data-stuck-order="{{ $order->order_number }}">
+                                <td><a href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
+                                <td>{{ $order->customer?->name }}</td>
+                                <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
+                                <td>{{ $order->service_status->label() }}</td>
+                                <td>{{ $order->stuck_reason === 'belum_diambil' ? 'Belum diambil pelanggan' : 'Status tidak berubah' }}</td>
+                                <td><strong>{{ $order->stuck_days }} hari</strong></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
 
     <section class="customers-card" id="pesanan-terbaru">
         <div class="table-toolbar">

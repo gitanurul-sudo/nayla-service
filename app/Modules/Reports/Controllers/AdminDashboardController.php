@@ -7,6 +7,7 @@ use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Payments\Queries\Billing;
 use App\Modules\Reports\Queries\DashboardStats;
+use App\Modules\Reports\Queries\StuckOrders;
 use App\Modules\Reports\Support\ReportPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class AdminDashboardController extends Controller
 {
     public const LATEST_PER_PAGE = 10;
 
-    public function index(Request $request, DashboardStats $stats, Billing $billing): View
+    public function index(Request $request, DashboardStats $stats, Billing $billing, StuckOrders $stuck): View
     {
         $period = ReportPeriod::fromRequest($request);
         $keyword = mb_substr(trim((string) $request->query('q', '')), 0, 100);
@@ -39,6 +40,7 @@ class AdminDashboardController extends Controller
             'cards' => $stats->statusCards($period),
             'cash' => $stats->cashIncome($period),
             'latest' => $latest,
+            'stuck' => $stuck->list(),
             // Total null = "Belum Ditentukan", bukan Rp0 (FR-ADM-DSH-07).
             'billing' => $billing->summaries($latest->getCollection()),
             'keyword' => $keyword,

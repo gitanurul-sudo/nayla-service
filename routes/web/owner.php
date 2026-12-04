@@ -2,6 +2,7 @@
 
 use App\Modules\Authentication\Controllers\TwoFactorSettingsController;
 use App\Modules\Reports\Controllers\OwnerController;
+use App\Modules\Reports\Controllers\OwnerServiceController;
 use App\Modules\Reports\Controllers\OwnerStockController;
 use App\Modules\Users\Controllers\Owner\StoreAccountController;
 use App\Modules\Users\Controllers\Owner\StoreBranchController;
@@ -30,6 +31,10 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/cabang', [StoreBranchController::class, 'index'])->name('cabang');
     Route::patch('/cabang/{branch}/alamat', [StoreBranchController::class, 'address'])->whereNumber('branch')->name('cabang.alamat');
     Route::patch('/cabang/{branch}/status', [StoreBranchController::class, 'status'])->whereNumber('branch')->name('cabang.status');
+
+    // Slice 12B: laporan service per cabang + pesanan macet (baca saja).
+    Route::get('/layanan', [OwnerServiceController::class, 'index'])->name('layanan');
+    Route::get('/layanan/{branch:code}/{order}', [OwnerServiceController::class, 'show'])->whereNumber('order')->name('layanan.nota');
 
     // Slice 12A: stok sparepart semua cabang (baca saja).
     Route::get('/stok', [OwnerStockController::class, 'index'])->name('stok');

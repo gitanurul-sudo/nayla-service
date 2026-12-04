@@ -1527,3 +1527,111 @@
     .stock-filters { grid-template-columns: 1fr 1fr; }
     .cost-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ==========================================
+   LAPORAN SERVICE (Slice 12B)
+========================================== */
+.service-branches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.service-branch {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid #262727;
+    border-radius: 12px;
+    background: #161717;
+    color: inherit;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.service-branch:hover { border-color: #3d3a35; }
+
+.service-branch.is-active {
+    border-color: #dda955;
+    background: linear-gradient(180deg, rgba(221, 169, 85, .08), #161717 70%);
+}
+
+.service-branch.is-inactive { opacity: .6; }
+
+.service-branch-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.service-branch-head strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: #f5f3f0;
+    font-size: 14px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.service-branch-head .pill { flex: none; }
+
+.service-branch dl {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+}
+
+.service-branch dt { color: #85817d; font-size: 11px; }
+.service-branch dd { margin: 2px 0 0; color: #f5f3f0; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.nota-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.nota-list {
+    display: grid;
+    margin: 0;
+    padding: 4px 20px 12px;
+}
+
+.nota-list > div {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #232424;
+}
+
+.nota-list > div:last-child { border-bottom: 0; }
+.nota-list dt { color: #85817d; font-size: 12px; }
+.nota-list dd { margin: 0; color: #f5f3f0; font-size: 13px; font-weight: 600; }
+.nota-text { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+    .nota-grid { grid-template-columns: 1fr; }
+}
+
+/* Tabel berisi teks (pesanan, riwayat): rata kiri; kolom angka terakhir tetap kanan. */
+.owner-table.is-text th,
+.owner-table.is-text td { text-align: left; }
+.owner-table.is-text th:last-child,
+.owner-table.is-text td:last-child { text-align: right; }
+.owner-table.is-text th[scope="row"] a { color: #f1c47b; font-weight: 700; }
+.owner-table .nota-text { white-space: pre-line; min-width: 240px; }
+
+.service-filters { grid-template-columns: minmax(160px, 220px) minmax(200px, 1fr) auto; }
+
+@media (max-width: 900px) {
+    .service-filters { grid-template-columns: 1fr; }
+}
+.owner-table.is-text.all-left th:last-child,
+.owner-table.is-text.all-left td:last-child { text-align: left; }
+.nota-list .cell-sub { display: block; margin-top: 2px; color: #85817d; font-size: 12px; font-weight: 500; }

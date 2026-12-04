@@ -19,6 +19,7 @@ final class OwnerOverview
         private readonly DashboardStats $stats,
         private readonly FinanceReport $finance,
         private readonly InventoryReport $inventory,
+        private readonly StuckOrders $stuck,
     ) {}
 
     /** @return Collection<int, Branch> semua cabang (nonaktif tetap tampil untuk riwayat). */
@@ -51,11 +52,12 @@ final class OwnerOverview
                 'cost_unknown' => $finance['cost_unknown'],
                 'stock_value' => $stock['value'],
                 'low_stock' => $stock['low'] + $stock['out'],
+                'stuck' => $this->stuck->count(),
             ];
         }))->values()->all();
 
         $total = [];
-        foreach (['received', 'completed', 'active', 'ready', 'cash', 'revenue', 'cost', 'profit', 'cost_unknown', 'stock_value', 'low_stock'] as $key) {
+        foreach (['received', 'completed', 'active', 'ready', 'cash', 'revenue', 'cost', 'profit', 'cost_unknown', 'stock_value', 'low_stock', 'stuck'] as $key) {
             $total[$key] = (int) array_sum(array_column($rows, $key));
         }
 
