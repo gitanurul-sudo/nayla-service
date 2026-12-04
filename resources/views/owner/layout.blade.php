@@ -43,6 +43,11 @@
                     <i data-lucide="layout-grid" class="nav-icon"></i>
                     <span>Ringkasan Cabang</span>
                 </a>
+                @php($onStock = request()->routeIs('owner.stok*'))
+                <a href="{{ route('owner.stok') }}" @class(['nav-item', 'active' => $onStock]) @if ($onStock) aria-current="page" @endif>
+                    <i data-lucide="package" class="nav-icon"></i>
+                    <span>Stok Sparepart</span>
+                </a>
                 <a href="{{ route('owner.audit') }}" @class(['nav-item', 'active' => $onAudit]) @if ($onAudit) aria-current="page" @endif>
                     <i data-lucide="shield-check" class="nav-icon"></i>
                     <span>Audit Log</span>

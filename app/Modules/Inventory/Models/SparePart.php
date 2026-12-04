@@ -17,6 +17,9 @@ class SparePart extends Model
 {
     protected $fillable = ['spare_part_category_id', 'name', 'sku', 'min_stock', 'is_active'];
 
+    /** Slice 12A: stok minimum awal 2 (form tambah sparepart langsung terisi 2). */
+    protected $attributes = ['min_stock' => 2];
+
     /**
      * @return array<string, string>
      */

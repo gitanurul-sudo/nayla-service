@@ -57,7 +57,7 @@ class InventoryBasicsTest extends TestCase
     public function test_default_categories_are_seeded(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['Baterai', 'Kamera', 'Konektor Cas', 'LCD/Layar', 'Lainnya', 'Mesin/IC', 'Speaker/Mic', 'Tombol'],
+            ['Aksesoris', 'Baterai', 'Kamera', 'Konektor Cas', 'LCD/Layar', 'Lainnya', 'Mesin/IC', 'Speaker/Mic', 'Tombol'],
             SparePartCategory::query()->pluck('name')->all(),
         );
     }

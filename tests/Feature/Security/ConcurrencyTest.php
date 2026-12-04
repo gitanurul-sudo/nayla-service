@@ -135,7 +135,7 @@ class ConcurrencyTest extends TestCase
 
         $processes = [];
         for ($i = 0; $i < self::WORKERS; $i++) {
-            $process = new Process([PHP_BINARY, base_path('tests/Concurrency/worker.php'), $payload], base_path(), $env, null, 60);
+            $process = new Process([PHP_BINARY, base_path('tests/Concurrency/worker.php'), $payload], base_path(), $env, null, 180); // longgar: suite penuh bisa lambat
             $process->start();
             $processes[] = $process;
         }

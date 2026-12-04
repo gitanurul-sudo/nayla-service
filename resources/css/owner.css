@@ -1364,3 +1364,166 @@
 }
 
 .security-list > div:last-child { border-bottom: 0; }
+
+/* ==========================================
+   STOK SPAREPART (Slice 12A)
+========================================== */
+.owner-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    color: #a9a59f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.owner-back svg { width: 14px; height: 14px; }
+.owner-back:hover { color: #f1c47b; }
+
+.shopping-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.shopping-grid > * { min-width: 0; }
+
+.shopping-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid #232424;
+}
+
+.shopping-head > div {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.shopping-head strong { color: #f5f3f0; font-size: 15px; font-weight: 800; }
+.shopping-head span:not(.branch-code) { color: #85817d; font-size: 12px; }
+
+.shopping-cost {
+    color: #f1c47b;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.shopping-items {
+    list-style: none;
+    margin: 0;
+    padding: 4px 18px 8px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.shopping-items li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #232424;
+}
+
+.shopping-items li:last-child { border-bottom: 0; }
+.shopping-items li > div:first-child { min-width: 0; display: grid; gap: 2px; }
+.shopping-items a { color: #f5f3f0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.shopping-items a:hover { color: #f1c47b; }
+.shopping-items small { color: #85817d; font-size: 11px; }
+
+.shopping-qty {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    flex: none;
+}
+
+.shopping-qty b { color: #f5f3f0; font-size: 13px; white-space: nowrap; }
+
+.shopping-empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px;
+    color: #8fd3a8;
+    font-size: 13px;
+}
+
+.shopping-empty svg { width: 16px; height: 16px; }
+
+.stock-filters {
+    grid-template-columns: minmax(150px, 200px) minmax(150px, 200px) minmax(180px, 1fr) auto;
+    padding: 16px 20px;
+    border-bottom: 1px solid #232424;
+}
+
+.stock-filters label { display: grid; gap: 6px; min-width: 0; }
+.stock-filters label > span { color: #85817d; font-size: 11px; font-weight: 600; letter-spacing: .4px; }
+
+.stock-filters select,
+.stock-filters input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #393a3a;
+    border-radius: 8px;
+    background: #111212;
+    color: #f5f3f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.stock-filters select:focus,
+.stock-filters input:focus { border-color: #dda955; }
+
+.stock-table th[scope="row"] a { color: #f5f3f0; font-weight: 700; }
+.stock-table th[scope="row"] a:hover { color: #f1c47b; }
+
+.stock-cell {
+    display: inline-grid;
+    justify-items: end;
+    gap: 3px;
+}
+
+.stock-cell strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.stock-cell small { color: #85817d; font-size: 11px; white-space: nowrap; }
+.stock-cell.is-habis strong { color: #f08a7e; }
+.stock-cell.is-menipis strong { color: #f1c47b; }
+
+.table-empty {
+    padding: 28px 20px !important;
+    color: #85817d;
+    text-align: center !important;
+}
+
+.cost-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    background: #232424;
+    border-bottom: 1px solid #232424;
+}
+
+.cost-summary > div {
+    display: grid;
+    gap: 4px;
+    padding: 16px 20px;
+    background: #161717;
+}
+
+.cost-summary dt { color: #85817d; font-size: 11px; font-weight: 600; letter-spacing: .4px; }
+.cost-summary dd { margin: 0; color: #f5f3f0; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cost-summary small { color: #85817d; font-size: 11px; }
+.cost-summary .cost-up { color: #f08a7e; }
+.cost-summary .cost-down { color: #8fd3a8; }
+
+@media (max-width: 900px) {
+    .stock-filters { grid-template-columns: 1fr 1fr; }
+    .cost-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

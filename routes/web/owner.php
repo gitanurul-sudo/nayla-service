@@ -2,6 +2,7 @@
 
 use App\Modules\Authentication\Controllers\TwoFactorSettingsController;
 use App\Modules\Reports\Controllers\OwnerController;
+use App\Modules\Reports\Controllers\OwnerStockController;
 use App\Modules\Users\Controllers\Owner\StoreAccountController;
 use App\Modules\Users\Controllers\Owner\StoreBranchController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,11 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/cabang', [StoreBranchController::class, 'index'])->name('cabang');
     Route::patch('/cabang/{branch}/alamat', [StoreBranchController::class, 'address'])->whereNumber('branch')->name('cabang.alamat');
     Route::patch('/cabang/{branch}/status', [StoreBranchController::class, 'status'])->whereNumber('branch')->name('cabang.status');
+
+    // Slice 12A: stok sparepart semua cabang (baca saja).
+    Route::get('/stok', [OwnerStockController::class, 'index'])->name('stok');
+    Route::get('/stok/daftar-belanja', [OwnerStockController::class, 'export'])->name('stok.ekspor');
+    Route::get('/stok/{part}', [OwnerStockController::class, 'show'])->whereNumber('part')->name('stok.part');
 
     // Slice 11A: keamanan akun Owner (2FA, kode cadangan).
     Route::get('/keamanan', [TwoFactorSettingsController::class, 'show'])->name('keamanan');
