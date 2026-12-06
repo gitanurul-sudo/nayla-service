@@ -106,6 +106,9 @@ class ModuleDependencyTest extends TestCase
         'repair_logs' => 'Repairs',
         'part_usages' => 'Repairs',
         'part_returns' => 'Repairs',
+        // Slice 12C: tutup toko harian (ber-cabang) & notifikasi database (lonceng Owner).
+        'store_closings' => 'Reports',
+        'notifications' => 'Reports',
         'audit_logs' => 'Support',
         // Fondasi cabang (ADR-001 §7, OD-01): hanya app/Support yang mengakses langsung.
         'branches' => 'Support',

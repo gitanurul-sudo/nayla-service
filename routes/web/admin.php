@@ -17,6 +17,7 @@ use App\Modules\Payments\Controllers\PaymentController;
 use App\Modules\Repairs\Controllers\AdminRepairController;
 use App\Modules\Reports\Controllers\AdminDashboardController;
 use App\Modules\Reports\Controllers\ReportController;
+use App\Modules\Reports\Controllers\StoreClosingController;
 use App\Modules\Tracking\Controllers\AdminPublicationController;
 use App\Modules\Warranties\Controllers\WarrantyClaimController;
 use Illuminate\Support\Facades\Route;
@@ -165,6 +166,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
     // Inventori, supplier, pembelian, retur, transfer — dipakai bersama grup Owner per toko (Slice 13A).
     require __DIR__.'/partials/inventory.php';
 
+    // Slice 12C — Tutup Toko harian (hari ini, WIB).
+    Route::get('/tutup-toko', [StoreClosingController::class, 'show'])
+        ->name('tutup-toko');
+    Route::post('/tutup-toko', [StoreClosingController::class, 'store'])
+        ->name('tutup-toko.store');
     Route::get('/laporan', [ReportController::class, 'index'])
         ->name('laporan');
     // Slice 8B — laporan tahunan, cetak (PDF via browser) & ekspor CSV (OD-25).

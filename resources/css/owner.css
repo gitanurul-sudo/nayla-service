@@ -1651,3 +1651,137 @@
 .shopping-manage svg { width: 14px; height: 14px; }
 .shopping-manage:hover { background: rgba(221, 169, 85, .06); }
 .branch-card .shopping-manage { margin: 0 -18px; border-top: 1px solid #232424; }
+
+/* Lonceng & laporan harian (Slice 12C) */
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+
+.bell-link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #2c2d2d;
+    border-radius: 50%;
+    color: #ddd9d4;
+}
+
+.bell-link svg { width: 18px; height: 18px; }
+.bell-link:hover { border-color: #dda955; color: #f1c47b; }
+
+.bell-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e2725b;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+}
+
+.daily-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.daily-nav { display: flex; align-items: center; gap: 8px; }
+
+.daily-nav input[type="date"] {
+    padding: 10px 12px;
+    border: 1px solid #393a3a;
+    border-radius: 8px;
+    background: #111212;
+    color: #f5f3f0;
+    font: inherit;
+    font-size: 14px;
+    color-scheme: dark;
+}
+
+.daily-total {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 18px;
+}
+
+.daily-total > div { padding: 14px 16px; border: 1px solid #2c2d2d; border-radius: 12px; background: #151616; }
+.daily-total dt { color: #85817d; font-size: 12px; }
+.daily-total dd { margin: 6px 0 0; color: #f5f3f0; font-size: 20px; font-weight: 800; }
+
+.daily-grid { align-items: start; }
+
+.daily-cash {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid rgba(71, 209, 152, .3);
+    border-radius: 12px;
+    background: rgba(71, 209, 152, .05);
+}
+
+.daily-cash.is-off { border-color: rgba(240, 180, 91, .4); background: rgba(240, 180, 91, .06); }
+.daily-cash span { display: block; color: #85817d; font-size: 11px; }
+.daily-cash b { display: block; margin-top: 4px; color: #f5f3f0; font-size: 14px; }
+.daily-cash.is-off div:last-child b { color: #f0b45b; }
+
+.daily-meta { margin: 0; color: #a9a49e; font-size: 12px; line-height: 1.5; }
+
+.daily-note,
+.daily-warn {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #1b1c1c;
+    color: #ddd9d4;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.daily-warn { background: rgba(226, 114, 91, .08); color: #f0a08f; }
+.daily-note svg, .daily-warn svg { flex: none; width: 15px; height: 15px; margin-top: 1px; }
+
+.daily-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.daily-table th { padding: 6px 0; color: #a9a49e; font-weight: 500; text-align: left; }
+.daily-table td { padding: 6px 0; color: #f5f3f0; text-align: right; white-space: nowrap; }
+.daily-table tr + tr th, .daily-table tr + tr td { border-top: 1px solid #232424; }
+.daily-table .daily-refund { width: 1%; padding-left: 10px; color: #ef8a73; font-size: 12px; }
+
+.notif-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #232424;
+    color: #ddd9d4;
+}
+
+.notif-row:hover { background: rgba(221, 169, 85, .04); }
+.notif-row.is-unread { background: rgba(221, 169, 85, .06); }
+
+.notif-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1d1e1e;
+}
+
+.notif-icon svg { width: 17px; height: 17px; }
+.notif-icon.is-success { color: #47d198; background: rgba(71, 209, 152, .1); }
+.notif-icon.is-warning { color: #f0b45b; background: rgba(240, 180, 91, .1); }
+.notif-icon.is-danger { color: #ef8a73; background: rgba(226, 114, 91, .1); }
+.notif-text { flex: 1; min-width: 0; }
+.notif-text b { display: block; color: #f5f3f0; font-size: 14px; font-weight: 600; }
+.notif-text small { display: block; margin-top: 3px; color: #85817d; font-size: 12px; }
+.notif-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #dda955; }
+
+@media (max-width: 900px) {
+    .daily-total { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

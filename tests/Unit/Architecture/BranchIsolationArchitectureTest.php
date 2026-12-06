@@ -48,6 +48,8 @@ class BranchIsolationArchitectureTest extends TestCase
         'consultation_number_sequences',
         // Inventori Dasar (OD-06): saldo stok per cabang.
         'stock_balances',
+        // Slice 12C: tutup toko harian per cabang.
+        'store_closings',
     ];
 
     /**

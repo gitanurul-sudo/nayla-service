@@ -772,3 +772,63 @@
     font-weight: 600;
     cursor: pointer;
 }
+
+/* Tutup Toko (Slice 12C) */
+.closing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 18px;
+}
+
+.closing-card { padding: 22px; }
+.closing-card h3 { margin: 0 0 16px; color: #f5f3f0; font-size: 16px; }
+
+.closing-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.closing-stats > div { padding: 12px; border: 1px solid #2c2d2d; border-radius: 10px; background: #111212; }
+.closing-stats dt { color: #85817d; font-size: 12px; }
+.closing-stats dd { margin: 4px 0 0; color: #f5f3f0; font-size: 18px; font-weight: 800; }
+
+.closing-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.closing-table th, .closing-table td { padding: 9px 8px; border-bottom: 1px solid #232424; text-align: left; color: #ddd9d4; }
+.closing-table thead th { color: #85817d; font-size: 12px; font-weight: 600; }
+.closing-table tfoot th, .closing-table tfoot td { color: #f5f3f0; font-weight: 700; border-bottom: 0; }
+
+.closing-expected {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(221, 169, 85, .08);
+    color: #ddd9d4;
+    font-size: 13px;
+}
+
+.closing-expected strong { color: #f1c47b; font-size: 16px; }
+.closing-form { display: grid; gap: 14px; }
+
+.closing-banner {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border: 1px solid rgba(71, 209, 152, .35);
+    border-radius: 12px;
+    background: rgba(71, 209, 152, .06);
+    color: #ddd9d4;
+    font-size: 13px;
+}
+
+.closing-banner svg { flex: none; width: 18px; height: 18px; color: #47d198; }
+.closing-banner strong { display: block; color: #f5f3f0; }
+
+@media (max-width: 1000px) {
+    .closing-grid { grid-template-columns: 1fr; }
+    .closing-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -2,6 +2,8 @@
 
 use App\Modules\Authentication\Controllers\TwoFactorSettingsController;
 use App\Modules\Reports\Controllers\OwnerController;
+use App\Modules\Reports\Controllers\OwnerDailyReportController;
+use App\Modules\Reports\Controllers\OwnerNotificationController;
 use App\Modules\Reports\Controllers\OwnerServiceController;
 use App\Modules\Reports\Controllers\OwnerStockController;
 use App\Modules\Users\Controllers\Owner\StoreAccountController;
@@ -34,6 +36,10 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
 
     // Slice 12B: laporan service per cabang + pesanan macet (baca saja).
     Route::get('/layanan', [OwnerServiceController::class, 'index'])->name('layanan');
+    // Slice 12C: laporan harian semua toko + lonceng notifikasi.
+    Route::get('/laporan-harian', [OwnerDailyReportController::class, 'index'])->name('laporan-harian');
+    Route::get('/notifikasi', [OwnerNotificationController::class, 'index'])->name('notifikasi');
+    Route::post('/notifikasi/baca-semua', [OwnerNotificationController::class, 'readAll'])->name('notifikasi.baca');
     Route::get('/layanan/{branch:code}/{order}', [OwnerServiceController::class, 'show'])->whereNumber('order')->name('layanan.nota');
 
     // Slice 12A: stok sparepart semua cabang (baca saja).

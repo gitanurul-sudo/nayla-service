@@ -48,7 +48,8 @@
                 @php($onSparepart = request()->routeIs('admin.sparepart*', 'admin.master-sparepart*', 'admin.pembelian*', 'admin.supplier*', 'admin.retur-supplier*', 'admin.transfer-stok*'))
                 @php($onDiagnosis = request()->routeIs('admin.diagnosis*'))
                 @php($onAudit = request()->routeIs('admin.audit'))
-                @php($onOrders = ! $onSparepart && ! $onDiagnosis && ! $onAudit && ! $onDashboard && ! $onReports)
+                @php($onClosing = request()->routeIs('admin.tutup-toko*'))
+                @php($onOrders = ! $onSparepart && ! $onDiagnosis && ! $onAudit && ! $onDashboard && ! $onReports && ! $onClosing)
                 <a href="{{ route('admin.pesanan') }}" @class(['nav-item', 'active' => $onOrders]) @if ($onOrders) aria-current="page" @endif>
                     <i data-lucide="file-text" class="nav-icon"></i>
                     <span>Pesanan</span>
@@ -84,6 +85,11 @@
                 <a href="{{ route('admin.laporan') }}" @class(['nav-item', 'active' => $onReports]) @if ($onReports) aria-current="page" @endif>
                     <i data-lucide="chart-no-axes-column" class="nav-icon"></i>
                     <span>Laporan</span>
+                </a>
+
+                <a href="{{ route('admin.tutup-toko') }}" @class(['nav-item', 'active' => $onClosing]) @if ($onClosing) aria-current="page" @endif data-nav-closing>
+                    <i data-lucide="lock-keyhole" class="nav-icon"></i>
+                    <span>Tutup Toko</span>
                 </a>
 
                 <a href="{{ route('admin.audit') }}" @class(['nav-item', 'active' => $onAudit]) @if ($onAudit) aria-current="page" @endif>

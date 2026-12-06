@@ -48,6 +48,11 @@
                     <i data-lucide="clipboard-list" class="nav-icon"></i>
                     <span>Laporan Service</span>
                 </a>
+                @php($onDaily = request()->routeIs('owner.laporan-harian'))
+                <a href="{{ route('owner.laporan-harian') }}" @class(['nav-item', 'active' => $onDaily]) @if ($onDaily) aria-current="page" @endif>
+                    <i data-lucide="calendar-check" class="nav-icon"></i>
+                    <span>Laporan Harian</span>
+                </a>
                 @php($onStock = request()->routeIs('owner.stok*'))
                 <a href="{{ route('owner.stok') }}" @class(['nav-item', 'active' => $onStock]) @if ($onStock) aria-current="page" @endif>
                     <i data-lucide="package" class="nav-icon"></i>
@@ -105,7 +110,15 @@
                     <h1>@yield('heading', 'Owner')</h1>
                 </div>
             </div>
-            <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
+            <div class="topbar-right">
+                <a href="{{ route('owner.notifikasi') }}" class="bell-link" data-bell aria-label="Notifikasi{{ $unreadNotifications ? ': '.$unreadNotifications.' belum dibaca' : '' }}">
+                    <i data-lucide="bell"></i>
+                    @if ($unreadNotifications)
+                        <span class="bell-count" data-bell-count>{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
+                    @endif
+                </a>
+                <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
+            </div>
         </header>
 
         <main class="customers-page owner-page">
