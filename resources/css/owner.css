@@ -1831,3 +1831,16 @@
     .daily-body { grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
     .daily-body .bc-stats { grid-template-columns: 1fr; }
 }
+
+/* Stok Sparepart: baris lebih pendek, daftar belanja dua kolom bila lebar */
+.stock-cell { grid-template-columns: auto auto; column-gap: 8px; align-items: center; }
+.stock-cell strong { grid-column: 2; grid-row: 1; }
+.stock-cell .pill { grid-column: 1; grid-row: 1; }
+.stock-cell small { grid-column: 1 / -1; justify-self: end; }
+.shopping-qty { display: flex; align-items: center; gap: 10px; }
+.shopping-qty b { min-width: 48px; text-align: right; }
+.shopping-card { container-type: inline-size; }
+@container (min-width: 760px) {
+    .shopping-items { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+    .shopping-items li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+}

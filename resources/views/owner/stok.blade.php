@@ -77,7 +77,7 @@
                         @endif
                     </header>
                     <a href="{{ route('owner.toko.pembelian.create', ['branch' => $branch->code]) }}" class="shopping-manage" data-manage-store="{{ $branch->code }}">
-                        <i data-lucide="plus"></i> Catat barang datang · {{ $branch->code }}
+                        <i data-lucide="package-plus"></i> Catat stok masuk · {{ $branch->code }}
                     </a>
                     @if ($list)
                         <ul class="shopping-items">
