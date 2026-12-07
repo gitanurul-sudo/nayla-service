@@ -4,16 +4,9 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
-        <div>
-            <p class="eyebrow">KATALOG LAYANAN</p>
-            <h2>Kategori Layanan</h2>
-            <p class="customers-description">
-                Kategori berlaku di seluruh cabang dan opsional pada pesanan. Kategori yang tidak dipakai
-                lagi dinonaktifkan, tidak dihapus, agar riwayat pesanan tetap utuh.
-            </p>
-        </div>
-
+    <section class="page-head">
+        <p>Kategori berlaku di seluruh cabang dan opsional pada pesanan. Kategori yang tidak dipakai
+                lagi dinonaktifkan, tidak dihapus, agar riwayat pesanan tetap utuh.</p>
         <a href="{{ route('admin.kategori-layanan.create') }}" class="customer-btn primary">
             <i data-lucide="plus"></i>
             <span>Tambah Kategori</span>
@@ -40,9 +33,9 @@
 
                         <div class="customer-status">
                             @if ($category->is_active)
-                                <span class="status-badge info">Aktif</span>
+                                <span class="pill pill-success">Aktif</span>
                             @else
-                                <span class="status-badge warning">Nonaktif</span>
+                                <span class="pill pill-neutral">Nonaktif</span>
                             @endif
                         </div>
 

@@ -694,3 +694,8 @@ summary.field-label { display: list-item; cursor: pointer; }
 .history-table td .cell-sub .pill { margin-top: 4px; }
 .toolbar-label { color: var(--muted); font-size: 12.5px; }
 .toolbar-date { min-width: 150px; }
+
+/* Laporan */
+.history-table tbody th,
+.history-table tfoot th { font-size: 13.5px; letter-spacing: 0; text-transform: none; }
+#per-kategori { margin-bottom: 18px; }

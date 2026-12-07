@@ -29,11 +29,8 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
-        <div>
-            <p class="eyebrow">LAPORAN CABANG INI</p>
-            <h2>Laporan</h2>
-        </div>
+    <section class="page-head">
+        <p>Keuangan &amp; inventori cabang ini</p>
         <div class="report-actions">
             <a href="{{ route('admin.laporan.tahunan') }}" class="customer-btn">
                 <i data-lucide="calendar-days"></i><span>Tahunan</span>
@@ -174,7 +171,7 @@
                             <tr data-transaction="{{ $row['order']->order_number }}">
                                 <td>{{ $row['completed_at']->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</td>
                                 <td>
-                                    <a href="{{ route('admin.pesanan.show', $row['order']->id) }}">{{ $row['order']->order_number }}</a>
+                                    <a class="cell-link" href="{{ route('admin.pesanan.show', $row['order']->id) }}">{{ $row['order']->order_number }}</a>
                                     @if ($row['order']->warranty_of_order_id)<br><small class="badge-soft">GARANSI</small>@endif
                                 </td>
                                 <td>{{ $row['order']->customer?->name }}</td>
@@ -253,7 +250,7 @@
                             <tr data-low-stock>
                                 <td>{{ $part['name'] }}</td>
                                 <td>{{ $part['category'] ?? '—' }}</td>
-                                <td class="num">{{ $part['available'] === 0 ? 'Habis' : $part['available'] }}</td>
+                                <td class="num">@if ($part['available'] === 0)<span class="pill pill-danger">Habis</span>@else{{ $part['available'] }}@endif</td>
                                 <td class="num">{{ $part['min_stock'] }}</td>
                             </tr>
                         @endforeach

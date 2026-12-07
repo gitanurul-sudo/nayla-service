@@ -5,11 +5,12 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ route('admin.pesanan') }}" class="customer-back">← Daftar Pesanan</a>
-        <p class="eyebrow">CABANG INI</p>
-        <h2>Perbaikan Perlu Tindakan</h2>
-        <p class="customers-description">Cek hasil perbaikan sebelum Siap Diambil, dan kirim penawaran revisi untuk kerusakan tambahan.</p>
+    <section class="detail-head">
+        <div>
+            <a href="{{ route('admin.pesanan') }}" class="customer-back">← Daftar Pesanan</a>
+            <div class="detail-title"><h2>Perbaikan Perlu Tindakan</h2></div>
+            <p>Cek hasil perbaikan sebelum Siap Diambil, dan kirim penawaran revisi untuk kerusakan tambahan.</p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">

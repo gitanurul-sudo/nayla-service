@@ -6,16 +6,17 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ route('admin.kategori-layanan') }}" class="customer-back">← Kembali</a>
-        <p class="eyebrow">{{ $editing ? 'EDIT KATEGORI' : 'KATEGORI BARU' }}</p>
-        <h2>{{ $editing ? 'Edit Kategori Layanan' : 'Tambah Kategori Layanan' }}</h2>
-        <p class="customers-description">
-            Nama kategori harus unik, termasuk terhadap kategori yang sudah dinonaktifkan.
-            @unless ($editing)
+    <div class="page-narrow">
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ route('admin.kategori-layanan') }}" class="customer-back">← Kembali</a>
+            <div class="detail-title"><h2>{{ $editing ? 'Edit Kategori Layanan' : 'Tambah Kategori Layanan' }}</h2></div>
+            <p>Nama kategori harus unik, termasuk terhadap kategori yang sudah dinonaktifkan.
+                @unless ($editing)
                 Kategori baru langsung aktif.
-            @endunless
-        </p>
+                @endunless</p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">
@@ -46,5 +47,7 @@
             </div>
         </form>
     </section>
+
+    </div>{{-- /page-narrow --}}
 
 @endsection

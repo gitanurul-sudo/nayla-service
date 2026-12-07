@@ -13,10 +13,8 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <p class="eyebrow">HARI INI · {{ mb_strtoupper($today->locale('id')->translatedFormat('l, j F Y')) }}</p>
-        <h2>Tutup Toko</h2>
-        <p class="customers-description">Hitung uang di laci lalu simpan. Laporan hari ini langsung terkirim ke Owner. Batas tutup jam 23:00 WIB.</p>
+    <section class="page-head">
+        <p><strong>{{ $today->locale('id')->translatedFormat('l, j F Y') }}</strong> · Hitung uang di laci lalu simpan. Laporan hari ini langsung terkirim ke Owner. Batas tutup jam 23:00 WIB.</p>
     </section>
 
     @if ($errors->any())

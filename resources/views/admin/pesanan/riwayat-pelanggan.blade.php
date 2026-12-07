@@ -5,11 +5,12 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ route('admin.pelanggan.show', $customer) }}" class="customer-back">← Profil Pelanggan</a>
-        <p class="eyebrow">RIWAYAT SERVIS · CABANG INI</p>
-        <h2>{{ $customer->name }}</h2>
-        <p class="customers-description">{{ $customer->displayPhone() }} · Hanya pesanan di cabang Anda yang ditampilkan.</p>
+    <section class="detail-head">
+        <div>
+            <a href="{{ route('admin.pelanggan.show', $customer) }}" class="customer-back">← Profil Pelanggan</a>
+            <div class="detail-title"><h2>{{ $customer->name }}</h2></div>
+            <p>{{ $customer->displayPhone() }} · Hanya pesanan di cabang Anda yang ditampilkan.</p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">

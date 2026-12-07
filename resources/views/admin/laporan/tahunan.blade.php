@@ -14,13 +14,13 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
+    <section class="detail-head">
         <div>
             <a href="{{ route('admin.laporan') }}" class="customer-back">← Laporan</a>
-            <p class="eyebrow">LAPORAN TAHUNAN · CABANG INI</p>
-            <h2>{{ $year }} vs {{ $year - 1 }}</h2>
+            <div class="detail-title"><h2>{{ $year }} vs {{ $year - 1 }}</h2></div>
+            <p>Laporan tahunan cabang ini</p>
         </div>
-        <div class="report-actions">
+        <div class="report-actions detail-actions">
             <nav class="period-tabs" aria-label="Pilih tahun">
                 @foreach (range($thisYear, max(2000, $thisYear - 4)) as $option)
                     <a href="{{ route('admin.laporan.tahunan', ['tahun' => $option]) }}" @class(['period-tab', 'is-active' => $option === $year])>{{ $option }}</a>
