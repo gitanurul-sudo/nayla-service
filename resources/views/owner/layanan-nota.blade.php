@@ -38,7 +38,7 @@
         <section class="owner-panel" aria-labelledby="nota-bill">
             <div class="owner-panel-head">
                 <h3 id="nota-bill">Tagihan</h3>
-                <span class="pill no-dot {{ $bill['status']->value === 'lunas' ? 'is-success' : 'is-warning' }}">{{ $bill['status']->label() }}</span>
+                <span class="pill no-dot is-{{ $bill['status']->tone() }}">{{ $bill['status']->label() }}</span>
             </div>
             <dl class="nota-list">
                 <div><dt>Total</dt><dd data-bill="total">{{ $rp($bill['total']) }}</dd></div>
@@ -67,7 +67,7 @@
                     @forelse ($order->statusHistories as $history)
                         <tr>
                             <th scope="row">{{ $history->created_at->timezone($tz)->format('d/m/Y H:i') }}</th>
-                            <td>{{ $history->to_status->label() }}</td>
+                            <td><span class="pill no-dot is-{{ $history->to_status->tone() }}">{{ $history->to_status->label() }}</span></td>
                             <td>{{ $history->changer?->name ?? '—' }}</td>
                             <td class="nota-text">{{ $history->note ?: '—' }}</td>
                         </tr>

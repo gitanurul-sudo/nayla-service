@@ -8,13 +8,7 @@
 
     $rp = fn (?int $value) => $value === null ? 'Belum ditentukan' : Payment::rupiah($value);
     $short = fn ($b) => preg_replace('/^Nayla Service\s*[–-]\s*/u', '', $b->name) ?: $b->name;
-    $statusPill = fn (ServiceStatus $s) => match ($s) {
-        ServiceStatus::Selesai => 'is-success',
-        ServiceStatus::Dibatalkan => 'is-muted',
-        ServiceStatus::SiapDiambil => 'is-gold',
-        ServiceStatus::MenungguPersetujuan => 'is-warning',
-        default => '',
-    };
+    $statusPill = fn (ServiceStatus $s) => 'is-'.$s->tone();
     $carry = array_filter(['cabang' => $branch?->code]);
     $tz = 'Asia/Jakarta';
 @endphp
