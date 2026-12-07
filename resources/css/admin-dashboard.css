@@ -116,7 +116,7 @@ a {
         var(--accent)
     );
 
-    color: var(--accent-soft);
+    color: var(--on-accent);
     border-radius: 10px;
 
     font-size: 15px;
@@ -198,7 +198,7 @@ a {
     background: var(--accent-soft);
     color: var(--gold);
 
-    border-color: var(--accent-soft);
+    border-color: var(--on-accent);
     font-weight: 500;
 }
 
@@ -274,7 +274,7 @@ a {
         var(--accent)
     );
 
-    color: var(--accent-soft);
+    color: var(--on-accent);
     border-radius: 50%;
 
     font-size: 11px;

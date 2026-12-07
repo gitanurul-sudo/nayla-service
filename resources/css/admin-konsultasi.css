@@ -222,7 +222,6 @@
 
 .consult-filters input[type="date"] {
     width: 126px;
-    color-scheme: dark;
 }
 
 .consult-filter-button {
@@ -518,7 +517,7 @@
     min-height: 47px;
     padding: 10px 12px;
     background: linear-gradient(100deg, var(--accent-strong), var(--accent));
-    color: var(--accent-soft);
+    color: var(--on-accent);
     border: 1px solid var(--accent);
     border-radius: 9px;
     font-size: 12px;

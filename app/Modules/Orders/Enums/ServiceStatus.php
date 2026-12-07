@@ -29,6 +29,34 @@ enum ServiceStatus: string
         };
     }
 
+    /** Nada warna pill di UI staf (kelas CSS pill-{tone}). */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::BaruDicatat => 'neutral',
+            self::DalamPemeriksaan => 'info',
+            self::MenungguPersetujuan => 'warning',
+            self::DalamPerbaikan => 'purple',
+            self::SiapDiambil => 'success',
+            self::Selesai => 'neutral',
+            self::Dibatalkan => 'danger',
+        };
+    }
+
+    /** Ikon lucide untuk kartu ringkasan status. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::BaruDicatat => 'inbox',
+            self::DalamPemeriksaan => 'search',
+            self::MenungguPersetujuan => 'hourglass',
+            self::DalamPerbaikan => 'wrench',
+            self::SiapDiambil => 'package-check',
+            self::Selesai => 'circle-check',
+            self::Dibatalkan => 'circle-x',
+        };
+    }
+
     /** Status terminal: nilai akses perangkat dikosongkan saat masuk (G1). */
     public function isTerminal(): bool
     {

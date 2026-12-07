@@ -292,7 +292,6 @@
     color: var(--text-2);
     font-family: inherit;
     font-size: 13px;
-    color-scheme: dark;
 }
 
 .period-range input[type="date"]:focus { outline: 1px solid var(--accent); border-radius: 6px; }

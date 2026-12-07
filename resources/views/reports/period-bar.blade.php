@@ -15,7 +15,7 @@
         @foreach ($carry as $name => $value)
             <input type="hidden" name="{{ $name }}" value="{{ $value }}">
         @endforeach
-        <i data-lucide="calendar-range" class="period-range-icon" aria-hidden="true"></i>
+        
         <label class="sr-only" for="dari">Dari tanggal</label>
         <input type="date" id="dari" name="dari" value="{{ $period->from->toDateString() }}" required>
         <span class="period-range-sep" aria-hidden="true">–</span>

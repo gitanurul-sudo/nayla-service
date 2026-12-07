@@ -19,4 +19,14 @@ enum PaymentStatus: string
             self::Lunas => 'Lunas',
         };
     }
+
+    /** Nada warna pill di UI staf (kelas CSS pill-{tone}). */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Belum => 'neutral',
+            self::Dp, self::Sebagian => 'warning',
+            self::Lunas => 'success',
+        };
+    }
 }

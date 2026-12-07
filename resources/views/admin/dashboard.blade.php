@@ -16,11 +16,8 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
-        <div>
-            <p class="eyebrow">RINGKASAN CABANG INI</p>
-            <h2>Dashboard</h2>
-        </div>
+    <section class="page-head">
+        <p>Ringkasan <strong>{{ auth()->user()->branch?->name ?? 'cabang ini' }}</strong></p>
         <a href="{{ route('admin.pesanan.create') }}" class="customer-btn primary">
             <i data-lucide="plus"></i>
             <span>Tambah pesanan</span>
@@ -35,18 +32,19 @@
     </div>
     <section class="customer-stats stats-row dash-stats" aria-label="Kartu status pesanan">
         <article class="customer-stat-card">
-            <span class="stat-label">PESANAN MASUK</span>
+            <div class="stat-head"><span class="stat-label">PESANAN MASUK</span><span class="stat-glyph tone-info"><i data-lucide="inbox"></i></span></div>
             <strong data-card="received">{{ $cards['received'] }}</strong>
             <span>diterima</span>
         </article>
         <article class="customer-stat-card">
-            <span class="stat-label">SELESAI</span>
+            <div class="stat-head"><span class="stat-label">SELESAI</span><span class="stat-glyph tone-success"><i data-lucide="circle-check"></i></span></div>
             <strong data-card="completed">{{ $cards['completed'] }}</strong>
             <span>lunas &amp; diserahkan</span>
         </article>
         @foreach ($cards['snapshot'] as $key => $count)
+            @php($s = ServiceStatus::from($key))
             <article class="customer-stat-card">
-                <span class="stat-label">{{ mb_strtoupper(ServiceStatus::from($key)->label()) }}</span>
+                <div class="stat-head"><span class="stat-label">{{ mb_strtoupper($s->label()) }}</span><span class="stat-glyph tone-{{ $s->tone() }}"><i data-lucide="{{ $s->icon() }}"></i></span></div>
                 <strong data-card="{{ $key }}">{{ $count }}</strong>
                 <span>posisi akhir periode</span>
             </article>
@@ -56,17 +54,17 @@
     <div class="section-caption"><span>PEMASUKAN KAS</span><span class="section-caption-meta">per tanggal bayar</span></div>
     <section class="customer-stats dash-stats" aria-label="Pemasukan kas">
         <article class="customer-stat-card">
-            <span class="stat-label">BRUTO</span>
+            <div class="stat-head"><span class="stat-label">BRUTO</span><span class="stat-glyph"><i data-lucide="wallet"></i></span></div>
             <strong data-cash="gross">{{ Payment::rupiah($cash['gross']) }}</strong>
             <span>{{ $cash['count'] }} pembayaran, termasuk DP</span>
         </article>
         <article class="customer-stat-card">
-            <span class="stat-label">REFUND</span>
+            <div class="stat-head"><span class="stat-label">REFUND</span><span class="stat-glyph tone-danger"><i data-lucide="undo-2"></i></span></div>
             <strong data-cash="refund">{{ Payment::rupiah($cash['refund']) }}</strong>
             <span>dikembalikan ke pelanggan</span>
         </article>
         <article class="customer-stat-card is-highlight">
-            <span class="stat-label">BERSIH</span>
+            <div class="stat-head"><span class="stat-label">BERSIH</span><span class="stat-glyph tone-accent"><i data-lucide="banknote"></i></span></div>
             <strong data-cash="net">{{ $cash['net'] < 0 ? '−' : '' }}{{ Payment::rupiah(abs($cash['net'])) }}</strong>
             <span>bruto − refund</span>
         </article>
@@ -88,18 +86,18 @@
                             <th scope="col">Perangkat</th>
                             <th scope="col">Status</th>
                             <th scope="col">Alasan</th>
-                            <th scope="col">Lama</th>
+                            <th scope="col" class="num">Lama</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($stuck as $order)
                             <tr data-stuck-order="{{ $order->order_number }}">
-                                <td><a href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
+                                <td><a class="cell-link" href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
                                 <td>{{ $order->customer?->name }}</td>
                                 <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
-                                <td>{{ $order->service_status->label() }}</td>
-                                <td>{{ $order->stuck_reason === 'belum_diambil' ? 'Belum diambil pelanggan' : 'Status tidak berubah' }}</td>
-                                <td><strong>{{ $order->stuck_days }} hari</strong></td>
+                                <td><span class="pill pill-{{ $order->service_status->tone() }}">{{ $order->service_status->label() }}</span></td>
+                                <td class="muted">{{ $order->stuck_reason === 'belum_diambil' ? 'Belum diambil pelanggan' : 'Status tidak berubah' }}</td>
+                                <td class="num"><span @class(['pill', 'pill-danger' => $order->stuck_days >= 14, 'pill-warning' => $order->stuck_days < 14])>{{ $order->stuck_days }} hari</span></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -145,7 +143,7 @@
                             <th scope="col">Pelanggan</th>
                             <th scope="col">Perangkat</th>
                             <th scope="col">Status</th>
-                            <th scope="col">Biaya</th>
+                            <th scope="col" class="num">Biaya</th>
                             <th scope="col">Pembayaran</th>
                         </tr>
                     </thead>
@@ -153,13 +151,13 @@
                         @foreach ($latest as $order)
                             @php($bill = $billing[$order->id])
                             <tr data-latest-order="{{ $order->order_number }}">
-                                <td><a href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
-                                <td>{{ $order->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</td>
-                                <td>{{ $order->customer->name }}<br><small>{{ $order->customer->displayPhone() }}</small></td>
+                                <td><a class="cell-link" href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
+                                <td class="muted">{{ $order->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</td>
+                                <td>{{ $order->customer->name }}<span class="cell-sub">{{ $order->customer->displayPhone() }}</span></td>
                                 <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
-                                <td>{{ $order->service_status->label() }}</td>
-                                <td data-total>{{ $bill['total'] === null ? 'Belum Ditentukan' : Payment::rupiah($bill['total']) }}</td>
-                                <td>{{ $bill['status']->label() }}</td>
+                                <td><span class="pill pill-{{ $order->service_status->tone() }}">{{ $order->service_status->label() }}</span></td>
+                                <td data-total class="num">@if ($bill['total'] === null)<span class="muted">Belum Ditentukan</span>@else{{ Payment::rupiah($bill['total']) }}@endif</td>
+                                <td><span class="pill pill-{{ $bill['status']->tone() }}">{{ $bill['status']->label() }}</span></td>
                             </tr>
                         @endforeach
                     </tbody>
