@@ -138,8 +138,9 @@
                 <tbody>
                     @foreach ($rows as $row)
                         <tr data-branch-row="{{ $row['branch']->code }}">
-                            <th scope="row">
-                                {{ $row['branch']->code }} · {{ $row['branch']->name }}
+                            <th scope="row" title="{{ $row['branch']->name }}">
+                                <span class="table-code">{{ $row['branch']->code }}</span>
+                                {{ preg_replace('/^Nayla Service\s*[–-]\s*/u', '', $row['branch']->name) ?: $row['branch']->name }}
                                 @unless ($row['branch']->is_active)<span class="cell-sub">Nonaktif</span>@endunless
                             </th>
                             <td>{{ $row['received'] }}</td>
