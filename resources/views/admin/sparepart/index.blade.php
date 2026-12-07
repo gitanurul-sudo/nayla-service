@@ -5,54 +5,41 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
-        <div>
-            <p class="eyebrow">INVENTORI</p>
-            <h2>Katalog Sparepart</h2>
-            <p class="customers-description">
-                Katalog dipakai bersama semua toko. Stok dihitung per cabang; stok cabang lain hanya bisa dilihat.
-            </p>
-        </div>
-        <div style="display:flex;gap:8px">
-            <a href="{{ $ws->route('pembelian') }}" class="customer-btn ghost"><i data-lucide="shopping-cart"></i><span>Pembelian</span></a>
-            <a href="{{ $ws->route('supplier') }}" class="customer-btn ghost"><i data-lucide="truck"></i><span>Supplier</span></a>
-            <a href="{{ $ws->route('retur-supplier') }}" class="customer-btn ghost"><i data-lucide="undo-2"></i><span>Retur Supplier</span></a>
-            <a href="{{ $ws->route('transfer-stok') }}" class="customer-btn ghost"><i data-lucide="arrow-left-right"></i><span>Transfer Stok</span></a>
-            <a href="{{ $ws->route('master-sparepart') }}" class="customer-btn ghost"><i data-lucide="tags"></i><span>Kategori & Model HP</span></a>
-            <a href="{{ $ws->route('sparepart.import') }}" class="customer-btn ghost" data-import-link><i data-lucide="file-spreadsheet"></i><span>Import Excel</span></a>
-            <a href="{{ $ws->route('sparepart.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Tambah Sparepart</span></a>
-        </div>
+    @include('admin.sparepart._tabs')
+
+    <section class="page-head">
+        <p>Katalog dipakai bersama semua toko. Stok dihitung per cabang; stok cabang lain hanya bisa dilihat.</p>
+        <a href="{{ $ws->route('sparepart.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Tambah Sparepart</span></a>
     </section>
 
     <section class="customers-card">
-        <form method="GET" action="{{ $ws->route('sparepart') }}" class="lookup-form" style="padding:16px;flex-wrap:wrap">
-            <div class="form-field">
-                <label for="q">Cari</label>
-                <input type="search" id="q" name="q" value="{{ $keyword }}" maxlength="100" placeholder="Nama atau kode">
-            </div>
-            <div class="form-field">
-                <label for="kategori">Kategori</label>
-                <select id="kategori" name="kategori">
-                    <option value="">Semua</option>
+        <div class="table-toolbar">
+            <form method="GET" action="{{ $ws->route('sparepart') }}" class="table-toolbar-form toolbar-grow" role="search">
+                <div class="toolbar-search">
+                    <i data-lucide="search" aria-hidden="true"></i>
+                    <input type="search" id="q" name="q" value="{{ $keyword }}" maxlength="100" placeholder="Cari nama atau kode" aria-label="Cari sparepart">
+                </div>
+                <select id="kategori" name="kategori" class="toolbar-select" aria-label="Kategori">
+                    <option value="">Semua kategori</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}" @selected($categoryId === $category->id)>{{ $category->name }}</option>
                     @endforeach
                 </select>
-            </div>
-            <div class="form-field">
-                <label for="model">Model HP</label>
-                <select id="model" name="model">
-                    <option value="">Semua</option>
+                <select id="model" name="model" class="toolbar-select" aria-label="Model HP">
+                    <option value="">Semua model HP</option>
                     @foreach ($deviceModels as $model)
                         <option value="{{ $model->id }}" @selected($deviceModelId === $model->id)>{{ $model->label() }}</option>
                     @endforeach
                 </select>
-            </div>
-            <label class="check-field">
-                <input type="checkbox" name="menipis" value="1" @checked($onlyLow)> <span>Stok habis/menipis di cabang ini</span>
-            </label>
-            <button type="submit" class="customer-btn">Terapkan</button>
-        </form>
+                <label class="toolbar-check">
+                    <input type="checkbox" name="menipis" value="1" @checked($onlyLow)> <span>Habis/menipis</span>
+                </label>
+                <button type="submit" class="period-apply">Terapkan</button>
+                @if ($keyword !== '' || $categoryId || $deviceModelId || $onlyLow)
+                    <a href="{{ $ws->route('sparepart') }}" class="toolbar-reset">Reset</a>
+                @endif
+            </form>
+        </div>
 
         @if ($parts->isEmpty())
             <div class="customers-empty"><p>{{ $keyword !== '' || $categoryId || $deviceModelId || $onlyLow ? 'Tidak ada sparepart yang cocok.' : 'Katalog masih kosong. Tambah sparepart pertama.' }}</p></div>
@@ -64,7 +51,7 @@
                             <th scope="col">Sparepart</th>
                             <th scope="col">Kategori</th>
                             <th scope="col">Model HP</th>
-                            <th scope="col">Stok cabang ini</th>
+                            <th scope="col" class="num">Stok cabang ini</th>
                             <th scope="col">Cabang lain</th>
                         </tr>
                     </thead>
@@ -73,19 +60,19 @@
                             @php($mine = $part->branchBalance?->available ?? 0)
                             <tr>
                                 <td>
-                                    <a href="{{ $ws->route('sparepart.show', $part) }}">{{ $part->name }}</a>
-                                    @if ($part->sku)<br><small>{{ $part->sku }}</small>@endif
-                                    @unless ($part->is_active)<br><small>(nonaktif)</small>@endunless
+                                    <a class="cell-link" href="{{ $ws->route('sparepart.show', $part) }}">{{ $part->name }}</a>
+                                    @unless ($part->is_active) <span class="pill pill-neutral">Nonaktif</span> @endunless
+                                    @if ($part->sku)<span class="cell-sub">{{ $part->sku }}</span>@endif
                                 </td>
                                 <td>{{ $part->category->name }}</td>
-                                <td>{{ $part->deviceModels->map->label()->join(', ') ?: '—' }}</td>
-                                <td>
+                                <td class="muted">{{ $part->deviceModels->map->label()->join(', ') ?: '—' }}</td>
+                                <td class="num">
                                     <strong>{{ $mine }}</strong> pcs
-                                    @if ($mine === 0)<br><small class="field-error">Habis</small>
-                                    @elseif ($mine <= $part->min_stock)<br><small class="field-error">Menipis (min {{ $part->min_stock }})</small>
+                                    @if ($mine === 0)<span class="cell-sub"><span class="pill pill-danger">Habis</span></span>
+                                    @elseif ($mine <= $part->min_stock)<span class="cell-sub"><span class="pill pill-warning">Menipis · min {{ $part->min_stock }}</span></span>
                                     @endif
                                 </td>
-                                <td>
+                                <td class="muted">
                                     @foreach ($stockByBranch->get($part->id, collect())->where('branch_id', '!=', $branchId) as $row)
                                         <span title="{{ $row['name'] }}">{{ $row['code'] }}: {{ $row['available'] }}</span>@unless ($loop->last) · @endunless
                                     @endforeach

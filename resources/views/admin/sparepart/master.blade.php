@@ -5,11 +5,10 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
-        <p class="eyebrow">DATA MASTER GLOBAL</p>
-        <h2>Kategori Sparepart & Model HP</h2>
-        <p class="customers-description">Dipakai bersama semua toko. Tidak bisa dihapus; nonaktifkan bila tidak dipakai lagi.</p>
+    @include('admin.sparepart._tabs')
+
+    <section class="page-head">
+        <p>Dipakai bersama semua toko. Tidak bisa dihapus; nonaktifkan bila tidak dipakai lagi.</p>
     </section>
 
     @if ($errors->any())

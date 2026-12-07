@@ -2,16 +2,21 @@
 
 @php($rows = max(3, count((array) old('items', []))))
 
-@section('title', 'Catat Pembelian')
+@section('title', 'Catat Stok Masuk')
 @section('heading', 'Sparepart')
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('pembelian') }}" class="customer-back">← Pembelian</a>
-        <p class="eyebrow">CABANG INI</p>
-        <h2>Catat Pembelian</h2>
-        <p class="customers-description">Stok cabang ini bertambah saat disimpan. Harga beli menjadi harga modal terkini; harga modal di transaksi lama tidak berubah.</p>
+    @include('admin.sparepart._tabs')
+
+    <div class="page-narrow">
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ $ws->route('pembelian') }}" class="customer-back">← Stok Masuk</a>
+            <div class="detail-title"><h2>Catat Stok Masuk</h2></div>
+            <p>Stok cabang ini bertambah saat disimpan. Harga beli menjadi harga modal terkini; harga modal di transaksi lama tidak berubah.</p>
+        </div>
     </section>
 
     @if ($errors->any())
@@ -82,7 +87,7 @@
                 <textarea id="note" name="note" maxlength="500" rows="2">{{ old('note') }}</textarea>
             </div>
 
-            <button type="submit" class="customer-btn primary" style="margin-top:16px" data-submit>Simpan Pembelian</button>
+            <button type="submit" class="customer-btn primary" style="margin-top:16px" data-submit>Simpan Stok Masuk</button>
         </form>
     </section>
 
@@ -135,5 +140,7 @@
             recalc();
         })();
     </script>
+
+    </div>{{-- /page-narrow --}}
 
 @endsection

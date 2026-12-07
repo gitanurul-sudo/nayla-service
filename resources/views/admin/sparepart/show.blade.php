@@ -10,17 +10,16 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
+    @include('admin.sparepart._tabs')
+
+    <section class="detail-head">
         <div>
             <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
-            <p class="eyebrow">{{ mb_strtoupper($part->category->name) }}</p>
-            <h2>{{ $part->name }}</h2>
-            <p class="customers-description">
-                {{ $part->sku ? 'Kode '.$part->sku.' · ' : '' }}Cocok: {{ $part->deviceModels->map->label()->join(', ') ?: '—' }}
-                @unless ($part->is_active) · <strong>Nonaktif</strong> @endunless
-            </p>
+            <div class="detail-title"><h2>{{ $part->name }}</h2></div>
+            <p>{{ $part->sku ? 'Kode '.$part->sku.' · ' : '' }}Cocok: {{ $part->deviceModels->map->label()->join(', ') ?: '—' }}
+                @unless ($part->is_active) · <strong>Nonaktif</strong> @endunless</p>
         </div>
-        <a href="{{ $ws->route('sparepart.edit', $part) }}" class="customer-btn ghost"><i data-lucide="pencil-line"></i><span>Edit</span></a>
+        <div class="detail-actions"><a href="{{ $ws->route('sparepart.edit', $part) }}" class="customer-btn ghost"><i data-lucide="pencil-line"></i><span>Edit</span></a></div>
     </section>
 
     @if ($errors->any())
@@ -74,7 +73,7 @@
             </div>
             <button type="submit" class="customer-btn primary">Simpan</button>
         </form>
-        <p class="form-hint">Stok masuk dari supplier dicatat lewat <a href="{{ $ws->route('pembelian.create') }}">Pembelian</a>. "Tandai rusak" memindahkan stok tersedia ke stok rusak; "Buang barang rusak" mengurangi stok rusak.</p>
+        <p class="form-hint">Stok masuk dari supplier dicatat lewat <a href="{{ $ws->route('pembelian.create') }}">Stok Masuk</a>. "Tandai rusak" memindahkan stok tersedia ke stok rusak; "Buang barang rusak" mengurangi stok rusak.</p>
     </section>
 
     <section class="customers-card customer-form-card">

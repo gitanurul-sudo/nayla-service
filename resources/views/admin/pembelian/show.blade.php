@@ -3,22 +3,23 @@
 @php($rupiah = fn (int $amount) => \App\Modules\Purchases\Models\Purchase::rupiah($amount))
 @php($tz = config('orders.number_timezone'))
 
-@section('title', 'Detail Pembelian')
+@section('title', 'Detail Stok Masuk')
 @section('heading', 'Sparepart')
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('pembelian') }}" class="customer-back">← Pembelian</a>
-        <p class="eyebrow">PEMBELIAN {{ $purchase->purchased_on->locale('id')->translatedFormat('j F Y') }}</p>
-        <h2>{{ $purchase->supplier?->name ?? 'Tanpa supplier' }}</h2>
-        <p class="customers-description">
-            Nota supplier: {{ $purchase->supplier_invoice ?? '—' }} ·
+    @include('admin.sparepart._tabs')
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ $ws->route('pembelian') }}" class="customer-back">← Stok Masuk</a>
+            <div class="detail-title"><h2>{{ $purchase->supplier?->name ?? 'Tanpa supplier' }}</h2></div>
+            <p>Nota supplier: {{ $purchase->supplier_invoice ?? '—' }} ·
             @if ($purchase->order)
                 Untuk nota <a href="{{ $ws->route('pesanan.show', $purchase->order) }}" data-purchase-order>{{ $purchase->order->order_number }}</a> ·
             @endif
-            Dicatat {{ $purchase->creator->name }}, {{ $purchase->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}
-        </p>
+            Dicatat {{ $purchase->creator->name }}, {{ $purchase->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">

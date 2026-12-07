@@ -5,11 +5,10 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
-        <p class="eyebrow">CABANG INI</p>
-        <h2>Retur ke Supplier</h2>
-        <p class="customers-description">Barang retur keluar dari stok saat dikirim. Jawaban supplier bisa dipecah: tukar barang (masuk stok tersedia), potong nota / uang kembali, atau ditolak (kembali ke stok asal). Tidak bisa diubah/dihapus.</p>
+    @include('admin.sparepart._tabs')
+
+    <section class="page-head">
+        <p>Barang retur keluar dari stok saat dikirim. Jawaban supplier bisa dipecah: tukar barang (masuk stok tersedia), potong nota / uang kembali, atau ditolak (kembali ke stok asal). Tidak bisa diubah/dihapus.</p>
     </section>
 
     <section class="customers-card customer-form-card">

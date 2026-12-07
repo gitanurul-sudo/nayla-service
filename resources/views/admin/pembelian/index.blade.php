@@ -2,42 +2,37 @@
 
 @php($rupiah = fn (int $amount) => \App\Modules\Purchases\Models\Purchase::rupiah($amount))
 
-@section('title', 'Pembelian')
+@section('title', 'Stok Masuk')
 @section('heading', 'Sparepart')
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
-        <div>
-            <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
-            <p class="eyebrow">CABANG INI</p>
-            <h2>Pembelian Sparepart</h2>
-            <p class="customers-description">Pembelian menambah stok cabang ini dan memperbarui harga modal. Tidak bisa diubah/dihapus; koreksi lewat penyesuaian stok beralasan.</p>
-        </div>
-        <a href="{{ $ws->route('pembelian.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Catat Pembelian</span></a>
+    @include('admin.sparepart._tabs')
+
+    <section class="page-head">
+        <p>Barang datang dari pembelian ke supplier. Menambah stok cabang ini dan memperbarui harga modal. Tidak bisa diubah/dihapus; koreksi lewat penyesuaian stok beralasan.</p>
+        <a href="{{ $ws->route('pembelian.create') }}" class="customer-btn primary"><i data-lucide="plus"></i><span>Catat Stok Masuk</span></a>
     </section>
 
     <section class="customers-card">
-        <form method="GET" action="{{ $ws->route('pembelian') }}" class="lookup-form" style="padding:16px;flex-wrap:wrap">
-            <div class="form-field">
-                <label for="supplier">Supplier</label>
-                <select id="supplier" name="supplier">
-                    <option value="">Semua</option>
+        <div class="table-toolbar">
+            <form method="GET" action="{{ $ws->route('pembelian') }}" class="table-toolbar-form" role="search">
+                <select id="supplier" name="supplier" class="toolbar-select" aria-label="Supplier">
+                    <option value="">Semua supplier</option>
                     @foreach ($suppliers as $supplier)
                         <option value="{{ $supplier->id }}" @selected($supplierId === $supplier->id)>{{ $supplier->name }}</option>
                     @endforeach
                 </select>
-            </div>
-            <div class="form-field">
-                <label for="dari">Dari</label>
-                <input type="date" id="dari" name="dari" value="{{ $from }}">
-            </div>
-            <div class="form-field">
-                <label for="sampai">Sampai</label>
-                <input type="date" id="sampai" name="sampai" value="{{ $until }}">
-            </div>
-            <button type="submit" class="customer-btn">Filter</button>
-        </form>
+                <label class="toolbar-label" for="dari">Dari</label>
+                <input type="date" id="dari" name="dari" value="{{ $from }}" class="toolbar-select toolbar-date">
+                <label class="toolbar-label" for="sampai">sampai</label>
+                <input type="date" id="sampai" name="sampai" value="{{ $until }}" class="toolbar-select toolbar-date">
+                <button type="submit" class="period-apply">Terapkan</button>
+                @if ($supplierId || $from || $until)
+                    <a href="{{ $ws->route('pembelian') }}" class="toolbar-reset">Reset</a>
+                @endif
+            </form>
+        </div>
 
         @if ($purchases->isEmpty())
             <p class="customers-description" style="padding:0 16px 16px">Belum ada pembelian.</p>

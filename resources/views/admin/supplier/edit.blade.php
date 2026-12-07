@@ -5,10 +5,15 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('supplier') }}" class="customer-back">← Supplier</a>
-        <p class="eyebrow">DATA MASTER GLOBAL</p>
-        <h2>Edit {{ $supplier->name }}</h2>
+    @include('admin.sparepart._tabs')
+
+    <div class="page-narrow">
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ $ws->route('supplier') }}" class="customer-back">← Supplier</a>
+            <div class="detail-title"><h2>Edit {{ $supplier->name }}</h2></div>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">
@@ -39,5 +44,7 @@
             <button type="submit" class="customer-btn primary" style="margin-top:16px">Simpan Perubahan</button>
         </form>
     </section>
+
+    </div>{{-- /page-narrow --}}
 
 @endsection

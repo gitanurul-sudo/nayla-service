@@ -222,7 +222,7 @@ class InventoryBasicsTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertFalse($part->fresh()->is_active);
-        $this->get(route('admin.sparepart'))->assertSee('(nonaktif)');
+        $this->get(route('admin.sparepart'))->assertSee('pill-neutral">Nonaktif', false);
         $this->assertSame(StockMovementType::cases()[0], StockMovementType::StokAwal);
     }
 }

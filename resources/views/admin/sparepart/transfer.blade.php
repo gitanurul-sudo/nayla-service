@@ -12,11 +12,10 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
-        <p class="eyebrow">ANTAR CABANG</p>
-        <h2>Transfer Stok</h2>
-        <p class="customers-description">Stok cabang ini langsung berkurang saat dikirim. Cabang tujuan klik <strong>Terima</strong> setelah barang sampai. Selama belum diterima, pengirim boleh membatalkan (stok kembali). Koordinasi tetap lewat WhatsApp.</p>
+    @include('admin.sparepart._tabs')
+
+    <section class="page-head">
+        <p>Stok cabang ini langsung berkurang saat dikirim. Cabang tujuan klik <strong>Terima</strong> setelah barang sampai. Selama belum diterima, pengirim boleh membatalkan (stok kembali). Koordinasi tetap lewat WhatsApp.</p>
     </section>
 
     @if ($errors->any())

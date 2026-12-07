@@ -6,11 +6,10 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('sparepart') }}" class="customer-back">← Katalog Sparepart</a>
-        <p class="eyebrow">INVENTORI · IMPORT FILE</p>
-        <h2>Import Sparepart &amp; Stok</h2>
-        <p class="customers-description">Isi template di Excel, unggah, cek pratinjau, lalu simpan. Belum ada yang tersimpan sebelum kamu menekan Simpan di halaman pratinjau.</p>
+    @include('admin.sparepart._tabs')
+
+    <section class="page-head">
+        <p>Isi template di Excel, unggah, cek pratinjau, lalu simpan. Belum ada yang tersimpan sebelum kamu menekan Simpan di halaman pratinjau.</p>
     </section>
 
     @if ($errors->any())

@@ -20,17 +20,18 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('sparepart.import') }}" class="customer-back">← Unggah file lain</a>
-        <p class="eyebrow">PRATINJAU IMPORT · {{ $purchase ? 'BARANG DATANG' : 'STOK AWAL' }}</p>
-        <h2>{{ $data['file'] }}</h2>
-        <p class="customers-description">
-            @if ($purchase)
+    @include('admin.sparepart._tabs')
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ $ws->route('sparepart.import') }}" class="customer-back">← Unggah file lain</a>
+            <div class="detail-title"><h2>{{ $data['file'] }}</h2></div>
+            <p>@if ($purchase)
                 Tanggal {{ \Carbon\CarbonImmutable::parse($data['meta']['purchased_on'])->format('d/m/Y') }} · {{ $supplier?->name ?? 'Tanpa supplier' }}@if ($data['meta']['supplier_invoice']) · nota {{ $data['meta']['supplier_invoice'] }}@endif
             @else
                 Stok awal toko ini. Sparepart yang sudah punya stok dilewati.
-            @endif
-        </p>
+            @endif</p>
+        </div>
     </section>
 
     <dl class="import-summary">

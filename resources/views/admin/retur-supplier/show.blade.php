@@ -8,14 +8,15 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $ws->route('retur-supplier') }}" class="customer-back">← Retur Supplier</a>
-        <p class="eyebrow">RETUR #{{ $return->id }} · {{ $return->sent_on->locale('id')->translatedFormat('j F Y') }}</p>
-        <h2>{{ $return->sparePart->name }} — {{ $return->quantity }} pcs</h2>
-        <p class="customers-description">
-            Ke {{ $return->supplier->name }} · dari {{ mb_strtolower($return->source->label()) }} · alasan: {{ $return->reason }}<br>
-            Dicatat {{ $return->creator->name }}, {{ $return->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}
-        </p>
+    @include('admin.sparepart._tabs')
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ $ws->route('retur-supplier') }}" class="customer-back">← Retur Supplier</a>
+            <div class="detail-title"><h2>{{ $return->sparePart->name }} — {{ $return->quantity }} pcs</h2></div>
+            <p>Ke {{ $return->supplier->name }} · dari {{ mb_strtolower($return->source->label()) }} · alasan: {{ $return->reason }}<br>
+            Dicatat {{ $return->creator->name }}, {{ $return->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">

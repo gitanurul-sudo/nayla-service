@@ -8,11 +8,16 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $editing ? $ws->route('sparepart.show', $part) : $ws->route('sparepart') }}" class="customer-back">← Kembali</a>
-        <p class="eyebrow">KATALOG GLOBAL</p>
-        <h2>{{ $editing ? 'Edit '.$part->name : 'Tambah Sparepart' }}</h2>
-        <p class="customers-description">Nama dipakai bersama semua toko. Stok diisi terpisah per cabang setelah disimpan.</p>
+    @include('admin.sparepart._tabs')
+
+    <div class="page-narrow">
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ $editing ? $ws->route('sparepart.show', $part) : $ws->route('sparepart') }}" class="customer-back">← Kembali</a>
+            <div class="detail-title"><h2>{{ $editing ? 'Edit '.$part->name : 'Tambah Sparepart' }}</h2></div>
+            <p>Nama dipakai bersama semua toko. Stok diisi terpisah per cabang setelah disimpan.</p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">
@@ -78,5 +83,7 @@
             <button type="submit" class="customer-btn primary" style="margin-top:16px">{{ $editing ? 'Simpan Perubahan' : 'Simpan Sparepart' }}</button>
         </form>
     </section>
+
+    </div>{{-- /page-narrow --}}
 
 @endsection
