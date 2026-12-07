@@ -832,3 +832,9 @@
     .closing-grid { grid-template-columns: 1fr; }
     .closing-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Rekap per kategori layanan di Laporan admin */
+.category-table tbody th { color: #f5f3f0; font-weight: 600; }
+.category-table tbody th em { color: #8b8986; }
+.category-table tfoot th,
+.category-table tfoot td { border-top: 1px solid #3a3b3b; border-bottom: 0; color: #f5f3f0; font-weight: 700; }

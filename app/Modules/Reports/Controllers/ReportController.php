@@ -3,6 +3,7 @@
 namespace App\Modules\Reports\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Orders\Queries\ActiveServiceCategories;
 use App\Modules\Reports\Queries\FinanceReport;
 use App\Modules\Reports\Queries\InventoryReport;
 use App\Modules\Reports\Support\CsvExport;
@@ -22,7 +23,7 @@ class ReportController extends Controller
 {
     public const PER_PAGE = 20;
 
-    public function index(Request $request, FinanceReport $finance, InventoryReport $inventory): View
+    public function index(Request $request, FinanceReport $finance, InventoryReport $inventory, ActiveServiceCategories $categories): View
     {
         $period = ReportPeriod::fromRequest($request);
         $rows = $finance->completedOrders($period);
@@ -38,6 +39,7 @@ class ReportController extends Controller
             'scale' => $scale,
             'metric' => $metric,
             'series' => $finance->series($period, $scale, $rows),
+            'byCategory' => $finance->byCategory($period, $categories->withInactive(), $rows),
             'transactions' => (new LengthAwarePaginator($rows->forPage($page, self::PER_PAGE)->values(), $rows->count(), self::PER_PAGE, $page, [
                 'path' => $request->url(), 'pageName' => 'page', 'fragment' => 'transaksi',
             ]))->withQueryString(),
@@ -85,12 +87,13 @@ class ReportController extends Controller
         }
 
         return CsvExport::download("laba-kotor-{$suffix}.csv",
-            ['Tanggal selesai', 'Nomor nota', 'Pelanggan', 'Perangkat', 'Garansi', 'Harga servis (Rp)', 'Modal sparepart (Rp)', 'Laba kotor (Rp)', 'Modal belum lengkap'],
+            ['Tanggal selesai', 'Nomor nota', 'Pelanggan', 'Perangkat', 'Kategori', 'Garansi', 'Harga servis (Rp)', 'Modal sparepart (Rp)', 'Laba kotor (Rp)', 'Modal belum lengkap'],
             $finance->completedOrders($period)->reverse()->map(fn (array $r) => [
                 $r['completed_at']->setTimezone(ReportPeriod::timezone())->format('Y-m-d H:i'),
                 $r['order']->order_number,
                 $r['order']->customer?->name,
                 trim($r['order']->device_brand.' '.$r['order']->device_model),
+                $r['order']->serviceCategory?->name,
                 $r['order']->warranty_of_order_id ? 'Ya' : 'Tidak',
                 $r['revenue'], $r['cost'], $r['profit'],
                 $r['cost_unknown'] ? 'Ya' : 'Tidak',

@@ -145,6 +145,8 @@
         </table>
     </section>
 
+    @include('reports.category-breakdown', ['byCategory' => $byCategory])
+
     <section class="customers-card" id="transaksi">
         <div class="table-toolbar">
             <p class="table-toolbar-title">Transaksi Berhasil</p>

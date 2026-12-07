@@ -8,6 +8,7 @@ use App\Modules\Orders\Enums\Priority;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\ServiceCategory;
+use App\Modules\Orders\Queries\ActiveServiceCategories;
 use App\Modules\Orders\Services\StatusTransitionService;
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
@@ -24,14 +25,16 @@ class OrderController extends Controller
 {
     public const PER_PAGE = 15;
 
-    public function index(Request $request): View
+    public function index(Request $request, ActiveServiceCategories $categories): View
     {
         $keyword = mb_substr(trim((string) $request->query('q', '')), 0, 100);
         $status = ServiceStatus::tryFrom((string) $request->query('status', ''));
+        $category = $categories->parseFilter($request->query('kategori'));
 
         $orders = Order::query()
             ->with(['customer:id,name,phone', 'serviceCategory:id,name'])
             ->when($status, fn (Builder $query) => $query->where('service_status', $status))
+            ->inCategory($category)
             ->search($keyword)
             ->latest('created_at')
             ->latest('id')
@@ -49,6 +52,8 @@ class OrderController extends Controller
             'keyword' => $keyword,
             'status' => $status,
             'statuses' => ServiceStatus::cases(),
+            'category' => $category,
+            'categories' => $categories->withInactive(),
             'counts' => $counts,
             'total' => $counts->sum(),
         ]);

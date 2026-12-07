@@ -96,6 +96,8 @@
             @endif
         </section>
 
+        @include('reports.category-breakdown', ['byCategory' => $byCategory, 'variant' => 'owner', 'title' => $short($branch)])
+
         {{-- Daftar pesanan --}}
         <section class="owner-panel" aria-labelledby="orders-title">
             <div class="owner-panel-head">
@@ -115,6 +117,16 @@
                         @foreach ($statuses as $status)
                             <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>{{ $status->label() }}</option>
                         @endforeach
+                    </select>
+                </label>
+                <label>
+                    <span>Kategori</span>
+                    <select name="kategori">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categories as $option)
+                            <option value="{{ $option['id'] }}" @selected($filters['kategori'] === $option['id'])>{{ $option['name'] }}{{ $option['is_active'] ? '' : ' (nonaktif)' }}</option>
+                        @endforeach
+                        <option value="tanpa" @selected($filters['kategori'] === 'tanpa')>Tanpa kategori</option>
                     </select>
                 </label>
                 <label class="stock-search">
@@ -142,7 +154,7 @@
                             <tr data-order="{{ $order->order_number }}">
                                 <th scope="row"><a href="{{ route('owner.layanan.nota', [$branch, $order->id]) }}">{{ $order->order_number }}</a></th>
                                 <td>{{ $order->created_at->timezone($tz)->format('d/m/Y H:i') }}</td>
-                                <td>{{ $order->customer?->name }}<span class="cell-sub">{{ $order->device_brand }} {{ $order->device_model }}</span></td>
+                                <td>{{ $order->customer?->name }}<span class="cell-sub">{{ $order->device_brand }} {{ $order->device_model }}@if ($order->serviceCategory) · {{ $order->serviceCategory->name }}@endif</span></td>
                                 <td>{{ $order->activeAssignment?->technician?->name ?? '—' }}</td>
                                 <td><span class="pill no-dot {{ $statusPill($order->service_status) }}">{{ $order->service_status->label() }}</span></td>
                                 <td>

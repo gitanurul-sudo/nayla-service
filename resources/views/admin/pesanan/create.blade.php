@@ -166,16 +166,18 @@
                         <textarea id="initial_need" name="initial_need" rows="2" maxlength="2000" required>{{ old('initial_need') }}</textarea>
                         @error('initial_need') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
+                    @if ($categories !== [])
                     <div class="form-field">
-                        <label for="service_category_id">Kategori layanan <span class="optional">(opsional)</span></label>
-                        <select id="service_category_id" name="service_category_id">
-                            <option value="">— Tanpa kategori —</option>
+                        <label for="service_category_id">Kategori layanan <span aria-hidden="true">*</span></label>
+                        <select id="service_category_id" name="service_category_id" required>
+                            <option value="">— Pilih kategori —</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category['id'] }}" @selected((string) old('service_category_id') === (string) $category['id'])>{{ $category['name'] }}</option>
                             @endforeach
                         </select>
                         @error('service_category_id') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
+                    @endif
                     <div class="form-field">
                         <label for="service_mode">Mode layanan <span class="optional">(opsional)</span></label>
                         <select id="service_mode" name="service_mode">

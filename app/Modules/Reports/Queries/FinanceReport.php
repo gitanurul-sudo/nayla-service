@@ -43,7 +43,7 @@ final class FinanceReport
     public function completedOrders(ReportPeriod $period): Collection
     {
         $orders = Order::query()
-            ->select(['orders.id', 'order_number', 'customer_id', 'device_brand', 'device_model', 'warranty_of_order_id'])
+            ->select(['orders.id', 'order_number', 'customer_id', 'service_category_id', 'device_brand', 'device_model', 'warranty_of_order_id'])
             ->addSelect(['completed_at' => OrderStatusHistory::query()->selectRaw('max(created_at)')
                 ->whereColumn('order_status_histories.order_id', 'orders.id')
                 ->where('to_status', ServiceStatus::Selesai)])
@@ -51,7 +51,7 @@ final class FinanceReport
                 ->where('to_status', ServiceStatus::Selesai)
                 ->where('created_at', '>=', $period->start())
                 ->where('created_at', '<', $period->end()))
-            ->with('customer:id,name,phone')
+            ->with(['customer:id,name,phone', 'serviceCategory:id,name'])
             ->get();
 
         if ($orders->isEmpty()) {
@@ -100,6 +100,50 @@ final class FinanceReport
             'profit' => (int) $rows->sum('profit'),
             'cost_unknown' => $rows->where('cost_unknown', true)->count(),
         ];
+    }
+
+    /**
+     * Rekap per kategori layanan: Masuk (pesanan diterima dalam periode), Selesai, Omzet, Laba kotor.
+     * Selesai/Omzet/Laba memakai baris completedOrders() sehingga totalnya sama dengan ringkasan.
+     * Baris kategori tanpa aktivitas dalam periode tidak ditampilkan; "Tanpa kategori" selalu terakhir.
+     *
+     * @param  list<array{id: int, name: string, is_active: bool}>  $categories
+     * @param  Collection<int, array{order: Order, revenue: int, profit: int}>|null  $rows
+     * @return list<array{id: int|null, name: string, received: int, completed: int, revenue: int, profit: int}>
+     */
+    public function byCategory(ReportPeriod $period, array $categories, ?Collection $rows = null): array
+    {
+        $rows ??= $this->completedOrders($period);
+
+        $received = Order::query()
+            ->where('created_at', '>=', $period->start())
+            ->where('created_at', '<', $period->end())
+            ->groupBy('service_category_id')
+            ->selectRaw('service_category_id, COUNT(*) AS total')
+            ->pluck('total', 'service_category_id');
+
+        $result = [];
+        foreach ([...$categories, ['id' => null, 'name' => 'Tanpa kategori']] as $category) {
+            $id = $category['id'];
+            $done = $rows->filter(fn (array $row) => (isset($row['order']->service_category_id) ? (int) $row['order']->service_category_id : null) === $id);
+            $line = [
+                'id' => $id,
+                'name' => $category['name'],
+                'received' => (int) ($received[$id ?? ''] ?? 0),
+                'completed' => $done->count(),
+                'revenue' => (int) $done->sum('revenue'),
+                'profit' => (int) $done->sum('profit'),
+            ];
+
+            if ($line['received'] > 0 || $line['completed'] > 0) {
+                $result[] = $line;
+            }
+        }
+
+        $named = array_filter($result, fn (array $line) => $line['id'] !== null);
+        usort($named, fn (array $a, array $b) => [$b['revenue'], $b['received']] <=> [$a['revenue'], $a['received']]);
+
+        return [...$named, ...array_values(array_filter($result, fn (array $line) => $line['id'] === null))];
     }
 
     /** Skala grafik: pilihan pengguna atau otomatis dari panjang periode, dinaikkan bila batang terlalu banyak. */

@@ -40,13 +40,25 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="form-field">
+                    <label for="kategori">Kategori</label>
+                    <select id="kategori" name="kategori">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categories as $option)
+                            <option value="{{ $option['id'] }}" @selected($category === $option['id'])>
+                                {{ $option['name'] }}{{ $option['is_active'] ? '' : ' (nonaktif)' }}
+                            </option>
+                        @endforeach
+                        <option value="{{ \App\Modules\Orders\Models\Order::CATEGORY_NONE }}" @selected($category === \App\Modules\Orders\Models\Order::CATEGORY_NONE)>Tanpa kategori</option>
+                    </select>
+                </div>
                 <button type="submit" class="customer-btn">Terapkan</button>
             </form>
         </div>
 
         @if ($orders->isEmpty())
             <div class="customers-empty">
-                <p>{{ $keyword !== '' || $status ? 'Tidak ada pesanan yang cocok.' : 'Belum ada pesanan di cabang ini.' }}</p>
+                <p>{{ $keyword !== '' || $status || $category !== null ? 'Tidak ada pesanan yang cocok.' : 'Belum ada pesanan di cabang ini.' }}</p>
             </div>
         @else
             <div class="history-table-wrap" style="padding: 0 16px">

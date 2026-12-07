@@ -140,6 +140,20 @@ class OrderIntakeTest extends TestCase
         $this->assertSame(0, Order::query()->count());
     }
 
+    public function test_category_is_required_once_an_active_category_exists(): void
+    {
+        // Katalog kosong → boleh tanpa kategori (D12).
+        $this->post(route('admin.pesanan.store'), $this->payload())->assertSessionHasNoErrors();
+
+        $category = ServiceCategory::factory()->create();
+        $this->post(route('admin.pesanan.store'), $this->payload())
+            ->assertSessionHasErrors(['service_category_id' => 'Pilih kategori layanan.']);
+        $this->post(route('admin.pesanan.store'), $this->payload(['service_category_id' => $category->id, 'new_customer_phone' => '081311112222']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame([null, $category->id], Order::query()->orderBy('id')->pluck('service_category_id')->all());
+    }
+
     public function test_inactive_category_is_rejected(): void
     {
         $category = ServiceCategory::factory()->inactive()->create();

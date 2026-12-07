@@ -38,6 +38,9 @@ class Order extends Model
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
 
+    /** Nilai filter "Tanpa kategori" (query string ?kategori=tanpa). */
+    public const CATEGORY_NONE = 'tanpa';
+
     /** Field penerimaan dari form tervalidasi; kolom sistem lewat forceFill. */
     protected $fillable = [
         'service_category_id',
@@ -97,6 +100,21 @@ class Order extends Model
                     }
                 });
         });
+    }
+
+    /**
+     * Filter kategori layanan: null = semua, CATEGORY_NONE = tanpa kategori, selain itu id kategori.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeInCategory(Builder $query, int|string|null $category): Builder
+    {
+        return match (true) {
+            $category === null => $query,
+            $category === self::CATEGORY_NONE => $query->whereNull('service_category_id'),
+            default => $query->where('service_category_id', (int) $category),
+        };
     }
 
     /** @return BelongsTo<Customer, $this> */

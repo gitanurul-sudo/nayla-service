@@ -8,6 +8,7 @@ use App\Modules\Orders\Enums\DeviceAccessMethod;
 use App\Modules\Orders\Enums\Priority;
 use App\Modules\Orders\Enums\ServiceMode;
 use App\Modules\Orders\Models\ServiceCategory;
+use App\Modules\Orders\Queries\ActiveServiceCategories;
 use App\Modules\Orders\Services\DeviceAccessVault;
 use App\Support\WhatsApp\WhatsAppNumber;
 use Closure;
@@ -65,7 +66,11 @@ class StoreOrderRequest extends FormRequest
 
             'device_brand' => ['required', 'string', 'max:100'],
             'device_model' => ['required', 'string', 'max:100'],
-            'service_category_id' => ['nullable', 'integer', Rule::exists(ServiceCategory::class, 'id')->where('is_active', true)],
+            // Wajib bila katalog punya kategori aktif; katalog kosong → boleh kosong (D12) agar form tidak macet.
+            'service_category_id' => [
+                Rule::requiredIf(fn () => app(ActiveServiceCategories::class)->all() !== []),
+                'nullable', 'integer', Rule::exists(ServiceCategory::class, 'id')->where('is_active', true),
+            ],
             'initial_need' => ['required', 'string', 'max:2000'],
             'complaint' => ['required', 'string', 'max:2000'],
             'accessories' => ['required', 'string', 'max:1000'],
@@ -120,6 +125,7 @@ class StoreOrderRequest extends FormRequest
             'customer_id.exists' => 'Profil pelanggan tidak ditemukan.',
             'new_customer_name.required_without' => 'Pilih profil pelanggan atau isi nama profil baru.',
             'new_customer_phone.required_without' => 'Nomor WhatsApp profil baru wajib diisi.',
+            'service_category_id.required' => 'Pilih kategori layanan.',
             'service_category_id.exists' => 'Kategori layanan tidak ditemukan atau sudah nonaktif.',
             'initial_need.required' => 'Kebutuhan awal wajib diisi.',
             'complaint.required' => 'Keluhan wajib diisi.',
