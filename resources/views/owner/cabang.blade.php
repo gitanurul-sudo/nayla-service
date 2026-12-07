@@ -8,8 +8,6 @@
 
     <header class="owner-head">
         <div>
-            <span class="owner-kicker">AKTIVASI TOKO</span>
-            <h2>Cabang</h2>
             <p>Toko aktif tampil di form konsultasi dan stafnya bisa masuk. Aktif butuh alamat + Admin aktif; nonaktif butuh tanpa pesanan berjalan &amp; transfer stok.</p>
         </div>
     </header>

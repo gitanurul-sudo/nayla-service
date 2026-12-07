@@ -8,8 +8,6 @@
 
     <header class="owner-head">
         <div>
-            <span class="owner-kicker">AKUN DIPAKAI BERSAMA PER TOKO</span>
-            <h2>Akun Toko</h2>
             <p>Tiap toko biasanya punya 1 akun Admin dan 1 akun Teknisi. Ada karyawan keluar? Klik <strong>Reset password</strong> agar password lama langsung tidak berlaku.</p>
         </div>
         <div class="owner-actions">

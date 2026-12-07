@@ -8,8 +8,6 @@
 
     <header class="owner-head">
         <div>
-            <span class="owner-kicker">AKUN OWNER</span>
-            <h2>Keamanan</h2>
             <p>Login Owner memakai password + kode 6 angka dari aplikasi Authenticator di HP.</p>
         </div>
     </header>

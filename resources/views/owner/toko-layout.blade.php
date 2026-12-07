@@ -3,14 +3,6 @@
     $currentBranch = $ws->branch();
     $storeBranches = \App\Support\Branches\Branch::query()->active()->orderBy('code')->get(['id', 'code', 'name']);
     $shortName = fn ($b) => preg_replace('/^Nayla Service\s*[–-]\s*/u', '', $b->name) ?: $b->name;
-    $nav = [
-        ['sparepart', 'package', 'Sparepart', ['sparepart*']],
-        ['pembelian', 'shopping-cart', 'Pembelian', ['pembelian*']],
-        ['transfer-stok', 'arrow-left-right', 'Transfer Stok', ['transfer-stok*']],
-        ['retur-supplier', 'undo-2', 'Retur Supplier', ['retur-supplier*']],
-        ['supplier', 'truck', 'Supplier', ['supplier*']],
-        ['master-sparepart', 'tags', 'Kategori & Tipe HP', ['master-sparepart*']],
-    ];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -19,6 +11,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>@yield('title', 'Sparepart') · {{ $currentBranch->code }} | Nayla Service Owner</title>
+
+    @include('layouts.partials.theme-init')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,17 +57,6 @@
                     </a>
                 @endforeach
             </nav>
-
-            <p class="sidebar-label">STOK {{ mb_strtoupper($shortName($currentBranch)) }}</p>
-            <nav class="sidebar-nav">
-                @foreach ($nav as [$name, $icon, $label, $patterns])
-                    @php($active = $ws->routeIs(...$patterns))
-                    <a href="{{ $ws->route($name) }}" @class(['nav-item', 'active' => $active]) @if ($active) aria-current="page" @endif>
-                        <i data-lucide="{{ $icon }}" class="nav-icon"></i>
-                        <span>{{ $label }}</span>
-                    </a>
-                @endforeach
-            </nav>
         </div>
 
         <div class="sidebar-footer">
@@ -100,7 +83,10 @@
                 </div>
             </div>
 
-            <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
+            <div class="topbar-right">
+                @include('layouts.partials.theme-toggle')
+                <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
+            </div>
         </header>
 
         <main class="customers-page">

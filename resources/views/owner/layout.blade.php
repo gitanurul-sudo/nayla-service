@@ -7,6 +7,8 @@
 
     <title>@yield('title', 'Owner') | Nayla Service Owner</title>
 
+    @include('layouts.partials.theme-init')
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -73,7 +75,7 @@
                     <span>Akun Toko</span>
                 </a>
                 <a href="{{ route('owner.cabang') }}" @class(['nav-item', 'active' => $onBranches]) @if ($onBranches) aria-current="page" @endif>
-                    <i data-lucide="store" class="nav-icon"></i>
+                    <i data-lucide="building-2" class="nav-icon"></i>
                     <span>Cabang</span>
                 </a>
                 @php($onSecurity = request()->routeIs('owner.keamanan*'))
@@ -111,6 +113,7 @@
                 </div>
             </div>
             <div class="topbar-right">
+                @include('layouts.partials.theme-toggle')
                 <a href="{{ route('owner.notifikasi') }}" class="bell-link" data-bell aria-label="Notifikasi{{ $unreadNotifications ? ': '.$unreadNotifications.' belum dibaca' : '' }}">
                     <i data-lucide="bell"></i>
                     @if ($unreadNotifications)

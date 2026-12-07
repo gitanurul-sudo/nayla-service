@@ -25,9 +25,7 @@
 
     <header class="owner-head daily-head">
         <div>
-            <span class="owner-kicker">Semua toko</span>
-            <h2>{{ $date->locale('id')->translatedFormat('l, j F Y') }}</h2>
-            <p>Pesanan & uang masuk dihitung dari data terkini. Kas laci dari catatan Tutup Toko.</p>
+            <p><strong>{{ $date->locale('id')->translatedFormat('l, j F Y') }}</strong> · Semua toko. Pesanan &amp; uang masuk dihitung dari data terkini, kas laci dari catatan Tutup Toko.</p>
         </div>
         <form method="GET" action="{{ route('owner.laporan-harian') }}" class="daily-nav">
             <a href="{{ route('owner.laporan-harian', ['tanggal' => $prev->toDateString()]) }}" class="customer-btn ghost" aria-label="Hari sebelumnya"><i data-lucide="chevron-left"></i></a>

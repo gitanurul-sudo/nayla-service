@@ -23,8 +23,6 @@
 
     <header class="owner-head">
         <div>
-            <span class="owner-kicker">SEMUA CABANG · BACA SAJA</span>
-            <h2>Stok Sparepart</h2>
             <p>Lihat stok tiap toko tanpa perlu tanya karyawan. Perkiraan habis dihitung dari pemakaian {{ OwnerStock::USAGE_DAYS }} hari terakhir.</p>
         </div>
         <div class="owner-actions">

@@ -15,8 +15,6 @@
 
     <header class="owner-head">
         <div>
-            <span class="owner-kicker">SEMUA CABANG · BACA SAJA</span>
-            <h2>Ringkasan Cabang</h2>
             <p>Kinerja seluruh toko dalam satu layar. Angka tiap toko dihitung sama persis dengan laporan Admin toko itu.</p>
         </div>
         <div class="owner-actions">

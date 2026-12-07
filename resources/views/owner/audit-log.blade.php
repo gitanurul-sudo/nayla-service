@@ -10,8 +10,6 @@
 
     <header class="owner-head">
         <div>
-            <span class="owner-kicker">JEJAK AKTIVITAS SEMUA TOKO</span>
-            <h2>Audit Log</h2>
             <p>Siapa melakukan apa, kapan, dan di toko mana. Akun toko dipakai bersama, jadi "akun" berarti toko, bukan orang. Isi rahasia (PIN/pola, password) tidak pernah dicatat.</p>
         </div>
     </header>

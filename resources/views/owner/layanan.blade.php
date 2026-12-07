@@ -26,8 +26,6 @@
 
     <header class="owner-head">
         <div>
-            <span class="owner-kicker">SEMUA CABANG · BACA SAJA</span>
-            <h2>Laporan Service</h2>
             <p>Pesanan servis tiap toko. Pilih toko untuk melihat daftar pesanan dan pesanan yang macet.</p>
         </div>
     </header>

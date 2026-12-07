@@ -12,8 +12,6 @@
 
     <header class="owner-head daily-head">
         <div>
-            <span class="owner-kicker">Lonceng</span>
-            <h2>Notifikasi</h2>
             <p>Laporan tutup toko dari semua cabang.</p>
         </div>
         @if ($moreUnread > 0)
