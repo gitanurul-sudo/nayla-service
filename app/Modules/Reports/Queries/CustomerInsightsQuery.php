@@ -62,6 +62,7 @@ final class CustomerInsightsQuery implements CustomerInsights
             $result[$id] = [
                 'device' => $last ? trim($last->device_brand.' '.$last->device_model) : null,
                 'status' => $last?->service_status->label(),
+                'status_tone' => $last?->service_status->tone(),
                 'net_paid' => (int) $orders->where('customer_id', $id)->sum(fn (Order $o) => $billing[(int) $o->getKey()]['net'] ?? 0),
             ];
         }

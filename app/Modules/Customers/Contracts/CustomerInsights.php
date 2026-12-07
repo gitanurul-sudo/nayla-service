@@ -22,7 +22,7 @@ interface CustomerInsights
 
     /**
      * @param  list<int>  $customerIds
-     * @return array<int, array{device: ?string, status: ?string, net_paid: int}>
+     * @return array<int, array{device: ?string, status: ?string, status_tone: ?string, net_paid: int}>
      */
     public function summaries(array $customerIds): array;
 }

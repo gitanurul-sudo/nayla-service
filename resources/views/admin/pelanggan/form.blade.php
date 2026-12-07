@@ -6,17 +6,18 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ $editing ? route('admin.pelanggan.show', $customer) : route('admin.pelanggan') }}" class="customer-back">
-            ← Kembali
-        </a>
-        <p class="eyebrow">{{ $editing ? 'EDIT DATA' : 'PELANGGAN BARU' }}</p>
-        <h2>{{ $editing ? 'Edit Pelanggan' : 'Tambah Pelanggan' }}</h2>
-        <p class="customers-description">
-            Hanya nomor HP/seluler Indonesia berawalan 08, 62, atau +62 (contoh 0812 3456 7890); nomor
-            telepon tetap dan nomor luar negeri tidak diterima. Nomor boleh sama dengan pelanggan lain
-            (misalnya anggota keluarga), tetapi perlu dikonfirmasi.
-        </p>
+    <div class="page-narrow">
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ $editing ? route('admin.pelanggan.show', $customer) : route('admin.pelanggan') }}" class="customer-back">← Kembali</a>
+            <div class="detail-title"><h2>{{ $editing ? $customer->name : 'Pelanggan Baru' }}</h2></div>
+            <p>
+                Hanya nomor HP/seluler Indonesia berawalan 08, 62, atau +62 (contoh 0812 3456 7890); nomor
+                telepon tetap dan nomor luar negeri tidak diterima. Nomor boleh sama dengan pelanggan lain
+                (misalnya anggota keluarga), tetapi perlu dikonfirmasi.
+            </p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">
@@ -93,5 +94,7 @@
             </div>
         </form>
     </section>
+
+    </div>{{-- /page-narrow --}}
 
 @endsection
