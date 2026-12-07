@@ -1812,3 +1812,22 @@
     .owner-kpi.is-primary strong { font-size: 26px; }
     .owner-kpi small { font-size: 11.5px; }
 }
+
+/* Laporan Harian: kartu total senada Ringkasan; isi kartu toko dua kolom bila lebar */
+.daily-total > div { padding: 16px 18px; border-radius: 16px; }
+.daily-total dt {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+}
+.daily-total dt svg { width: 14px; height: 14px; color: var(--accent); }
+.daily-total dd { margin-top: 10px; font-family: 'Manrope', sans-serif; font-size: 24px; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.daily-total .is-primary { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.daily-total .is-primary dd { color: var(--accent); }
+.daily-nav .customer-btn, .daily-nav input[type="date"] { height: 40px; }
+.daily-nav .customer-btn { padding: 0 14px; }
+.daily-card { container-type: inline-size; }
+.daily-body { display: grid; gap: 16px; }
+@container (min-width: 720px) {
+    .daily-body { grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .daily-body .bc-stats { grid-template-columns: 1fr; }
+}

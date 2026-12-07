@@ -38,10 +38,10 @@
     </header>
 
     <dl class="daily-total">
-        <div><dt>Pesanan masuk</dt><dd>{{ $totalReceived }}</dd></div>
-        <div><dt>Selesai</dt><dd>{{ $totalCompleted }}</dd></div>
-        <div><dt>Uang masuk bersih</dt><dd>{{ $rp((int) $totalIncome) }}</dd></div>
-        <div><dt>Toko ditutup</dt><dd>{{ $stores->where('state', 'ditutup')->count() }} / {{ $stores->count() }}</dd></div>
+        <div><dt><i data-lucide="smartphone"></i> Pesanan masuk</dt><dd>{{ $totalReceived }}</dd></div>
+        <div><dt><i data-lucide="circle-check"></i> Selesai</dt><dd>{{ $totalCompleted }}</dd></div>
+        <div class="is-primary"><dt><i data-lucide="wallet"></i> Uang masuk bersih</dt><dd>{{ $rp((int) $totalIncome) }}</dd></div>
+        <div><dt><i data-lucide="store"></i> Toko ditutup</dt><dd>{{ $stores->where('state', 'ditutup')->count() }} / {{ $stores->count() }}</dd></div>
     </dl>
 
     <div class="branch-grid daily-grid">
@@ -79,6 +79,7 @@
                     <p class="daily-meta">Belum ditutup. Tunai sejauh ini {{ $rp($f['expected_cash']) }}.</p>
                 @endif
 
+                <div class="daily-body">
                 <dl class="bc-stats">
                     <div><dt>Masuk</dt><dd>{{ $f['received'] }}</dd></div>
                     <div><dt>Selesai</dt><dd>{{ $f['completed'] }}</dd></div>
@@ -92,9 +93,10 @@
                             <tr><th scope="row">{{ $label }}</th><td>{{ $rp($f['payments'][$key]['in']) }}</td><td class="daily-refund">@if ($f['payments'][$key]['refund'] > 0) −{{ $rp($f['payments'][$key]['refund']) }} @endif</td></tr>
                         @endforeach
                         <tr><th scope="row">Modal sparepart</th><td>{{ $rp($f['parts_cost']) }}</td><td></td></tr>
-                        <tr><th scope="row">Pembelian ({{ $f['purchases'] }})</th><td>{{ $rp($f['purchase_total']) }}</td><td></td></tr>
+                        <tr><th scope="row">Stok masuk ({{ $f['purchases'] }})</th><td>{{ $rp($f['purchase_total']) }}</td><td></td></tr>
                     </tbody>
                 </table>
+                </div>
             </article>
         @endforeach
     </div>
