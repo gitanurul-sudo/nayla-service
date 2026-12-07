@@ -60,8 +60,32 @@ class SparePartVariantTest extends TestCase
         $this->create('LCD iPhone 11', 'GX Hard OLED')->assertSessionHasErrors('full_name');
         $this->create('LCD iPhone 11 · GX', null)->assertSessionHasErrors('name');
 
-        // Pencarian katalog menemukan merek.
-        $this->get(route('admin.sparepart', ['q' => 'OLED']))->assertOk()->assertSee('LCD iPhone 11 · GX Hard OLED');
+        // Pencarian katalog menemukan merek; katalog menampilkan merek di kolom Kualitas sendiri.
+        $this->get(route('admin.sparepart', ['q' => 'OLED']))->assertOk()
+            ->assertSee('<span class="variant-tag">GX Hard OLED</span>', false)
+            ->assertDontSee('LCD iPhone 11 · Original');
+    }
+
+    public function test_catalog_search_matches_every_word_across_name_models_and_aliases(): void
+    {
+        $battery = (int) SparePartCategory::query()->where('name', 'Baterai')->value('id');
+        $lcdY = SparePart::query()->create(['spare_part_category_id' => $this->lcd, 'name' => 'LCD Y20/Y21/Y22 · MEETOO', 'variant' => 'MEETOO', 'min_stock' => 0]);
+        $batt = SparePart::query()->create(['spare_part_category_id' => $battery, 'name' => 'BATT BN-55', 'min_stock' => 0]);
+        $other = SparePart::query()->create(['spare_part_category_id' => $this->lcd, 'name' => 'LCD SM A022', 'min_stock' => 0]);
+        $model = \App\Modules\Inventory\Models\DeviceModel::query()->create(['brand' => 'Xiaomi', 'name' => 'Redmi Note 9S']);
+        $batt->deviceModels()->attach($model);
+
+        // Kata tidak harus berurutan: "lcd y21" menemukan "LCD Y20/Y21/…".
+        $this->get(route('admin.sparepart', ['q' => 'lcd y21']))->assertOk()
+            ->assertSee('LCD Y20/<wbr>Y21/<wbr>Y22', false)->assertDontSee('LCD SM A022');
+
+        // Model HP yang terhubung ikut dicari; "batre" juga mencari singkatan "batt".
+        $this->get(route('admin.sparepart', ['q' => 'batre note 9s']))->assertOk()
+            ->assertSee('BATT BN-55')->assertDontSee('LCD Y20');
+
+        // "samsung" mencari singkatan "sm".
+        $this->get(route('admin.sparepart', ['q' => 'lcd samsung']))->assertOk()
+            ->assertSee('LCD SM A022')->assertDontSee('LCD Y20');
     }
 
     public function test_button_category_is_split_into_outer_and_inner(): void

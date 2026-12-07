@@ -699,3 +699,14 @@ summary.field-label { display: list-item; cursor: pointer; }
 .history-table tbody th,
 .history-table tfoot th { font-size: 13.5px; letter-spacing: 0; text-transform: none; }
 #per-kategori { margin-bottom: 18px; }
+
+/* Katalog sparepart: nama panjang turun baris di "/", tabel muat satu layar */
+.catalog-table { table-layout: auto; width: 100%; }
+.catalog-table .col-part { min-width: 260px; max-width: 520px; }
+.catalog-table td.col-part .cell-link { overflow-wrap: anywhere; line-height: 1.45; }
+.catalog-table td { white-space: normal; }
+.catalog-table td.nowrap { white-space: nowrap; }
+.variant-tag {
+    display: inline-block; padding: 3px 8px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap;
+}

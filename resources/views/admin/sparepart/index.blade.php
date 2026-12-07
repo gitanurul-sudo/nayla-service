@@ -17,7 +17,7 @@
             <form method="GET" action="{{ $ws->route('sparepart') }}" class="table-toolbar-form toolbar-grow" role="search">
                 <div class="toolbar-search">
                     <i data-lucide="search" aria-hidden="true"></i>
-                    <input type="search" id="q" name="q" value="{{ $keyword }}" maxlength="100" placeholder="Cari nama atau kode" aria-label="Cari sparepart">
+                    <input type="search" id="q" name="q" value="{{ $keyword }}" maxlength="100" placeholder="Cari nama, kualitas, atau model HP" aria-label="Cari sparepart">
                 </div>
                 <select id="kategori" name="kategori" class="toolbar-select" aria-label="Kategori">
                     <option value="">Semua kategori</option>
@@ -45,10 +45,11 @@
             <div class="customers-empty"><p>{{ $keyword !== '' || $categoryId || $deviceModelId || $onlyLow ? 'Tidak ada sparepart yang cocok.' : 'Katalog masih kosong. Tambah sparepart pertama.' }}</p></div>
         @else
             <div class="history-table-wrap" style="padding:0 16px">
-                <table class="history-table">
+                <table class="history-table catalog-table">
                     <thead>
                         <tr>
-                            <th scope="col">Sparepart</th>
+                            <th scope="col" class="col-part">Sparepart</th>
+                            <th scope="col">Kualitas</th>
                             <th scope="col">Kategori</th>
                             <th scope="col">Model HP</th>
                             <th scope="col" class="num">Stok cabang ini</th>
@@ -59,14 +60,18 @@
                         @foreach ($parts as $part)
                             @php($mine = $part->branchBalance?->available ?? 0)
                             <tr>
-                                <td>
-                                    <a class="cell-link" href="{{ $ws->route('sparepart.show', $part) }}">{{ $part->name }}</a>
+                                <td class="col-part">
+                                    <a class="cell-link" href="{{ $ws->route('sparepart.show', $part) }}" title="{{ $part->name }}">{!! str_replace('/', '/<wbr>', e($part->baseName())) !!}</a>
                                     @unless ($part->is_active) <span class="pill pill-neutral">Nonaktif</span> @endunless
                                     @if ($part->sku)<span class="cell-sub">{{ $part->sku }}</span>@endif
                                 </td>
-                                <td>{{ $part->category->name }}</td>
-                                <td class="muted">{{ $part->deviceModels->map->label()->join(', ') ?: '—' }}</td>
-                                <td class="num">
+                                <td>@if ($part->variant)<span class="variant-tag">{{ $part->variant }}</span>@else<span class="muted">—</span>@endif</td>
+                                <td class="nowrap">{{ $part->category->name }}</td>
+                                @php($models = $part->deviceModels->map->label())
+                                <td class="muted" @if ($models->count() > 3) title="{{ $models->join(', ') }}" @endif>
+                                    {{ $models->take(3)->join(', ') ?: '—' }}@if ($models->count() > 3) <span class="cell-sub">+{{ $models->count() - 3 }} model lain</span>@endif
+                                </td>
+                                <td class="num nowrap">
                                     <strong>{{ $mine }}</strong> pcs
                                     @if ($mine === 0)<span class="cell-sub"><span class="pill pill-danger">Habis</span></span>
                                     @elseif ($mine <= $part->min_stock)<span class="cell-sub"><span class="pill pill-warning">Menipis · min {{ $part->min_stock }}</span></span>
