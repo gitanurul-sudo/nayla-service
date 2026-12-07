@@ -51,9 +51,10 @@
     <div class="customer-alert" role="alert">{{ $errors->first() }}</div>
 @endif
 
-<section class="customers-card customer-detail-card">
+<section class="customers-card customer-form-card">
+    <p class="field-label">RINGKASAN</p>
     <dl class="customer-detail">
-        <div><dt>Status diagnosis</dt><dd><strong data-diagnosis-status>{{ $status->label() }}</strong></dd></div>
+        <div><dt>Status diagnosis</dt><dd><strong class="pill pill-{{ $status->tone() }}" data-diagnosis-status>{{ $status->label() }}</strong></dd></div>
         <div><dt>Status pesanan</dt><dd>{{ $order->service_status->label() }}</dd></div>
         <div><dt>Perangkat</dt><dd>{{ $order->device_brand }} {{ $order->device_model }}</dd></div>
         <div class="wide"><dt>Keluhan</dt><dd>{{ $order->complaint }}</dd></div>
@@ -111,7 +112,7 @@
             </div>
 
             <p class="field-label" style="margin-top:16px">KEBUTUHAN SPAREPART (opsional, stok tidak dipotong)</p>
-            <table class="history-table" id="partRows">
+            <table class="history-table part-rows" id="partRows">
                 <thead><tr><th>Dari katalog</th><th>atau nama manual (belum ada di katalog)</th><th>Jumlah</th></tr></thead>
                 <tbody>
                     @foreach ($rows as $i => $row)
@@ -197,6 +198,8 @@
                     </a>
                 @endforeach
             </div>
+        @else
+            <p class="customers-description">Belum ada foto diagnosis.</p>
         @endif
         @if ($editable && $photos->count() < AdditionalPhotoService::MAX_DIAGNOSIS_PHOTOS)
             <form method="POST" action="{{ route($prefix.'.foto', $order) }}" enctype="multipart/form-data" class="lookup-form" style="margin-top:12px">
@@ -216,8 +219,8 @@
     <section class="customers-card customer-form-card">
         <p class="field-label">RIWAYAT VERSI</p>
         @foreach ($versions as $version)
-            <details @if ($loop->first) open @endif style="margin-bottom:8px">
-                <summary>Versi {{ $version->version_number }} · {{ $version->source === 'admin' ? 'Admin' : 'Teknisi' }} ({{ $version->editor->name }}) · {{ $fmt($version->updated_at) }} WIB</summary>
+            <details class="version-item" @if ($loop->first) open @endif>
+                <summary><strong>Versi {{ $version->version_number }}</strong> · {{ $version->source === 'admin' ? 'Admin' : 'Teknisi' }} ({{ $version->editor->name }}) <span class="muted">· {{ $fmt($version->updated_at) }} WIB</span></summary>
                 @include('diagnosis._content', ['version' => $version])
             </details>
         @endforeach

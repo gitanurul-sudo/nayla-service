@@ -27,6 +27,18 @@ enum DiagnosisStatus: string
         };
     }
 
+    /** Nada warna pill (kelas CSS pill-{tone}). */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::BelumDimulai => 'neutral',
+            self::SedangDiagnosis, self::DraftTersimpan => 'info',
+            self::MenungguReview => 'warning',
+            self::PerluRevisi => 'danger',
+            self::Disetujui => 'success',
+        };
+    }
+
     /** Fase draft bersama: Teknisi & Admin boleh mengisi/menyimpan. */
     public function isEditableDraft(): bool
     {

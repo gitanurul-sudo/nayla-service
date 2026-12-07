@@ -601,3 +601,38 @@ summary.field-label { display: list-item; cursor: pointer; }
 }
 
 .shared-phone-confirm { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--text-2); font-size: 13px; }
+
+.history-table td.cell-action { width: 1%; text-align: right; white-space: nowrap; }
+
+/* Diagnosis: baris sparepart & riwayat versi */
+.part-rows td { padding: 8px 6px; vertical-align: top; }
+.part-rows select,
+.part-rows input {
+    width: 100% !important;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background-color: var(--sidebar);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+}
+.part-rows td:last-child { width: 96px; }
+.part-rows select:focus,
+.part-rows input:focus { outline: none; border-color: var(--accent); }
+
+.version-item {
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+.version-item > summary {
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 13.5px;
+    cursor: pointer;
+}
+.version-item[open] > summary { border-bottom: 1px solid var(--border); }
+.version-item > :not(summary) { padding: 16px; }
