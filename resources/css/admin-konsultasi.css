@@ -117,12 +117,15 @@
 
 /* LAYOUT TABEL DAN DETAIL */
 
+/* Kolom sama dengan kartu angka: daftar = 2 kartu, detail = 1 kartu */
 .consult-workspace {
     display: grid;
-    grid-template-columns: minmax(0, 2.1fr) minmax(320px, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
     align-items: stretch;
 }
+
+.consult-workspace > .consult-list { grid-column: span 2; }
 
 .consult-panel {
     min-width: 0;
@@ -547,9 +550,6 @@
         padding: 35px 28px 60px;
     }
 
-    .consult-workspace {
-        grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
-    }
 
     .consult-filters {
         flex-wrap: wrap;
@@ -564,6 +564,8 @@
     .consult-workspace {
         grid-template-columns: 1fr;
     }
+
+    .consult-workspace > .consult-list { grid-column: auto; }
 
     .consult-detail {
         align-self: stretch;
