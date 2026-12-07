@@ -29,6 +29,20 @@ enum ServiceStatus: string
         };
     }
 
+    /** Label pendek untuk chip filter (label lengkap jadi tooltip). */
+    public function shortLabel(): string
+    {
+        return match ($this) {
+            self::BaruDicatat => 'Baru',
+            self::DalamPemeriksaan => 'Pemeriksaan',
+            self::MenungguPersetujuan => 'Menunggu',
+            self::DalamPerbaikan => 'Perbaikan',
+            self::SiapDiambil => 'Siap Diambil',
+            self::Selesai => 'Selesai',
+            self::Dibatalkan => 'Batal',
+        };
+    }
+
     /** Nada warna pill di UI staf (kelas CSS pill-{tone}). */
     public function tone(): string
     {

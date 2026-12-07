@@ -23,16 +23,19 @@
 
 @section('content')
 
-    <section class="customers-heading customers-heading-row">
+    <section class="detail-head">
         <div>
             <a href="{{ route('admin.pesanan') }}" class="customer-back">← Daftar Pesanan</a>
-            <p class="eyebrow">NOMOR NOTA</p>
-            <h2>{{ $order->order_number }}</h2>
-            <p class="customers-description">
-                Data penerimaan terkunci. Perubahan hanya lewat koreksi beralasan dan tercatat di riwayat.
-            </p>
+            <div class="detail-title">
+                <h2>{{ $order->order_number }}</h2>
+                <span class="pill pill-{{ $order->service_status->tone() }}">{{ $order->service_status->label() }}</span>
+                @if ($order->priority === \App\Modules\Orders\Enums\Priority::Tinggi)
+                    <span class="pill pill-danger">Prioritas {{ $order->priority->label() }}</span>
+                @endif
+            </div>
+            <p>Data penerimaan terkunci. Perubahan hanya lewat koreksi beralasan dan tercatat di riwayat.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="detail-actions">
             <a href="{{ route('admin.diagnosis.show', $order) }}" class="customer-btn">
                 <i data-lucide="stethoscope"></i>
                 <span>Diagnosis</span>
@@ -48,9 +51,12 @@
         <div class="customer-alert" role="alert">{{ $errors->first() }}</div>
     @endif
 
-    <section class="customers-card customer-detail-card">
+    <div class="detail-layout">
+    <div class="detail-main">
+
+    <section class="customers-card customer-form-card">
+        <p class="field-label">DATA PENERIMAAN</p>
         <dl class="customer-detail">
-            <div><dt>Status</dt><dd>{{ $order->service_status->label() }}</dd></div>
             <div><dt>Prioritas</dt><dd>{{ $order->priority->label() }}</dd></div>
             <div>
                 <dt>Pelanggan</dt>
@@ -96,6 +102,110 @@
         </dl>
     </section>
 
+    {{-- Slice 5B: perbaikan & sparepart (Repairs) + pembelian khusus nota (Purchases), lewat view composer. --}}
+    @include('repairs.admin-panel')
+    @include('purchases.order-purchases')
+
+    {{-- Slice 6: pembayaran & serah terima (modul Payments, view composer). --}}
+    @include('payments.admin-panel')
+
+    {{-- Slice 7B: garansi & klaim (modul Warranties, view composer). --}}
+    @include('warranties.order-panel')
+
+
+    {{-- FOTO: awal vs tambahan dibedakan (D2, G14, AC-49) --}}
+    <section class="customers-card customer-form-card">
+        <p class="field-label">FOTO PENERIMAAN ({{ $order->photos->count() }}/{{ \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS }})</p>
+        <div class="photo-grid">
+            @foreach ($order->photos as $photo)
+                <figure class="photo-item">
+                    <a href="{{ route('admin.pesanan.foto', [$order, $photo]) }}" target="_blank" rel="noopener">
+                        <img src="{{ route('admin.pesanan.foto', [$order, $photo]) }}" alt="Foto {{ $photo->is_initial ? 'awal' : 'tambahan' }} {{ $loop->iteration }}" loading="lazy">
+                    </a>
+                    <figcaption>
+                        <span @class(['photo-badge', 'is-initial' => $photo->is_initial])>{{ $photo->is_initial ? 'Foto awal' : 'Foto tambahan' }}</span>
+                        <small>{{ $fmt($photo->created_at) }} · {{ $photo->uploader->name }}</small>
+                    </figcaption>
+                </figure>
+            @endforeach
+        </div>
+
+        @if ($order->photos->count() < \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS)
+            <form method="POST" action="{{ route('admin.pesanan.foto.store', $order) }}" enctype="multipart/form-data" class="lookup-form" style="margin-top:16px">
+                @csrf
+                <div class="form-field">
+                    <label for="photos">Tambah foto (maks 5 sekali unggah, JPG/PNG ≤ 5 MB)</label>
+                    <input type="file" id="photos" name="photos[]" accept="image/jpeg,image/png" multiple required>
+                    @error('photos') <p class="field-error">{{ $message }}</p> @enderror
+                    @foreach ($errors->get('photos.*') as $messages)
+                        <p class="field-error">{{ $messages[0] }}</p>
+                    @endforeach
+                </div>
+                <button type="submit" class="customer-btn">Unggah Foto Tambahan</button>
+            </form>
+        @endif
+    </section>
+
+    {{-- RIWAYAT: status, prioritas, koreksi (tanpa audit keamanan, tanpa nilai akses) --}}
+    <section class="customers-card customer-form-card">
+        <p class="field-label">RIWAYAT STATUS</p>
+        <table class="history-table">
+            <thead><tr><th>Waktu</th><th>Perubahan</th><th>Oleh</th><th>Catatan</th></tr></thead>
+            <tbody>
+                @foreach ($order->statusHistories as $history)
+                    <tr>
+                        <td>{{ $fmt($history->created_at) }}</td>
+                        <td>{{ $history->from_status?->label() ?? 'Dibuat' }} → {{ $history->to_status->label() }}</td>
+                        <td>{{ $history->changer->name }}</td>
+                        <td>{{ $history->note ?? '—' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        @if ($order->priorityChanges->isNotEmpty())
+            <p class="field-label" style="margin-top:20px">RIWAYAT PRIORITAS</p>
+            <table class="history-table">
+                <thead><tr><th>Waktu</th><th>Perubahan</th><th>Oleh</th></tr></thead>
+                <tbody>
+                    @foreach ($order->priorityChanges as $change)
+                        <tr>
+                            <td>{{ $fmt($change->created_at) }}</td>
+                            <td>{{ $change->from_priority->label() }} → {{ $change->to_priority->label() }}</td>
+                            <td>{{ $change->changer->name }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+
+        <p class="field-label" style="margin-top:20px">RIWAYAT KOREKSI</p>
+        @if ($order->corrections->isEmpty())
+            <p class="customers-description">Belum ada koreksi.</p>
+        @else
+            <div class="history-table-wrap">
+                <table class="history-table">
+                    <thead><tr><th>Waktu</th><th>Field</th><th>Sebelum</th><th>Sesudah</th><th>Alasan</th><th>Oleh</th></tr></thead>
+                    <tbody>
+                        @foreach ($order->corrections as $correction)
+                            <tr>
+                                <td>{{ $fmt($correction->created_at) }}</td>
+                                <td>{{ $fieldLabels[$correction->field] ?? $correction->field }}</td>
+                                <td>{{ $showValue($correction->field, $correction->old_value) }}</td>
+                                <td>{{ $showValue($correction->field, $correction->new_value) }}</td>
+                                <td>{{ $correction->reason }}</td>
+                                <td>{{ $correction->corrector->name }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
+    </div>{{-- /detail-main --}}
+
+    <aside class="detail-side">
     {{-- AKSI ADMIN (3.2.6): penugasan, status, prioritas --}}
     <section class="customers-card customer-form-card">
         <p class="field-label">PENUGASAN & STATUS</p>
@@ -193,108 +303,10 @@
         @endif
     </section>
 
-    {{-- Slice 5B: perbaikan & sparepart (Repairs) + pembelian khusus nota (Purchases), lewat view composer. --}}
-    @include('repairs.admin-panel')
-    @include('purchases.order-purchases')
-
-    {{-- Slice 6: pembayaran & serah terima (modul Payments, view composer). --}}
-    @include('payments.admin-panel')
-
-    {{-- Slice 7B: garansi & klaim (modul Warranties, view composer). --}}
-    @include('warranties.order-panel')
-
     {{-- Slice 4: update untuk pelanggan; data dari modul Tracking lewat view composer. --}}
     @include('tracking.admin-publications')
-
-    {{-- FOTO: awal vs tambahan dibedakan (D2, G14, AC-49) --}}
-    <section class="customers-card customer-form-card">
-        <p class="field-label">FOTO PENERIMAAN ({{ $order->photos->count() }}/{{ \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS }})</p>
-        <div class="photo-grid">
-            @foreach ($order->photos as $photo)
-                <figure class="photo-item">
-                    <a href="{{ route('admin.pesanan.foto', [$order, $photo]) }}" target="_blank" rel="noopener">
-                        <img src="{{ route('admin.pesanan.foto', [$order, $photo]) }}" alt="Foto {{ $photo->is_initial ? 'awal' : 'tambahan' }} {{ $loop->iteration }}" loading="lazy">
-                    </a>
-                    <figcaption>
-                        <span @class(['photo-badge', 'is-initial' => $photo->is_initial])>{{ $photo->is_initial ? 'Foto awal' : 'Foto tambahan' }}</span>
-                        <small>{{ $fmt($photo->created_at) }} · {{ $photo->uploader->name }}</small>
-                    </figcaption>
-                </figure>
-            @endforeach
-        </div>
-
-        @if ($order->photos->count() < \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS)
-            <form method="POST" action="{{ route('admin.pesanan.foto.store', $order) }}" enctype="multipart/form-data" class="lookup-form" style="margin-top:16px">
-                @csrf
-                <div class="form-field">
-                    <label for="photos">Tambah foto (maks 5 sekali unggah, JPG/PNG ≤ 5 MB)</label>
-                    <input type="file" id="photos" name="photos[]" accept="image/jpeg,image/png" multiple required>
-                    @error('photos') <p class="field-error">{{ $message }}</p> @enderror
-                    @foreach ($errors->get('photos.*') as $messages)
-                        <p class="field-error">{{ $messages[0] }}</p>
-                    @endforeach
-                </div>
-                <button type="submit" class="customer-btn">Unggah Foto Tambahan</button>
-            </form>
-        @endif
-    </section>
-
-    {{-- RIWAYAT: status, prioritas, koreksi (tanpa audit keamanan, tanpa nilai akses) --}}
-    <section class="customers-card customer-form-card">
-        <p class="field-label">RIWAYAT STATUS</p>
-        <table class="history-table">
-            <thead><tr><th>Waktu</th><th>Perubahan</th><th>Oleh</th><th>Catatan</th></tr></thead>
-            <tbody>
-                @foreach ($order->statusHistories as $history)
-                    <tr>
-                        <td>{{ $fmt($history->created_at) }}</td>
-                        <td>{{ $history->from_status?->label() ?? 'Dibuat' }} → {{ $history->to_status->label() }}</td>
-                        <td>{{ $history->changer->name }}</td>
-                        <td>{{ $history->note ?? '—' }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-
-        @if ($order->priorityChanges->isNotEmpty())
-            <p class="field-label" style="margin-top:20px">RIWAYAT PRIORITAS</p>
-            <table class="history-table">
-                <thead><tr><th>Waktu</th><th>Perubahan</th><th>Oleh</th></tr></thead>
-                <tbody>
-                    @foreach ($order->priorityChanges as $change)
-                        <tr>
-                            <td>{{ $fmt($change->created_at) }}</td>
-                            <td>{{ $change->from_priority->label() }} → {{ $change->to_priority->label() }}</td>
-                            <td>{{ $change->changer->name }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        @endif
-
-        <p class="field-label" style="margin-top:20px">RIWAYAT KOREKSI</p>
-        @if ($order->corrections->isEmpty())
-            <p class="customers-description">Belum ada koreksi.</p>
-        @else
-            <div class="history-table-wrap">
-                <table class="history-table">
-                    <thead><tr><th>Waktu</th><th>Field</th><th>Sebelum</th><th>Sesudah</th><th>Alasan</th><th>Oleh</th></tr></thead>
-                    <tbody>
-                        @foreach ($order->corrections as $correction)
-                            <tr>
-                                <td>{{ $fmt($correction->created_at) }}</td>
-                                <td>{{ $fieldLabels[$correction->field] ?? $correction->field }}</td>
-                                <td>{{ $showValue($correction->field, $correction->old_value) }}</td>
-                                <td>{{ $showValue($correction->field, $correction->new_value) }}</td>
-                                <td>{{ $correction->reason }}</td>
-                                <td>{{ $correction->corrector->name }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </section>
+    </aside>
+    </div>{{-- /detail-layout --}}
 
 @endsection
 

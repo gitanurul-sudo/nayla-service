@@ -265,3 +265,339 @@ html[data-theme="light"] .period-bar {
 
 .sidebar .sidebar-nav { gap: 4px; }
 .sidebar .sidebar-footer { flex: none; }
+
+/* Chip filter status di atas daftar */
+.status-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.status-chips::-webkit-scrollbar { display: none; }
+.status-chip { flex: none; }
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color .15s, background .15s, color .15s;
+}
+
+.status-chip:hover { border-color: var(--border-strong); color: var(--text); }
+
+.status-chip.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+}
+
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--subtle); }
+.status-chip.tone-info .chip-dot { background: var(--info); }
+.status-chip.tone-warning .chip-dot { background: var(--warning); }
+.status-chip.tone-accent .chip-dot { background: var(--accent); }
+.status-chip.tone-purple .chip-dot { background: var(--purple); }
+.status-chip.tone-success .chip-dot { background: var(--success); }
+.status-chip.tone-danger .chip-dot { background: var(--danger); }
+
+.chip-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.status-chip.is-active .chip-count { background: var(--accent); color: var(--on-accent); }
+
+/* Toolbar yang mengisi lebar kartu */
+.table-toolbar-form.toolbar-grow { flex: 1; }
+.table-toolbar-form.toolbar-grow .toolbar-search { flex: 1; min-width: 220px; }
+
+.toolbar-reset {
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.toolbar-reset:hover { color: var(--accent); }
+
+.muted { color: var(--muted); }
+
+/* Panel form: label pertama jadi header kartu, label lain jadi sub-judul */
+.customer-form-card .field-label {
+    display: block;
+    margin: 20px 0 10px;
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+
+.customer-form-card > .field-label:first-child {
+    margin: -26px -26px 20px;
+    padding: 16px 26px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12.5px;
+    letter-spacing: .07em;
+}
+
+.customer-form-card > .field-label:first-child + .customers-description { margin-top: -4px; }
+
+@media (max-width: 640px) {
+    .customer-form-card > .field-label:first-child { margin: -18px -18px 16px; padding: 14px 18px; }
+}
+
+/* Halaman detail: kolom utama + kolom aksi */
+.detail-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.detail-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 2px 0 6px;
+}
+
+.detail-title h2 {
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+}
+
+.detail-head .customer-back { margin-bottom: 8px; }
+.detail-head p { color: var(--muted); font-size: 13px; }
+
+.detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 18px;
+    align-items: start;
+}
+
+.detail-main,
+.detail-side { min-width: 0; }
+
+.detail-side .form-grid { grid-template-columns: 1fr; gap: 14px; }
+.detail-side .lookup-form .form-field { flex-basis: 100%; }
+
+@media (max-width: 1180px) {
+    .detail-layout { grid-template-columns: 1fr; }
+}
+
+/* Daftar detail ringkas: label kiri kecil, nilai di bawahnya */
+.customer-detail { gap: 18px 28px; }
+.customer-detail dt { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Kolom aksi: pilihan + tombol sebaris */
+.detail-side .lookup-form { flex-wrap: nowrap; align-items: flex-end; }
+.detail-side .lookup-form .form-field { flex: 1 1 auto; min-width: 0; }
+.detail-side .lookup-form > .customer-btn { flex: none; height: 44px; }
+
+/* Ringkasan <details> bergaya sub-judul tetap menampilkan panah */
+summary.field-label { display: list-item; cursor: pointer; }
+
+/* ==========================================
+   KONTROL FORM BAWAAN BROWSER → IKUT TEMA
+========================================== */
+
+/* Dropdown: tanpa panah bawaan, panah sendiri, daftar pilihan ikut warna tema */
+.main-area select:not([multiple]) {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 34px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f8b86' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+}
+
+.main-area select option,
+.main-area select optgroup {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.main-area select:focus-visible { outline: none; border-color: var(--accent); }
+
+/* Toolbar: cari, dropdown, tombol sama tinggi */
+.toolbar-search,
+.toolbar-select,
+.period-apply { height: 38px; }
+
+.toolbar-search,
+.toolbar-select {
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.toolbar-select {
+    min-width: 170px;
+    padding-left: 12px;
+    color: var(--text);
+    transition: border-color .15s;
+}
+
+.toolbar-select:hover { border-color: var(--border-strong); }
+
+/* Input file: tombol "Pilih file" bergaya tombol aplikasi */
+.main-area input[type="file"] {
+    padding: 8px !important;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.main-area input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: 600 13px 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+}
+
+.main-area input[type="file"]::file-selector-button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Checkbox & radio memakai warna aksen */
+.main-area input[type="checkbox"],
+.main-area input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* Angka: tanpa panah naik-turun */
+.main-area input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.main-area input[type="number"]::-webkit-inner-spin-button,
+.main-area input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Placeholder */
+.main-area ::placeholder { color: var(--subtle); opacity: 1; }
+
+/* ==========================================
+   FORM PANJANG
+========================================== */
+
+/* Halaman form: satu kolom selebar nyaman dibaca */
+.page-narrow { max-width: 980px; }
+.page-narrow .customer-form { max-width: none; }
+
+/* Langkah bernomor */
+.intake-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.intake-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.intake-steps li span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.intake-steps li.is-current { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.intake-steps li.is-current span { background: var(--accent); color: var(--on-accent); }
+.intake-steps li.is-done span { background: var(--success-soft); color: var(--success); }
+
+/* Grid field: jarak baris & kolom sama */
+.main-area .form-grid { gap: 18px; }
+
+/* Judul bagian di dalam form: garis pemisah, bukan teks emas melayang */
+.main-area .form-section-title {
+    margin: 26px 0 14px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+}
+
+.customer-form > .form-section-title:first-of-type,
+.customer-form > input[type="hidden"] + .form-section-title { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.customer-form { gap: 0; }
+.customer-form > .form-grid,
+.customer-form > .form-field { margin-bottom: 4px; }
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+/* Peringatan nomor dipakai profil lain */
+.shared-phone-warning {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+    border-radius: 10px;
+    background: var(--danger-soft);
+}
+
+.shared-phone-confirm { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--text-2); font-size: 13px; }

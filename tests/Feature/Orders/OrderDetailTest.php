@@ -68,7 +68,7 @@ class OrderDetailTest extends TestCase
 
         $this->get(route('admin.pesanan'))
             ->assertOk()->assertSee($mine->order_number)->assertDontSee($other->order_number)
-            ->assertSee('2 pesanan tercatat');
+            ->assertSeeText('2 pesanan tercatat');
 
         $this->get(route('admin.pesanan', ['q' => 'redmi']))->assertSee('Redmi Note 12')->assertDontSee('iPhone 11');
         $this->get(route('admin.pesanan', ['status' => 'dibatalkan']))->assertSee('iPhone 11')->assertDontSee('Redmi Note 12');

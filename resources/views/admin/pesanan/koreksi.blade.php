@@ -5,14 +5,17 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ route('admin.pesanan.show', $order) }}" class="customer-back">← Detail Pesanan</a>
-        <p class="eyebrow">KOREKSI · {{ $order->order_number }}</p>
-        <h2>Koreksi Data Penerimaan</h2>
-        <p class="customers-description">
-            Hanya data perangkat dan kontak alternatif. Nomor nota, pelanggan, foto awal, PIN, status, dan
-            prioritas tidak bisa dikoreksi di sini. Nilai lama tetap tersimpan di riwayat koreksi.
-        </p>
+    <div class="page-narrow">
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ route('admin.pesanan.show', $order) }}" class="customer-back">← Detail Pesanan</a>
+            <div class="detail-title"><h2>{{ $order->order_number }}</h2></div>
+            <p>
+                Hanya data perangkat dan kontak alternatif. Nomor nota, pelanggan, foto awal, PIN, status, dan
+                prioritas tidak bisa dikoreksi di sini. Nilai lama tetap tersimpan di riwayat koreksi.
+            </p>
+        </div>
     </section>
 
     <section class="customers-card customer-form-card">
@@ -94,5 +97,7 @@
             </div>
         </form>
     </section>
+
+    </div>{{-- /page-narrow --}}
 
 @endsection

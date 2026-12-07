@@ -5,15 +5,17 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <a href="{{ route('admin.pesanan') }}" class="customer-back">← Daftar Pesanan</a>
-        <p class="eyebrow">PENERIMAAN PERANGKAT</p>
-        <h2>Terima Pesanan Baru</h2>
-        <p class="intake-steps">
-            <span @class(['is-current' => ! $phone])>1. Cari WhatsApp</span> ·
-            <span @class(['is-current' => $phone && ! $showForm])>2. Pilih profil</span> ·
-            <span @class(['is-current' => $showForm])>3. Data perangkat</span>
-        </p>
+    <div class="page-narrow">
+
+    <section class="detail-head">
+        <div>
+            <a href="{{ route('admin.pesanan') }}" class="customer-back">← Daftar Pesanan</a>
+            <ol class="intake-steps" aria-label="Langkah penerimaan">
+                <li @class(['is-current' => ! $phone, 'is-done' => (bool) $phone])><span>1</span> Cari WhatsApp</li>
+                <li @class(['is-current' => $phone && ! $showForm, 'is-done' => $showForm])><span>2</span> Pilih profil</li>
+                <li @class(['is-current' => $showForm])><span>3</span> Data perangkat</li>
+            </ol>
+        </div>
     </section>
 
     {{-- LANGKAH 1: cari nomor WhatsApp --}}
@@ -270,6 +272,8 @@
             </form>
         </section>
     @endif
+
+    </div>{{-- /page-narrow --}}
 
 @endsection
 
