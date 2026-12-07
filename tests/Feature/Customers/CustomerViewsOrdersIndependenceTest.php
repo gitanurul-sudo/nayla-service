@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Customers;
 
-use App\Modules\Orders\ViewComposers\CustomerLayoutNavigationComposer;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -13,11 +12,8 @@ use Tests\TestCase;
 /**
  * AR-2: Customers tidak bergantung pada Orders, termasuk di view.
  * View Customers tidak boleh menyebut nama route, URL, atau kelas milik Orders;
- * tautan Orders disuntikkan OrdersServiceProvider lewat View Composer (T3).
- *
- * Catatan: `$moduleNavLinks` diberikan ke view layout, bukan ke view halaman yang
- * dikembalikan controller, sehingga assertViewHas() pada respons tidak dapat
- * memeriksanya. Hasil composer diperiksa lewat HTML sidebar.
+ * sidebar admin (termasuk tautan Orders) berasal dari kerangka bersama `layouts.admin`
+ * di luar folder view modul, dan diperiksa lewat HTML.
  */
 class CustomerViewsOrdersIndependenceTest extends TestCase
 {
@@ -29,7 +25,6 @@ class CustomerViewsOrdersIndependenceTest extends TestCase
         'admin/pelanggan/detail.blade.php',
         'admin/pelanggan/form.blade.php',
         'admin/pelanggan/layout.blade.php',
-        'admin/pelanggan/partials/module-nav-links.blade.php',
     ];
 
     /**
@@ -162,7 +157,7 @@ class CustomerViewsOrdersIndependenceTest extends TestCase
         $this->assertSame([], $violations, implode(PHP_EOL, $violations));
     }
 
-    public function test_orders_links_are_injected_into_customer_layout_in_sidebar_order(): void
+    public function test_customer_pages_share_the_admin_sidebar_in_order(): void
     {
         $html = $this->actingAs(User::factory()->admin()->create())
             ->get(route('admin.pelanggan'))
@@ -184,14 +179,5 @@ class CustomerViewsOrdersIndependenceTest extends TestCase
         }
 
         $this->assertStringNotContainsString('nav-count', $html, 'Badge pesanan statis tidak ditampilkan.');
-    }
-
-    public function test_composer_is_registered_for_customer_layout(): void
-    {
-        $this->assertSame('admin.pelanggan.layout', CustomerLayoutNavigationComposer::VIEW);
-        $this->assertNotEmpty(
-            app('events')->getListeners('composing: admin.pelanggan.layout'),
-            'OrdersServiceProvider wajib mendaftarkan composer untuk layout Customers.',
-        );
     }
 }

@@ -1,0 +1,115 @@
+/*
+ * Token tema area staf (admin, teknisi, owner). Semua warna CSS admin memakai token ini.
+ * Gelap = bawaan (:root). Terang = html[data-theme="light"], dipasang skrip di <head>
+ * (ikut perangkat, bisa diganti tombol, pilihan disimpan di localStorage).
+ */
+:root {
+    color-scheme: dark;
+
+    --bg: #0d0e0e;
+    --sidebar: #111312;
+    --surface: #171818;
+    --surface-2: #1d1e1e;
+    --surface-3: #262727;
+    --border: #2c2d2d;
+    --border-strong: #3a3b3b;
+
+    --text: #f5f3f0;
+    --text-2: #d6d3ce;
+    --muted: #8f8b86;
+    --subtle: #6f6d6a;
+
+    --accent: #edae50;
+    --accent-strong: #f5c977;
+    --accent-soft: rgba(237, 174, 80, .12);
+    --on-accent: #17130c;
+
+    --success: #47d198;
+    --success-soft: rgba(71, 209, 152, .12);
+    --danger: #e8735d;
+    --danger-soft: rgba(232, 115, 93, .12);
+    --info: #6bbaf1;
+    --info-soft: rgba(107, 186, 241, .12);
+    --purple: #bd8ce8;
+    --purple-soft: rgba(189, 140, 232, .12);
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .25);
+    --radius: 12px;
+    --radius-sm: 8px;
+
+    /* Nama lama (sebelum token) tetap dipakai beberapa aturan. */
+    --panel: var(--surface);
+    --gold: var(--accent);
+}
+
+html[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f5f4f1;
+    --sidebar: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f6f4f0;
+    --surface-3: #ece9e3;
+    --border: #e4e0d9;
+    --border-strong: #d2ccc2;
+
+    --text: #1c1a17;
+    --text-2: #3d3a35;
+    --muted: #6e6962;
+    --subtle: #9a948b;
+
+    --accent: #a8690f;
+    --accent-strong: #8a5408;
+    --accent-soft: rgba(196, 128, 28, .12);
+    --on-accent: #ffffff;
+
+    --success: #13804f;
+    --success-soft: rgba(19, 128, 79, .1);
+    --danger: #c23b22;
+    --danger-soft: rgba(194, 59, 34, .09);
+    --info: #1d6fb0;
+    --info-soft: rgba(29, 111, 176, .09);
+    --purple: #7a3fc7;
+    --purple-soft: rgba(122, 63, 199, .09);
+
+    --shadow: 0 1px 2px rgba(28, 26, 23, .06), 0 6px 20px rgba(28, 26, 23, .06);
+}
+
+/* Tombol ganti tema di topbar. */
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s;
+}
+
+.theme-toggle:hover {
+    color: var(--accent);
+    border-color: var(--border-strong);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.theme-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+.theme-toggle .icon-sun { display: none; }
+html[data-theme="light"] .theme-toggle .icon-sun { display: block; }
+html[data-theme="light"] .theme-toggle .icon-moon { display: none; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}

@@ -31,7 +31,6 @@ export default defineConfig({
                 'resources/css/admin-dashboard.css',
                 'resources/css/admin-pesanan-form.css',
                 'resources/css/admin-pelanggan.css',
-                'resources/css/admin-laporan.css',
                 'resources/css/admin-konsultasi.css',
 
                 // Area Owner (Slice 10)

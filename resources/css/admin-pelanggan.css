@@ -27,12 +27,12 @@
     letter-spacing: -1.7px;
     line-height: 1.2;
     margin-bottom: 11px;
-    color: #f5f3f0;
+    color: var(--text);
 }
 
 .customers-description {
     font-size: 13px;
-    color: #92918f;
+    color: var(--muted);
     line-height: 1.7;
 }
 
@@ -56,10 +56,10 @@
 .customer-stat-card {
     background: linear-gradient(
         135deg,
-        #191a1a 0%,
-        #151616 100%
+        var(--surface) 0%,
+        var(--surface) 100%
     );
-    border: 1px solid #303131;
+    border: 1px solid var(--border);
     border-radius: 14px;
     padding: 25px 22px;
     min-height: 146px;
@@ -69,7 +69,7 @@
 }
 
 .customer-stat-card .stat-label {
-    color: #8b8986;
+    color: var(--muted);
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 1.2px;
@@ -77,7 +77,7 @@
 }
 
 .customer-stat-card strong {
-    color: #f5f3f0;
+    color: var(--text);
     font-family: 'Manrope', sans-serif;
     font-size: 30px;
     font-weight: 700;
@@ -86,7 +86,7 @@
 }
 
 .customer-stat-card > span {
-    color: #92918f;
+    color: var(--muted);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -95,10 +95,10 @@
 .customers-card {
     background: linear-gradient(
         130deg,
-        #181919 0%,
-        #151616 100%
+        var(--surface) 0%,
+        var(--surface) 100%
     );
-    border: 1px solid #303131;
+    border: 1px solid var(--border);
     border-radius: 14px;
     overflow: hidden;
 }
@@ -109,7 +109,7 @@
     align-items: stretch;
     gap: 10px;
     padding: 15px;
-    border-bottom: 1px solid #303131;
+    border-bottom: 1px solid var(--border);
 }
 
 .customer-search {
@@ -119,29 +119,29 @@
     gap: 12px;
     height: 45px;
     padding: 0 15px;
-    border: 1px solid #393a3a;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: #111212;
+    background: var(--sidebar);
     min-width: 0;
 }
 
 .customer-search:focus-within {
-    border-color: #dda955;
-    box-shadow: 0 0 0 2px rgba(221, 169, 85, .08);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .customer-search svg {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-    color: #777773;
+    color: var(--subtle);
 }
 
 .customer-search input {
     width: 100%;
     min-width: 0;
     background: transparent;
-    color: #f5f3f0;
+    color: var(--text);
     border: none;
     outline: none;
     font-family: inherit;
@@ -149,17 +149,17 @@
 }
 
 .customer-search input::placeholder {
-    color: #73716f;
+    color: var(--subtle);
 }
 
 .customers-toolbar select {
     width: 190px;
     min-width: 175px;
     height: 45px;
-    border: 1px solid #393a3a;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: #151616;
-    color: #ddd9d4;
+    background: var(--surface);
+    color: var(--text-2);
     font-family: inherit;
     font-size: 13px;
     padding: 0 12px;
@@ -168,7 +168,7 @@
 }
 
 .customers-toolbar select:focus {
-    border-color: #dda955;
+    border-color: var(--accent);
 }
 
 /* BARIS PELANGGAN */
@@ -183,7 +183,7 @@
     gap: 18px;
     padding: 17px 16px;
     margin: 0 16px;
-    border-bottom: 1px solid #303131;
+    border-bottom: 1px solid var(--border);
     min-height: 78px;
     transition: background .2s;
 }
@@ -193,7 +193,7 @@
 }
 
 .customer-row:hover {
-    background: rgba(255, 255, 255, .025);
+    background: color-mix(in srgb, var(--text) 2.5%, transparent);
 }
 
 .customer-identity {
@@ -210,8 +210,8 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: #30271c;
-    color: #dda955;
+    background: var(--accent-soft);
+    color: var(--accent);
     font-size: 12px;
     font-weight: 600;
 }
@@ -228,19 +228,19 @@
 .customer-person strong,
 .customer-device strong,
 .customer-transactions strong {
-    color: #f4f1ec;
+    color: var(--text);
     font-size: 13px;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
 
 .customer-person span {
-    color: #8c8985;
+    color: var(--muted);
     font-size: 11px;
 }
 
 .field-label {
-    color: #85817d;
+    color: var(--muted);
     font-size: 10px;
     font-weight: 500;
     letter-spacing: .3px;
@@ -274,28 +274,28 @@
 }
 
 .customer-status .status-badge.warning {
-    color: #e1ac61;
-    background: #382c1b;
+    color: var(--accent);
+    background: var(--accent-soft);
 }
 
 .customer-status .status-badge.info {
-    color: #6bbaf1;
-    background: #193747;
+    color: var(--info);
+    background: var(--info-soft);
 }
 
 .customer-status .status-badge.purple {
-    color: #bd8ce8;
-    background: #352440;
+    color: var(--purple);
+    background: var(--purple-soft);
 }
 
 .customer-status .status-badge.success {
-    color: #47d198;
-    background: #193c2e;
+    color: var(--success);
+    background: var(--success-soft);
 }
 
 .customer-status .status-badge.cancelled {
-    color: #d3a05d;
-    background: #382c1b;
+    color: var(--accent);
+    background: var(--accent-soft);
 }
 
 /* KONDISI KOSONG */
@@ -315,9 +315,9 @@
     display: grid;
     place-items: center;
     margin: 0 auto 15px;
-    background: #30271c;
+    background: var(--accent-soft);
     border-radius: 50%;
-    color: #dda955;
+    color: var(--accent);
     font-size: 28px;
 }
 
@@ -327,7 +327,7 @@
 }
 
 .customers-empty p {
-    color: #92918f;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.6;
 }
@@ -339,9 +339,9 @@
     justify-content: space-between;
     gap: 10px;
     padding: 14px 18px;
-    border-top: 1px solid #303131;
+    border-top: 1px solid var(--border);
     font-size: 11px;
-    color: #85817d;
+    color: var(--muted);
 }
 
 /* RESPONSIVE */
@@ -444,12 +444,12 @@
 .customer-back {
     display: inline-block;
     margin-bottom: 16px;
-    color: #92918f;
+    color: var(--muted);
     font-size: 12px;
     text-decoration: none;
 }
 
-.customer-back:hover { color: #dda955; }
+.customer-back:hover { color: var(--accent); }
 
 .customer-btn {
     display: inline-flex;
@@ -458,10 +458,10 @@
     gap: 8px;
     height: 45px;
     padding: 0 18px;
-    border: 1px solid #393a3a;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: #1d1e1e;
-    color: #ddd9d4;
+    background: var(--surface-2);
+    color: var(--text-2);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -471,9 +471,9 @@
 }
 
 .customer-btn svg { width: 16px; height: 16px; }
-.customer-btn:hover { border-color: #dda955; color: #f5f3f0; }
-.customer-btn.primary { background: #dda955; border-color: #dda955; color: #151616; }
-.customer-btn.primary:hover { background: #e6b86c; color: #151616; }
+.customer-btn:hover { border-color: var(--accent); color: var(--text); }
+.customer-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.customer-btn.primary:hover { background: var(--accent); color: var(--surface); }
 .customer-btn.ghost { background: transparent; }
 .customer-btn.small { height: 34px; padding: 0 12px; font-size: 12px; }
 .customer-btn.disabled { opacity: .4; cursor: default; pointer-events: none; }
@@ -505,15 +505,15 @@
 
 /* Slice 13B: alert error (tanpa .success) sebelumnya tanpa warna. */
 .customer-alert:not(.success) {
-    color: #f0a08f;
-    background: rgba(226, 114, 91, .1);
-    border: 1px solid rgba(226, 114, 91, .35);
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
 }
 
 .customer-alert.success {
-    color: #47d198;
-    background: #193c2e;
-    border: 1px solid #23523f;
+    color: var(--success);
+    background: var(--success-soft);
+    border: 1px solid var(--success-soft);
 }
 
 /* FORM */
@@ -545,22 +545,22 @@
 }
 
 .form-field label {
-    color: #ddd9d4;
+    color: var(--text-2);
     font-size: 13px;
     font-weight: 600;
 }
 
-.form-field label span { color: #dda955; }
-.form-field label .optional { color: #85817d; font-weight: 400; }
+.form-field label span { color: var(--accent); }
+.form-field label .optional { color: var(--muted); font-weight: 400; }
 
 .form-field input,
 .form-field textarea {
     width: 100%;
     padding: 12px 14px;
-    border: 1px solid #393a3a;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: #111212;
-    color: #f5f3f0;
+    background: var(--sidebar);
+    color: var(--text);
     font-family: inherit;
     font-size: 14px;
     outline: none;
@@ -569,14 +569,14 @@
 
 .form-field input:focus,
 .form-field textarea:focus {
-    border-color: #dda955;
-    box-shadow: 0 0 0 2px rgba(221, 169, 85, .08);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
-.form-field [aria-invalid="true"] { border-color: #e2725b; }
+.form-field [aria-invalid="true"] { border-color: var(--danger); }
 
 .field-error {
-    color: #e2725b;
+    color: var(--danger);
     font-size: 12px;
 }
 
@@ -585,30 +585,30 @@
     display: grid;
     gap: 10px;
     padding: 14px 16px;
-    border: 1px solid #e2725b;
+    border: 1px solid var(--danger);
     border-radius: 8px;
-    background: rgba(226, 114, 91, .06);
+    background: color-mix(in srgb, var(--danger) 6%, transparent);
 }
 
-.shared-phone-intro { color: #ddd9d4; font-size: 13px; }
+.shared-phone-intro { color: var(--text-2); font-size: 13px; }
 
 .shared-phone-list {
     display: grid;
     gap: 6px;
     margin: 0;
     padding-left: 18px;
-    color: #ddd9d4;
+    color: var(--text-2);
     font-size: 13px;
 }
 
-.shared-phone-list a { color: #dda955; }
-.shared-phone-list span { margin-left: 8px; color: #85817d; }
+.shared-phone-list a { color: var(--accent); }
+.shared-phone-list span { margin-left: 8px; color: var(--muted); }
 
 .shared-phone-confirm {
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    color: #ddd9d4;
+    color: var(--text-2);
     font-size: 13px;
 }
 
@@ -630,14 +630,14 @@
 .customer-detail .wide { grid-column: 1 / -1; }
 
 .customer-detail dt {
-    color: #85817d;
+    color: var(--muted);
     font-size: 11px;
     letter-spacing: .3px;
     margin-bottom: 6px;
 }
 
 .customer-detail dd {
-    color: #f4f1ec;
+    color: var(--text);
     font-size: 14px;
     overflow-wrap: anywhere;
     line-height: 1.6;

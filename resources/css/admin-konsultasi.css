@@ -38,7 +38,7 @@
 }
 
 .consult-intro > div > p:last-child {
-    color: #b6b5b2;
+    color: var(--text-2);
     font-size: 13px;
 }
 
@@ -48,9 +48,9 @@
     gap: 10px;
     flex-shrink: 0;
     padding: 11px 15px;
-    border: 1px solid #b28a4c;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
     border-radius: 9px;
-    color: #e9b665;
+    color: var(--accent);
     font-size: 11px;
     font-weight: 700;
 }
@@ -75,8 +75,8 @@
     gap: 17px;
     min-height: 104px;
     padding: 17px 19px;
-    background: linear-gradient(135deg, #202221, #191b1a);
-    border: 1px solid #2c302d;
+    background: linear-gradient(135deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--border);
     border-radius: 14px;
 }
 
@@ -86,14 +86,14 @@
     width: 44px;
     height: 44px;
     flex-shrink: 0;
-    background: #3a3022;
-    color: #efb85d;
+    background: var(--accent-soft);
+    color: var(--accent);
     border-radius: 13px;
 }
 
 .consult-stat-icon.is-green {
-    background: #183a2a;
-    color: #36d78d;
+    background: var(--success-soft);
+    color: var(--success);
 }
 
 .consult-stat-icon svg {
@@ -104,7 +104,7 @@
 
 .consult-stat p {
     margin-bottom: 6px;
-    color: #d2d0cd;
+    color: var(--text-2);
     font-size: 13px;
 }
 
@@ -126,8 +126,8 @@
 
 .consult-panel {
     min-width: 0;
-    background: linear-gradient(130deg, #202221, #181a19);
-    border: 1px solid #2d302e;
+    background: linear-gradient(130deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--border);
     border-radius: 15px;
 }
 
@@ -138,7 +138,7 @@
 
 .consult-panel-title {
     padding: 0 4px 17px;
-    border-bottom: 1px solid #303230;
+    border-bottom: 1px solid var(--border);
 }
 
 .consult-panel-title h3,
@@ -151,7 +151,7 @@
 
 .consult-panel-title p,
 .consult-detail-heading p {
-    color: #b2b2af;
+    color: var(--text-2);
     font-size: 11px;
     line-height: 1.5;
 }
@@ -173,8 +173,8 @@
     min-width: 120px;
     height: 42px;
     padding: 0 11px;
-    background: #141615;
-    border: 1px solid #323633;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
 }
 
@@ -182,25 +182,25 @@
     width: 17px;
     height: 17px;
     flex-shrink: 0;
-    color: #a6a7a4;
+    color: var(--muted);
 }
 
 .consult-search input {
     width: 100%;
     min-width: 0;
     background: transparent;
-    color: #f6f5f2;
+    color: var(--text);
     border: 0;
     outline: none;
     font-size: 11px;
 }
 
 .consult-search:focus-within {
-    border-color: #b58c51;
+    border-color: var(--accent);
 }
 
 .consult-search input::placeholder {
-    color: #8b8e8a;
+    color: var(--muted);
 }
 
 .consult-filters select,
@@ -209,9 +209,9 @@
     height: 42px;
     min-width: 0;
     padding: 0 10px;
-    background: #151716;
-    color: #eee;
-    border: 1px solid #343735;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 8px;
     font-size: 11px;
 }
@@ -259,7 +259,7 @@
 
 .consult-table th {
     padding: 15px 8px;
-    color: #a0a09c;
+    color: var(--muted);
     font-size: 9px;
     font-weight: 600;
     letter-spacing: .4px;
@@ -268,8 +268,8 @@
 
 .consult-table td {
     padding: 16px 8px;
-    border-top: 1px solid #30322f;
-    color: #e5e3df;
+    border-top: 1px solid var(--border);
+    color: var(--text);
     font-size: 10px;
     white-space: nowrap;
     vertical-align: middle;
@@ -280,12 +280,12 @@
 }
 
 .consult-table tbody tr:hover {
-    background: #252522;
+    background: var(--surface-3);
 }
 
 .consult-table tbody tr.is-selected {
-    background: #30291f;
-    outline: 1px solid #8c6b3e;
+    background: var(--accent-soft);
+    outline: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
     outline-offset: -1px;
 }
 
@@ -295,7 +295,7 @@
 
 .consult-id,
 .consult-name {
-    color: #f5f3ef !important;
+    color: var(--text) !important;
     font-weight: 700;
 }
 
@@ -310,7 +310,7 @@
 .consult-time {
     display: block;
     margin-top: 4px;
-    color: #b5b1a9;
+    color: var(--text-2);
 }
 
 /* STATUS */
@@ -326,13 +326,13 @@
 }
 
 .consult-badge.belum {
-    background: #49371e;
-    color: #f2bd64;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .consult-badge.sudah {
-    background: #193d2b;
-    color: #52d28c;
+    background: var(--success-soft);
+    color: var(--success);
 }
 
 .consult-dot {
@@ -351,9 +351,9 @@
     justify-content: center;
     gap: 5px;
     padding: 8px 9px;
-    background: #1b1c1b;
-    color: #d4d4d1;
-    border: 1px solid #454746;
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
     font-size: 10px;
     white-space: nowrap;
@@ -365,17 +365,17 @@
 }
 
 .consult-row-action.is-pending {
-    color: #f0b75e;
-    border-color: #b68b4c;
+    color: var(--accent);
+    border-color: var(--accent);
 }
 
 .consult-row-action:hover {
-    background: #30291f;
+    background: var(--accent-soft);
 }
 
 .consult-empty {
     padding: 25px;
-    color: #aaa;
+    color: var(--text-2);
     font-size: 12px;
     text-align: center;
 }
@@ -400,8 +400,8 @@
     width: 42px;
     height: 42px;
     flex-shrink: 0;
-    background: #3b3020;
-    color: #e9b562;
+    background: var(--accent-soft);
+    color: var(--accent);
     border-radius: 11px;
 }
 
@@ -420,7 +420,7 @@
     align-items: center;
     gap: 9px;
     padding: 13px 2px;
-    border-bottom: 1px solid #303330;
+    border-bottom: 1px solid var(--border);
     font-size: 11px;
 }
 
@@ -431,7 +431,7 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    color: #deddd9;
+    color: var(--text-2);
 }
 
 .consult-detail-row svg,
@@ -441,7 +441,7 @@
     width: 15px;
     height: 15px;
     flex-shrink: 0;
-    color: #c4c4bf;
+    color: var(--text-2);
 }
 
 .consult-detail-row strong {
@@ -466,9 +466,9 @@
 .consult-detail-description p {
     min-height: 53px;
     padding: 13px 14px;
-    border: 1px solid #373a36;
+    border: 1px solid var(--border-strong);
     border-radius: 9px;
-    color: #e5e4df;
+    color: var(--text);
     font-size: 11px;
     line-height: 1.6;
 }
@@ -490,9 +490,9 @@
     place-items: center;
     width: 100%;
     min-height: 85px;
-    border: 1px dashed #454744;
+    border: 1px dashed var(--border-strong);
     border-radius: 9px;
-    color: #999;
+    color: var(--muted);
     font-size: 11px;
 }
 
@@ -503,7 +503,7 @@
     gap: 10px;
     padding: 17px 2px;
     margin-top: 18px;
-    border-top: 1px solid #303330;
+    border-top: 1px solid var(--border);
     font-size: 11px;
 }
 
@@ -517,9 +517,9 @@
     width: 100%;
     min-height: 47px;
     padding: 10px 12px;
-    background: linear-gradient(100deg, #f8cc7c, #e9b35f);
-    color: #1d160d;
-    border: 1px solid #eab45d;
+    background: linear-gradient(100deg, var(--accent-strong), var(--accent));
+    color: var(--accent-soft);
+    border: 1px solid var(--accent);
     border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
@@ -532,9 +532,9 @@
 }
 
 .consult-wa-button.is-contacted {
-    background: #151615;
-    color: #eab45d;
-    border-color: #b58a4b;
+    background: var(--surface);
+    color: var(--accent);
+    border-color: var(--accent);
 }
 
 .consult-wa-button:hover {

@@ -8,7 +8,6 @@ use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Policies\OrderPolicy;
 use App\Modules\Orders\Services\DeviceAccessVault;
 use App\Modules\Orders\ViewComposers\CustomerDetailLinksComposer;
-use App\Modules\Orders\ViewComposers\CustomerLayoutNavigationComposer;
 use App\Modules\Orders\ViewComposers\TechnicianNavigationComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
@@ -23,9 +22,8 @@ use Illuminate\Support\ServiceProvider;
  * bootstrap/providers.php pada Fase 3.2.2).
  *
  * Saat ini mendaftarkan:
- * - View Composer CustomerLayoutNavigationComposer untuk `admin.pelanggan.layout`,
- *   yang mengisi `$moduleNavLinks` (tautan Pesanan, Update Status, Kategori Layanan)
- *   sehingga view Customers tidak menyebut route Orders (AR-2).
+ * - (Navigasi sidebar admin kini satu partial bersama `layouts.partials.admin-nav` di luar
+ *   folder view modul, jadi view Customers tetap tidak menyebut route Orders — AR-2.)
  * - View Composer CustomerDetailLinksComposer untuk `admin.pelanggan.detail` (3.2.5).
  * - DeviceAccessVault dengan DEVICE_SECRET_KEY (TS-2-B, 3.2.3) dan command
  *   `nayla:device-key`.
@@ -62,7 +60,6 @@ class OrdersServiceProvider extends ServiceProvider
         RateLimiter::for(self::DEVICE_ACCESS_LIMITER, fn (Request $request) => Limit::perMinute(self::DEVICE_ACCESS_PER_MINUTE)
             ->by('device-access|'.$request->user()?->getAuthIdentifier()));
 
-        View::composer(CustomerLayoutNavigationComposer::VIEW, CustomerLayoutNavigationComposer::class);
         View::composer(CustomerDetailLinksComposer::VIEW, CustomerDetailLinksComposer::class);
         View::composer(TechnicianNavigationComposer::VIEW, TechnicianNavigationComposer::class);
 
