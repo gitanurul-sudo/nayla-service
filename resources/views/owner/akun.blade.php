@@ -28,7 +28,7 @@
                         <div class="branch-card-head">
                             <span class="branch-code">{{ $branch->code }}</span>
                             <div class="branch-card-title">
-                                <strong>{{ $branch->name }}</strong>
+                                <strong title="{{ $branch->name }}">{{ preg_replace('/^Nayla Service\s*[–-]\s*/u', '', $branch->name) ?: $branch->name }}</strong>
                                 <span>{{ $list->count() }} akun · {{ $list->where('is_active', true)->count() }} aktif</span>
                             </div>
                         </div>

@@ -418,7 +418,7 @@
     padding: 12px 14px;
     border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: var(--surface-2);
+    background-color: var(--sidebar);
     color: var(--text);
     font-size: 14px;
     outline: none;
@@ -1476,7 +1476,7 @@
     padding: 9px 12px;
     border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: var(--surface-2);
+    background-color: var(--surface-2);
     color: var(--text);
     font-size: 13px;
     outline: none;
@@ -1843,4 +1843,12 @@
 @container (min-width: 760px) {
     .shopping-items { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
     .shopping-items li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+}
+
+/* Akun Toko: pilihan senada kotak isian; tombol "Buat akun" atas hanya saat form di bawah */
+.owner-filters .form-field select,
+.owner-form .form-field select { background-color: var(--sidebar); }
+.owner-panel-head { flex-wrap: wrap; }
+@media (min-width: 1181px) {
+    .owner-actions a[href="#buat-akun"] { display: none; }
 }
