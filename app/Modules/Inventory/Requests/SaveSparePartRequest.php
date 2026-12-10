@@ -9,6 +9,8 @@ use Illuminate\Validation\Rule;
 /** Tambah/edit sparepart katalog global (FR-ADM-INV-01/07/11). Role dijaga middleware Admin. */
 class SaveSparePartRequest extends FormRequest
 {
+    use NormalizesPrices;
+
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -30,6 +32,8 @@ class SaveSparePartRequest extends FormRequest
             'sku' => $clean($this->input('sku')),
             'is_active' => $this->boolean('is_active'),
         ]);
+
+        $this->normalizePrices();
     }
 
     /**
@@ -50,7 +54,7 @@ class SaveSparePartRequest extends FormRequest
             'device_model_ids' => ['nullable', 'array', 'max:100'],
             'device_model_ids.*' => ['integer', 'distinct', Rule::exists('device_models', 'id')],
             'is_active' => ['boolean'],
-        ];
+        ] + $this->priceRules();
     }
 
     /**
@@ -67,7 +71,7 @@ class SaveSparePartRequest extends FormRequest
             'sku.unique' => 'Kode/SKU sudah dipakai sparepart lain.',
             'spare_part_category_id.required' => 'Kategori wajib dipilih.',
             'spare_part_category_id.exists' => 'Kategori tidak valid atau nonaktif.',
-        ];
+        ] + $this->priceMessages();
     }
 
     /**

@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Ramsey\Uuid\Uuid;
 
 /**
  * Retur ke supplier (§16.9; §16.16 #13; keputusan 7-1b, 7-2a).
@@ -79,6 +80,33 @@ class SupplierReturnService
             $this->audit->record(self::AUDIT_SENT, 'supplier_return', (int) $return->getKey(), (int) $return->branch_id, $admin);
 
             return $return;
+        });
+    }
+
+    /**
+     * Beberapa barang sekaligus (CR-UJI-13), boleh beda supplier: satu transaksi — gagal satu baris,
+     * tidak ada yang tersimpan. Token per baris diturunkan dari token form (kirim ulang aman).
+     *
+     * @param  list<array{supplier_id: int, spare_part_id: int, source: ReturnSource, quantity: int, reason: string}>  $items
+     * @return list<SupplierReturn>
+     */
+    public function sendMany(array $items, CarbonImmutable $sentOn, User $admin, string $token): array
+    {
+        return DB::transaction(function () use ($items, $sentOn, $admin, $token) {
+            $returns = [];
+            foreach ($items as $index => $item) {
+                try {
+                    $returns[] = $this->send(
+                        $item['supplier_id'], $item['spare_part_id'], $item['source'], $item['quantity'], $item['reason'],
+                        $sentOn, $admin, Uuid::uuid5($token, 'row-'.$index)->toString(),
+                    );
+                } catch (ValidationException $e) {
+                    $first = collect($e->errors())->flatten()->first();
+                    throw ValidationException::withMessages(['items' => 'Baris '.($index + 1).': '.$first]);
+                }
+            }
+
+            return $returns;
         });
     }
 

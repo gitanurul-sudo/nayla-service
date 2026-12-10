@@ -4,6 +4,7 @@ namespace App\Modules\Purchases\Imports;
 
 use App\Modules\Inventory\Models\DeviceModel;
 use App\Modules\Inventory\Models\SparePart;
+use App\Modules\Inventory\Services\PriceUpdate;
 use App\Modules\Inventory\Services\StockMovementService;
 use App\Modules\Purchases\Models\Purchase;
 use App\Modules\Purchases\Services\PurchaseService;
@@ -29,6 +30,7 @@ final class StockImportService
         private readonly PurchaseService $purchases,
         private readonly TrustedBranchResolver $branches,
         private readonly SecurityAudit $audit,
+        private readonly PriceUpdate $prices,
     ) {}
 
     /**
@@ -64,6 +66,10 @@ final class StockImportService
                         'is_active' => true,
                     ])
                     : SparePart::query()->findOrFail($row['part_id']);
+
+                if ($row['prices'] !== []) {
+                    $this->prices->apply($part, $row['prices'], $actor, PriceUpdate::SOURCE_IMPORT);
+                }
 
                 $modelIds = array_map(fn (string $label) => $models[mb_strtolower($label)], $row['models']);
                 if ($modelIds !== []) {

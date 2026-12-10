@@ -153,4 +153,35 @@ class SupplierReturnTest extends TestCase
         $this->expectException(LogicException::class);
         $return->delete();
     }
+    public function test_several_items_to_different_suppliers_in_one_send(): void
+    {
+        $other = Supplier::query()->create(['name' => 'Glodok Sparepart']);
+        $today = now('Asia/Jakarta')->toDateString();
+        $token = (string) Str::uuid();
+        $items = [
+            ['supplier_id' => $this->supplier->id, 'spare_part_id' => $this->part->id, 'source' => 'rusak', 'quantity' => 2, 'reason' => 'Bergaris'],
+            ['supplier_id' => $other->id, 'spare_part_id' => $this->part->id, 'source' => 'tersedia', 'quantity' => 1, 'reason' => 'Salah tipe'],
+            ['supplier_id' => '', 'spare_part_id' => '', 'source' => 'rusak', 'quantity' => 1, 'reason' => ''], // baris kosong diabaikan
+        ];
+
+        $this->get(route('admin.retur-supplier'))->assertOk()->assertSee('data-add-row', false)->assertSee('items[0][supplier_id]', false);
+        $this->post(route('admin.retur-supplier.store'), ['items' => $items, 'sent_on' => $today, 'submission_token' => $token])
+            ->assertSessionHasNoErrors()->assertRedirect(route('admin.retur-supplier'))
+            ->assertSessionHas('status', fn (string $s) => str_contains($s, '2 barang retur tercatat ke 2 supplier'));
+
+        $this->assertSame([$this->supplier->id, $other->id], SupplierReturn::query()->orderBy('id')->pluck('supplier_id')->all());
+        $this->assertBalance(5, 2);
+
+        // Kirim ulang (klik ganda) tidak menggandakan.
+        $this->post(route('admin.retur-supplier.store'), ['items' => $items, 'sent_on' => $today, 'submission_token' => $token]);
+        $this->assertSame(2, SupplierReturn::query()->count());
+
+        // Satu baris gagal (stok rusak kurang) → tidak ada yang tersimpan.
+        $this->post(route('admin.retur-supplier.store'), ['items' => [
+            ['supplier_id' => $this->supplier->id, 'spare_part_id' => $this->part->id, 'source' => 'tersedia', 'quantity' => 1, 'reason' => 'A'],
+            ['supplier_id' => $this->supplier->id, 'spare_part_id' => $this->part->id, 'source' => 'rusak', 'quantity' => 9, 'reason' => 'B'],
+        ], 'sent_on' => $today, 'submission_token' => (string) Str::uuid()])->assertSessionHasErrors('items');
+        $this->assertSame(2, SupplierReturn::query()->count());
+        $this->assertBalance(5, 2);
+    }
 }

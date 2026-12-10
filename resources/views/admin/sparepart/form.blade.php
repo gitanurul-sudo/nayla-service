@@ -63,6 +63,42 @@
                     <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $part->is_active))> <span>Aktif (bisa dipilih di diagnosis)</span>
                 </label>
+                {{-- Harga katalog (CR-UJI-9): sama untuk semua toko; harga toko hanya untuk toko yang jual sparepart lepas. --}}
+                @php($priceValue = fn (string $field) => old($field, $part->{$field} !== null ? number_format($part->{$field}, 0, ',', '.') : ''))
+                <div class="form-field wide price-section">
+                    <p class="field-label">HARGA (berlaku di semua toko)</p>
+                    <div class="price-grid">
+                        <div class="form-field">
+                            <label for="cost_price">Harga modal</label>
+                            <div class="rp-input"><span>Rp</span><input type="text" inputmode="numeric" id="cost_price" name="cost_price" maxlength="15" value="{{ $priceValue('cost_price') }}" placeholder="0"></div>
+                            @error('cost_price') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="form-field">
+                            <label for="install_price">Harga pasang (normal)</label>
+                            <div class="rp-input"><span>Rp</span><input type="text" inputmode="numeric" id="install_price" name="install_price" maxlength="15" value="{{ $priceValue('install_price') }}" placeholder="0"></div>
+                            <p class="field-hint">Harga ke pelanggan, sudah termasuk pasang.</p>
+                            @error('install_price') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="form-field">
+                            <label for="install_price_min">Harga pasang terendah</label>
+                            <div class="rp-input"><span>Rp</span><input type="text" inputmode="numeric" id="install_price_min" name="install_price_min" maxlength="15" value="{{ $priceValue('install_price_min') }}" placeholder="0"></div>
+                            <p class="field-hint">Batas bawah kalau pelanggan menawar. Kosongkan bila tidak ada.</p>
+                            @error('install_price_min') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                        @if ($ws->showsShopPrice())
+                            <div class="form-field">
+                                <label for="shop_price">Harga toko (jual sparepart lepas)</label>
+                                <div class="rp-input"><span>Rp</span><input type="text" inputmode="numeric" id="shop_price" name="shop_price" maxlength="15" value="{{ $priceValue('shop_price') }}" placeholder="0"></div>
+                                <p class="field-hint">Hanya dipakai toko ITC.</p>
+                                @error('shop_price') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+                        @endif
+                    </div>
+                    @if ($part->prices_updated_at)
+                        <p class="form-hint">Harga terakhir diubah {{ $part->prices_updated_at->setTimezone(config('orders.number_timezone'))->locale('id')->translatedFormat('j M Y, H:i') }} WIB.</p>
+                    @endif
+                </div>
+
                 <div class="form-field wide">
                     <label for="device_model_ids">Cocok untuk model HP (boleh lebih dari satu)</label>
                     @if ($deviceModels->isEmpty())

@@ -26,6 +26,41 @@
         <div class="customer-alert" role="alert">{{ $errors->first() }}</div>
     @endif
 
+    {{-- Harga katalog (CR-UJI-9): sama untuk semua toko; ubah lewat Edit. --}}
+    @php($rp = fn (?int $v) => $v === null ? '—' : 'Rp '.number_format($v, 0, ',', '.'))
+    <section class="customers-card customer-form-card" id="harga">
+        <p class="field-label">HARGA</p>
+        <dl class="customer-detail price-detail">
+            <div><dt>Harga pasang (normal)</dt><dd><strong data-detail-price="install">{{ $rp($part->install_price) }}</strong></dd></div>
+            <div><dt>Harga pasang terendah (nego)</dt><dd data-detail-price="install_min">{{ $rp($part->install_price_min) }}</dd></div>
+            <div><dt>Harga modal</dt><dd data-detail-price="cost">{{ $rp($part->cost_price) }}</dd></div>
+            @if ($ws->showsShopPrice())
+                <div><dt>Harga toko (ITC, jual lepas)</dt><dd data-detail-price="shop">{{ $rp($part->shop_price) }}</dd></div>
+            @endif
+        </dl>
+        @if ($priceChanges->isNotEmpty())
+            <details class="price-history">
+                <summary>Riwayat perubahan harga ({{ $priceChanges->count() }} terakhir)</summary>
+                <table class="history-table">
+                    <thead><tr><th>Waktu</th><th>Oleh</th><th class="num">Pasang</th><th class="num">Terendah</th><th class="num">Modal</th>@if ($ws->showsShopPrice())<th class="num">Toko</th>@endif</tr></thead>
+                    <tbody>
+                        @foreach ($priceChanges as $change)
+                            <tr>
+                                <td class="nowrap">{{ $change->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</td>
+                                <td>{{ $change->changer?->name ?? '—' }}@if ($change->source === 'import') <small>(import)</small>@elseif ($change->source === 'purchase') <small>(stok masuk)</small>@endif</td>
+                                <td class="num">{{ $rp($change->install_price) }}</td>
+                                <td class="num">{{ $rp($change->install_price_min) }}</td>
+                                <td class="num">{{ $rp($change->cost_price) }}</td>
+                                @if ($ws->showsShopPrice())<td class="num">{{ $rp($change->shop_price) }}</td>@endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </details>
+        @endif
+        <p class="form-hint">Harga berlaku di semua toko. <a href="{{ $ws->route('sparepart.edit', $part) }}">Ubah harga</a>.</p>
+    </section>
+
     {{-- Stok semua cabang aktif: baca saja (pengecualian isolasi disetujui pemilik). --}}
     <section class="customers-card customer-form-card">
         <p class="field-label">STOK PER CABANG</p>
@@ -43,7 +78,7 @@
         <p class="form-hint">Stok cabang lain hanya bisa dilihat. Pindah stok antar cabang belum tersedia.</p>
         <p class="customers-description" style="margin-top:8px">
             Cabang ini: stok rusak <strong data-damaged>{{ $damaged }}</strong> pcs (tidak bisa dipakai) ·
-            Harga modal terakhir <strong data-last-cost>{{ $lastCost === null ? '—' : 'Rp '.number_format($lastCost, 0, ',', '.') }}</strong>
+            Modal pembelian terakhir <strong data-last-cost>{{ $lastCost === null ? '—' : 'Rp '.number_format($lastCost, 0, ',', '.') }}</strong>
             <small>(dari pembelian terakhir cabang ini)</small>
         </p>
     </section>
@@ -73,7 +108,7 @@
             </div>
             <button type="submit" class="customer-btn primary">Simpan</button>
         </form>
-        <p class="form-hint">Stok masuk dari supplier dicatat lewat <a href="{{ $ws->route('pembelian.create') }}">Stok Masuk</a>. "Tandai rusak" memindahkan stok tersedia ke stok rusak; "Buang barang rusak" mengurangi stok rusak.</p>
+        <p class="form-hint">Stok masuk dari supplier dicatat lewat <a href="{{ $ws->route('pembelian.create', ['sparepart' => $part->id]) }}" data-stockin-link>Stok Masuk</a>. "Tandai rusak" memindahkan stok tersedia ke stok rusak; "Buang barang rusak" mengurangi stok rusak.</p>
     </section>
 
     <section class="customers-card customer-form-card">

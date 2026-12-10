@@ -41,6 +41,12 @@ Route::get('/sparepart/{sparePart}/edit', [SparePartController::class, 'edit'])
     ->whereNumber('sparePart')->name('sparepart.edit');
 Route::put('/sparepart/{sparePart}', [SparePartController::class, 'update'])
     ->whereNumber('sparePart')->name('sparepart.update');
+// CR-UJI-9 — ubah harga cepat dari baris katalog.
+Route::patch('/sparepart/{sparePart}/harga', [SparePartController::class, 'updatePrices'])
+    ->whereNumber('sparePart')->name('sparepart.harga');
+// CR-UJI-12 — kualitas baru dari barang yang sudah ada (dari form Stok Masuk).
+Route::post('/sparepart/{sparePart}/kualitas', [SparePartController::class, 'storeVariant'])
+    ->whereNumber('sparePart')->name('sparepart.kualitas');
 Route::post('/sparepart/{sparePart}/stok', [StockMovementController::class, 'store'])
     ->whereNumber('sparePart')->name('sparepart.stok');
 Route::get('/master-sparepart', [CatalogMasterController::class, 'index'])

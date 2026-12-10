@@ -45,6 +45,9 @@ final class OwnerOverview
                 'completed' => (int) $cards['completed'],
                 'active' => (int) array_sum(array_diff_key($snapshot, ['siap_diambil' => 0])),
                 'ready' => (int) ($snapshot['siap_diambil'] ?? 0),
+                'inspecting' => (int) ($snapshot['dalam_pemeriksaan'] ?? 0),
+                'awaiting' => (int) ($snapshot['menunggu_persetujuan'] ?? 0),
+                'repairing' => (int) ($snapshot['dalam_perbaikan'] ?? 0),
                 'cash' => (int) $finance['cash']['net'],
                 'revenue' => $finance['revenue'],
                 'cost' => $finance['cost'],
@@ -57,7 +60,7 @@ final class OwnerOverview
         }))->values()->all();
 
         $total = [];
-        foreach (['received', 'completed', 'active', 'ready', 'cash', 'revenue', 'cost', 'profit', 'cost_unknown', 'stock_value', 'low_stock', 'stuck'] as $key) {
+        foreach (['received', 'completed', 'active', 'ready', 'inspecting', 'awaiting', 'repairing', 'cash', 'revenue', 'cost', 'profit', 'cost_unknown', 'stock_value', 'low_stock', 'stuck'] as $key) {
             $total[$key] = (int) array_sum(array_column($rows, $key));
         }
 

@@ -35,6 +35,21 @@ final class Workspace
     }
 
     /**
+     * Kolom "harga toko" sparepart (CR-UJI-9): Owner selalu melihat; Admin hanya bila tokonya
+     * menjual sparepart lepas (branches.sells_parts, saat ini ITC).
+     */
+    public function showsShopPrice(): bool
+    {
+        if ($this->isOwner()) {
+            return true;
+        }
+
+        $branchId = request()->user()?->getAttribute('branch_id');
+
+        return $branchId !== null && (bool) Branch::query()->whereKey($branchId)->value('sells_parts');
+    }
+
+    /**
      * URL untuk nama route TANPA awalan area (mis. 'sparepart.show').
      */
     public function route(string $name, mixed $parameters = []): string

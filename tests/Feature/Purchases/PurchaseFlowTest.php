@@ -197,4 +197,40 @@ class PurchaseFlowTest extends TestCase
         $this->actingAs(User::factory()->admin()->forBranch($serpong)->create())
             ->get(route('admin.supplier'))->assertOk()->assertSee('Toko Part Jaya');
     }
+    public function test_stock_in_form_offers_searchable_parts_with_last_cost_and_preselect(): void
+    {
+        $lcd = $this->part();
+        $lcd->forceFill(['cost_price' => 300000])->save();
+        $this->buy([['spare_part_id' => $lcd->id, 'quantity' => 2, 'unit_cost' => '350.000']])->assertSessionHasNoErrors();
+
+        $response = $this->get(route('admin.pembelian.create', ['sparepart' => $lcd->id]))->assertOk()
+            ->assertSee('id="part-search"', false)
+            ->assertSee('Dibeli khusus untuk satu pesanan?');
+        $html = $response->getContent();
+        preg_match('#<script type="application/json" nonce="[^"]*" id="purchase-parts">(.*?)</script>#s', $html, $parts);
+        preg_match('#<script type="application/json" nonce="[^"]*" id="purchase-initial">(.*?)</script>#s', $html, $initial);
+
+        $row = collect(json_decode($parts[1], true))->firstWhere('id', $lcd->id);
+        $this->assertSame(['stock' => 2, 'cost' => 350000], ['stock' => $row['stock'], 'cost' => $row['cost']], 'harga beli terakhir cabang ini, bukan modal katalog');
+        $this->assertSame($lcd->id, json_decode($initial[1], true)['preselect']);
+        $this->get(route('admin.sparepart.show', $lcd))->assertSee('sparepart='.$lcd->id, false);
+    }
+    public function test_stock_in_updates_catalog_cost_but_backdated_note_does_not_override_newer_price(): void
+    {
+        $lcd = $this->part();
+        $lcd->forceFill(['cost_price' => 110000])->save();
+
+        $this->buy([['spare_part_id' => $lcd->id, 'quantity' => 2, 'unit_cost' => '120.000']])->assertSessionHasNoErrors();
+        $this->assertSame(120000, $lcd->fresh()->cost_price, 'harga naik dari supplier → modal katalog ikut');
+        $change = \App\Modules\Inventory\Models\SparePartPriceChange::query()->latest('id')->first();
+        $this->assertSame(['purchase', 120000], [$change->source, $change->cost_price]);
+        $this->get(route('admin.sparepart.show', $lcd))->assertSee('(stok masuk)');
+
+        // Nota lama (kemarin) dicatat belakangan: stok bertambah, modal terbaru tidak ditimpa.
+        $this->buy([['spare_part_id' => $lcd->id, 'quantity' => 1, 'unit_cost' => '100.000']], [
+            'purchased_on' => now(config('orders.number_timezone'))->subDay()->toDateString(),
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(120000, $lcd->fresh()->cost_price);
+        $this->assertSame(3, $this->balance($lcd)->available);
+    }
 }

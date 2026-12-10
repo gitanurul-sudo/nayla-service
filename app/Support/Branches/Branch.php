@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $code
  * @property string $name
  * @property bool $is_active
+ * @property bool $sells_parts  menjual sparepart lepas → pakai harga toko (CR-UJI-9)
  */
 class Branch extends Model
 {
@@ -38,6 +39,7 @@ class Branch extends Model
     {
         return [
             'is_active' => 'boolean',
+            'sells_parts' => 'boolean',
         ];
     }
 

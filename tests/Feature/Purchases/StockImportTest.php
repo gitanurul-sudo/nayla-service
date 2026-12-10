@@ -100,7 +100,7 @@ class StockImportTest extends TestCase
         $reader->close();
 
         $this->assertSame(['Data', 'Petunjuk'], array_keys($sheets));
-        $this->assertSame(['Nama barang', 'Kategori', 'Merek/Kualitas', 'Tipe HP cocok', 'SKU', 'Stok min', 'Harga modal', 'Jumlah'], $sheets['Data'][0]);
+        $this->assertSame(['Nama barang', 'Kategori', 'Merek/Kualitas', 'Tipe HP cocok', 'SKU', 'Stok min', 'Harga modal', 'Jumlah', 'Harga pasang', 'Harga pasang terendah', 'Harga toko'], $sheets['Data'][0]);
         $this->assertCount(1, $sheets['Data']); // tanpa contoh di sheet Data
         $this->assertContains('Tombol Dalam', array_column($sheets['Petunjuk'], 0));
     }

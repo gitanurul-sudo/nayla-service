@@ -33,14 +33,15 @@
                         <td>{{ $category->name }}</td>
                         <td>@if ($category->is_active)<span class="pill pill-success">Aktif</span>@else<span class="pill pill-neutral">Nonaktif</span>@endif</td>
                         <td>
-                            <form method="POST" action="{{ $ws->route('master-sparepart.kategori.garansi', $category) }}" class="inline-form">
+                            <form method="POST" action="{{ $ws->route('master-sparepart.kategori.garansi', $category) }}" class="inline-form" data-warranty-form>
                                 @csrf @method('PATCH')
                                 <select name="warranty_days" class="toolbar-select" aria-label="Garansi default {{ $category->name }}">
                                     @foreach (config('warranties.day_options') as $days)
                                         <option value="{{ $days }}" @selected($category->warranty_days === $days)>{{ $days ? $days.' hari' : 'Tanpa garansi' }}</option>
                                     @endforeach
                                 </select>
-                                <button type="submit" class="customer-btn ghost small">Simpan</button>
+                                <button type="submit" class="customer-btn ghost small" data-warranty-submit>Simpan</button>
+                                <span class="warranty-saved" data-warranty-status aria-live="polite"></span>
                             </form>
                         </td>
                         <td class="cell-action">
@@ -108,5 +109,30 @@
             </table>
         @endif
     </section>
+
+    <script @nonce>
+        (() => {
+            // Garansi default tersimpan langsung saat pilihan diubah; tanpa reload, posisi layar tetap.
+            document.querySelectorAll('[data-warranty-form]').forEach((form) => {
+                const status = form.querySelector('[data-warranty-status]');
+                form.querySelector('[data-warranty-submit]').hidden = true;
+                form.querySelector('select').addEventListener('change', async () => {
+                    status.className = 'warranty-saved is-busy';
+                    status.textContent = 'Menyimpan…';
+                    try {
+                        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { Accept: 'application/json' } });
+                        if (!res.ok) throw new Error();
+                        status.className = 'warranty-saved is-ok';
+                        status.textContent = '✓ Tersimpan';
+                        setTimeout(() => { if (status.textContent === '✓ Tersimpan') status.textContent = ''; }, 2500);
+                    } catch (_) {
+                        status.className = 'warranty-saved is-error';
+                        status.textContent = 'Gagal — klik Simpan';
+                        form.querySelector('[data-warranty-submit]').hidden = false;
+                    }
+                });
+            });
+        })();
+    </script>
 
 @endsection

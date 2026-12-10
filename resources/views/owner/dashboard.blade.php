@@ -28,7 +28,7 @@
     @include('reports.period-bar', ['route' => 'owner.dashboard'])
 
     {{-- KPI gabungan --}}
-    <section class="owner-kpis" aria-label="Ringkasan gabungan · {{ $period->label() }}">
+    <section class="owner-kpis owner-money" aria-label="Ringkasan gabungan · {{ $period->label() }}">
         <article class="owner-kpi is-primary">
             <span class="owner-kpi-label"><i data-lucide="wallet"></i> KAS MASUK BERSIH</span>
             <strong data-total="cash">{{ $rp($total['cash']) }}</strong>
@@ -40,14 +40,37 @@
             <small>Omzet {{ $rp($total['revenue']) }}</small>
         </article>
         <article class="owner-kpi">
-            <span class="owner-kpi-label"><i data-lucide="smartphone"></i> PESANAN MASUK</span>
-            <strong data-total="received">{{ $total['received'] }}</strong>
-            <small>{{ $total['completed'] }} selesai · {{ $total['active'] }} dalam proses</small>
-        </article>
-        <article class="owner-kpi">
             <span class="owner-kpi-label"><i data-lucide="package"></i> NILAI STOK</span>
             <strong data-total="stock_value">{{ $rp($total['stock_value']) }}</strong>
             <small>{{ $total['low_stock'] ? $total['low_stock'].' item menipis/habis' : 'Stok aman' }}</small>
+        </article>
+    </section>
+
+    {{-- Alur pesanan gabungan, urutan sama dengan dashboard Admin: masuk → diproses → siap diambil → selesai. --}}
+    <div class="section-caption">
+        <span>ALUR PESANAN · SEMUA TOKO</span>
+        <span class="section-caption-meta">{{ $period->label() }}</span>
+    </div>
+    <section class="owner-kpis owner-flow" aria-label="Alur pesanan semua toko">
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="inbox"></i> PESANAN MASUK</span>
+            <strong data-flow="received">{{ $total['received'] }}</strong>
+            <small>diterima</small>
+        </article>
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="wrench"></i> DIPROSES</span>
+            <strong data-flow="in_progress">{{ $total['active'] }}</strong>
+            <small>{{ $total['inspecting'] }} diperiksa · {{ $total['awaiting'] }} tunggu ACC · {{ $total['repairing'] }} diperbaiki</small>
+        </article>
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="package-check"></i> SIAP DIAMBIL</span>
+            <strong data-flow="ready">{{ $total['ready'] }}</strong>
+            <small>menunggu pelanggan</small>
+        </article>
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="circle-check"></i> SELESAI</span>
+            <strong data-flow="completed">{{ $total['completed'] }}</strong>
+            <small>lunas &amp; diserahkan</small>
         </article>
     </section>
 
@@ -94,9 +117,9 @@
 
                     <dl class="bc-stats">
                         <div><dt>Pesanan masuk</dt><dd>{{ $row['received'] }}</dd></div>
-                        <div><dt>Selesai</dt><dd>{{ $row['completed'] }}</dd></div>
-                        <div><dt>Dalam proses</dt><dd>{{ $row['active'] }}</dd></div>
+                        <div><dt>Diproses</dt><dd>{{ $row['active'] }}</dd></div>
                         <div><dt>Siap diambil</dt><dd>{{ $row['ready'] }}</dd></div>
+                        <div><dt>Selesai</dt><dd>{{ $row['completed'] }}</dd></div>
                         <div><dt>Laba kotor</dt><dd>{{ $rp($row['profit']) }}</dd></div>
                         <div><dt>Nilai stok</dt><dd>{{ $rp($row['stock_value']) }}</dd></div>
                     </dl>

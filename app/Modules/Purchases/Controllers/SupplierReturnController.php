@@ -19,6 +19,8 @@ use Illuminate\Validation\Rule;
 /** Retur ke supplier cabang login (§16.9; Slice 7A). Khusus Admin (role:admin). */
 class SupplierReturnController extends Controller
 {
+    public const MAX_ITEMS = 30;
+
     public function index(Request $request): View
     {
         $open = $request->query('status') !== 'semua';
@@ -37,9 +39,15 @@ class SupplierReturnController extends Controller
             'returns' => $returns,
             'open' => $open,
             'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name']),
+            // Hanya barang yang punya stok (tersedia/rusak) di cabang ini — daftar pendek, bukan 2.000+.
             'parts' => SparePart::query()
                 ->with('branchBalance:id,spare_part_id,available,damaged')
+                ->where(fn ($query) => $query
+                    ->whereHas('branchBalance', fn ($q) => $q->where('available', '>', 0)->orWhere('damaged', '>', 0))
+                    ->orWhere('spare_parts.id', (int) $request->query('sparepart', 0)))
                 ->orderBy('name')->get(['id', 'name', 'sku']),
+            'preselect' => (int) $request->query('sparepart', 0) ?: null,
+            'maxItems' => self::MAX_ITEMS,
             'sources' => ReturnSource::cases(),
             'token' => (string) Str::uuid(),
             'today' => self::today(),
@@ -48,6 +56,10 @@ class SupplierReturnController extends Controller
 
     public function store(Request $request, SupplierReturnService $service): RedirectResponse
     {
+        if ($request->has('items')) {
+            return $this->storeMany($request, $service);
+        }
+
         $data = $request->validate([
             'supplier_id' => ['required', 'integer'],
             'spare_part_id' => ['required', 'integer'],
@@ -66,6 +78,47 @@ class SupplierReturnController extends Controller
 
         return $this->toWorkspace('retur-supplier.show', $return)
             ->with('status', 'Retur tercatat. Barang keluar dari '.mb_strtolower($return->source->label()).' sambil menunggu jawaban supplier.');
+    }
+
+    /** Form banyak baris (CR-UJI-13): tiap baris punya supplier sendiri. */
+    private function storeMany(Request $request, SupplierReturnService $service): RedirectResponse
+    {
+        $rows = array_values(array_filter((array) $request->input('items', []), fn ($row) => is_array($row) && filled($row['spare_part_id'] ?? null)));
+        $request->merge(['items' => $rows]);
+
+        $data = $request->validate([
+            'items' => ['required', 'array', 'min:1', 'max:'.self::MAX_ITEMS],
+            'items.*.supplier_id' => ['required', 'integer'],
+            'items.*.spare_part_id' => ['required', 'integer'],
+            'items.*.source' => ['required', Rule::enum(ReturnSource::class)],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+            'items.*.reason' => ['required', 'string', 'max:'.SupplierReturn::REASON_MAX],
+            'sent_on' => ['required', 'date_format:Y-m-d'],
+            'submission_token' => ['required', 'uuid'],
+        ], [
+            'items.required' => 'Tambahkan minimal satu barang.',
+            'items.*.supplier_id.required' => 'Pilih supplier di setiap baris.',
+            'items.*.reason.required' => 'Alasan retur wajib diisi di setiap baris.',
+            'items.*.quantity.min' => 'Jumlah minimal 1.',
+        ]);
+
+        $returns = $service->sendMany(array_map(fn (array $row) => [
+            'supplier_id' => (int) $row['supplier_id'],
+            'spare_part_id' => (int) $row['spare_part_id'],
+            'source' => ReturnSource::from($row['source']),
+            'quantity' => (int) $row['quantity'],
+            'reason' => (string) $row['reason'],
+        ], $data['items']), CarbonImmutable::createFromFormat('Y-m-d', $data['sent_on']), $request->user(), $data['submission_token']);
+
+        if (count($returns) === 1) {
+            return $this->toWorkspace('retur-supplier.show', $returns[0])
+                ->with('status', 'Retur tercatat. Barang keluar dari stok sambil menunggu jawaban supplier.');
+        }
+
+        $suppliers = collect($returns)->pluck('supplier_id')->unique()->count();
+
+        return $this->toWorkspace('retur-supplier')
+            ->with('status', count($returns).' barang retur tercatat'.($suppliers > 1 ? " ke {$suppliers} supplier" : '').'. Barang keluar dari stok sambil menunggu jawaban supplier.');
     }
 
     public function show(SupplierReturn $supplierReturn): View

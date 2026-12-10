@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Katalog sparepart GLOBAL (OD-06): nama dipakai bersama 3 toko, stok per cabang.
- * Tanpa harga di Inventori Dasar. Dinonaktifkan, tidak dihapus (FR-ADM-INV-11).
+ * Harga katalog global (CR-UJI-9): modal, harga toko (cabang yang jual sparepart lepas), harga
+ * pasang normal + terendah. Diubah lewat PriceUpdate (tercatat siapa & kapan). Dinonaktifkan,
+ * tidak dihapus (FR-ADM-INV-11).
  */
 class SparePart extends Model
 {
@@ -28,7 +30,15 @@ class SparePart extends Model
      */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'min_stock' => 'integer'];
+        return [
+            'is_active' => 'boolean',
+            'min_stock' => 'integer',
+            'cost_price' => 'integer',
+            'shop_price' => 'integer',
+            'install_price' => 'integer',
+            'install_price_min' => 'integer',
+            'prices_updated_at' => 'datetime',
+        ];
     }
 
     /** @param Builder<self> $query */
@@ -44,6 +54,14 @@ class SparePart extends Model
     public static function composeName(string $baseName, ?string $variant): string
     {
         return $variant === null || $variant === '' ? $baseName : $baseName.self::VARIANT_SEPARATOR.$variant;
+    }
+
+    /** Kolom harga katalog (tidak mass-assignable; diubah lewat PriceUpdate). */
+    public const PRICE_FIELDS = ['cost_price', 'shop_price', 'install_price', 'install_price_min'];
+
+    public function hasPrices(): bool
+    {
+        return $this->install_price !== null || $this->cost_price !== null || $this->shop_price !== null;
     }
 
     /** Nama barang tanpa merek/kualitas (untuk form edit). */

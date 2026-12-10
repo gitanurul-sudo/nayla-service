@@ -211,7 +211,7 @@ class InventoryBasicsTest extends TestCase
         $this->assertStringContainsString('data-branch-stock="NS01">1<', $html);
         $this->assertStringContainsString('data-branch-stock="NS02">3<', $html);
 
-        $this->get(route('admin.sparepart'))->assertSee('NS02: 3');
+        $this->get(route('admin.sparepart'))->assertSee('NS02 3');
 
         // Mutasi dari Admin ITC selalu masuk cabang ITC, tidak bisa mengubah Serpong.
         $this->move($part, 'penyesuaian_masuk', 5, 'Tambah', null)->assertSessionHasNoErrors();

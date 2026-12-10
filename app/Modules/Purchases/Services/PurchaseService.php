@@ -3,6 +3,7 @@
 namespace App\Modules\Purchases\Services;
 
 use App\Modules\Inventory\Models\SparePart;
+use App\Modules\Inventory\Services\PriceUpdate;
 use App\Modules\Inventory\Services\StockMovementService;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Purchases\Models\Purchase;
@@ -23,7 +24,10 @@ use Illuminate\Validation\ValidationException;
  */
 class PurchaseService
 {
-    public function __construct(private readonly StockMovementService $stock) {}
+    public function __construct(
+        private readonly StockMovementService $stock,
+        private readonly PriceUpdate $prices,
+    ) {}
 
     /**
      * @param  list<array{spare_part_id: int, quantity: int, unit_cost: int}>  $items
@@ -89,6 +93,14 @@ class PurchaseService
                 );
 
                 $purchase->items()->create($item + ['stock_movement_id' => $movement->getKey()]);
+
+                // CR-UJI-11: harga beli baru = modal katalog (berlaku semua toko). Nota bertanggal
+                // mundur tidak menimpa harga yang diubah setelah tanggal itu.
+                $part = $parts[$item['spare_part_id']];
+                $changedOn = $part->prices_updated_at?->copy()->setTimezone(config('orders.number_timezone'))->toDateString();
+                if ($changedOn === null || $purchasedOn->toDateString() >= $changedOn) {
+                    $this->prices->apply($part, ['cost_price' => $item['unit_cost']], $admin, PriceUpdate::SOURCE_PURCHASE);
+                }
             }
 
             return $purchase;

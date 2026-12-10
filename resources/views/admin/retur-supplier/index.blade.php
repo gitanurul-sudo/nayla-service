@@ -19,49 +19,88 @@
         @if ($suppliers->isEmpty())
             <p class="customers-description">Belum ada supplier aktif. <a href="{{ $ws->route('supplier') }}">Tambah supplier</a> dulu.</p>
         @else
-            <form method="POST" action="{{ $ws->route('retur-supplier.store') }}" class="lookup-form" style="flex-wrap:wrap" data-return-form>
+            {{-- Banyak barang sekaligus (CR-UJI-13); tiap baris boleh beda supplier. --}}
+            @php($oldItems = array_values((array) old('items', [])) ?: [['supplier_id' => null, 'spare_part_id' => $preselect, 'source' => 'rusak', 'quantity' => 1, 'reason' => '']])
+            <form method="POST" action="{{ $ws->route('retur-supplier.store') }}" class="return-form" data-return-form>
                 @csrf
                 <input type="hidden" name="submission_token" value="{{ $token }}">
-                <div class="form-field">
-                    <label for="supplier_id">Supplier</label>
-                    <select id="supplier_id" name="supplier_id" required>
-                        @foreach ($suppliers as $supplier)
-                            <option value="{{ $supplier->id }}" @selected((int) old('supplier_id') === $supplier->id)>{{ $supplier->name }}</option>
-                        @endforeach
-                    </select>
+                <div class="return-meta">
+                    <div class="form-field">
+                        <label for="sent_on">Tanggal kirim</label>
+                        <input type="date" id="sent_on" name="sent_on" required max="{{ $today }}" value="{{ old('sent_on', $today) }}">
+                    </div>
+                    <p class="form-hint">Satu baris = satu barang. Barang dari supplier berbeda boleh dicatat sekaligus — pilih supplier di tiap baris.</p>
                 </div>
-                <div class="form-field" style="min-width:240px">
-                    <label for="spare_part_id">Sparepart</label>
-                    <select id="spare_part_id" name="spare_part_id" required>
-                        @foreach ($parts as $part)
-                            <option value="{{ $part->id }}" @selected((int) old('spare_part_id', request('sparepart')) === $part->id)>
-                                {{ $part->name }}{{ $part->sku ? ' · '.$part->sku : '' }} — tersedia {{ $part->branchBalance?->available ?? 0 }}, rusak {{ $part->branchBalance?->damaged ?? 0 }}
-                            </option>
-                        @endforeach
-                    </select>
+
+                <div class="return-head" aria-hidden="true">
+                    <span>Supplier</span><span>Sparepart</span><span>Dari</span><span>Jumlah</span><span>Alasan</span><span></span>
                 </div>
-                <div class="form-field">
-                    <label for="source">Dari</label>
-                    <select id="source" name="source" required>
-                        @foreach ($sources as $source)
-                            <option value="{{ $source->value }}" @selected(old('source', 'rusak') === $source->value)>{{ $source->label() }}</option>
-                        @endforeach
-                    </select>
+                <div class="return-rows" id="return-rows">
+                    @foreach ($oldItems as $i => $item)
+                        <div class="return-row" data-return-row>
+                            <select name="items[{{ $i }}][supplier_id]" required aria-label="Supplier">
+                                <option value="">— Pilih —</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier->id }}" @selected((int) ($item['supplier_id'] ?? 0) === $supplier->id)>{{ $supplier->name }}</option>
+                                @endforeach
+                            </select>
+                            <select name="items[{{ $i }}][spare_part_id]" required aria-label="Sparepart">
+                                <option value="">— Pilih barang —</option>
+                                @foreach ($parts as $part)
+                                    <option value="{{ $part->id }}" @selected((int) ($item['spare_part_id'] ?? 0) === $part->id)>
+                                        {{ $part->name }} — tersedia {{ $part->branchBalance?->available ?? 0 }}, rusak {{ $part->branchBalance?->damaged ?? 0 }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <select name="items[{{ $i }}][source]" required aria-label="Dari">
+                                @foreach ($sources as $source)
+                                    <option value="{{ $source->value }}" @selected(($item['source'] ?? 'rusak') === $source->value)>{{ $source->label() }}</option>
+                                @endforeach
+                            </select>
+                            <div class="stockin-qty" role="group" aria-label="Jumlah">
+                                <button type="button" class="qty-btn" data-step="-1" aria-label="Kurangi">−</button>
+                                <input type="number" name="items[{{ $i }}][quantity]" min="1" max="100000" required value="{{ $item['quantity'] ?? 1 }}" aria-label="Jumlah">
+                                <button type="button" class="qty-btn" data-step="1" aria-label="Tambah">+</button>
+                            </div>
+                            <input type="text" name="items[{{ $i }}][reason]" maxlength="500" required value="{{ $item['reason'] ?? '' }}" placeholder="mis. LCD bergaris dari awal" aria-label="Alasan">
+                            <button type="button" class="stockin-remove" data-remove aria-label="Hapus baris"><i data-lucide="x" aria-hidden="true"></i></button>
+                        </div>
+                    @endforeach
                 </div>
-                <div class="form-field">
-                    <label for="quantity">Jumlah (pcs)</label>
-                    <input type="number" id="quantity" name="quantity" min="1" required value="{{ old('quantity', 1) }}" style="width:90px">
+                <div class="return-actions">
+                    <button type="button" class="customer-btn ghost small" data-add-row><i data-lucide="plus"></i><span>Tambah barang</span></button>
+                    <button type="submit" class="customer-btn primary">Kirim Retur</button>
                 </div>
-                <div class="form-field">
-                    <label for="sent_on">Tanggal kirim</label>
-                    <input type="date" id="sent_on" name="sent_on" required max="{{ $today }}" value="{{ old('sent_on', $today) }}">
-                </div>
-                <div class="form-field" style="flex:1;min-width:220px">
-                    <label for="reason">Alasan</label>
-                    <input type="text" id="reason" name="reason" maxlength="500" required value="{{ old('reason') }}" placeholder="Contoh: LCD bergaris dari awal / salah tipe">
-                </div>
-                <button type="submit" class="customer-btn primary">Kirim Retur</button>
             </form>
+            <script @nonce>
+                (() => {
+                    // Tambah/hapus baris; supplier baris baru = supplier baris terakhir (sering sama).
+                    const rows = document.getElementById('return-rows');
+                    const max = {{ $maxItems }};
+                    const renumber = () => rows.querySelectorAll('[data-return-row]').forEach((row, i) => {
+                        row.querySelectorAll('[name^="items["]').forEach((f) => { f.name = f.name.replace(/items\[\d+\]/, `items[${i}]`); });
+                        row.querySelector('[data-remove]').hidden = rows.children.length === 1;
+                    });
+                    document.querySelector('[data-add-row]').addEventListener('click', () => {
+                        if (rows.children.length >= max) return;
+                        const last = rows.lastElementChild;
+                        const row = last.cloneNode(true);
+                        row.querySelectorAll('input[type=text]').forEach((f) => { f.value = ''; });
+                        row.querySelector('input[type=number]').value = 1;
+                        row.querySelectorAll('select').forEach((s, i) => { s.value = i === 0 ? last.querySelector('select').value : (i === 2 ? last.querySelectorAll('select')[2].value : ''); });
+                        rows.appendChild(row);
+                        renumber();
+                        (row.querySelector('select').value ? row.querySelectorAll('select')[1] : row.querySelector('select')).focus();
+                    });
+                    rows.addEventListener('click', (e) => {
+                        const step = e.target.closest('[data-step]');
+                        if (step) { const input = step.parentElement.querySelector('input'); input.value = Math.max(1, (parseInt(input.value, 10) || 0) + Number(step.dataset.step)); return; }
+                        const remove = e.target.closest('[data-remove]');
+                        if (remove && rows.children.length > 1) { remove.closest('[data-return-row]').remove(); renumber(); }
+                    });
+                    renumber();
+                })();
+            </script>
         @endif
     </section>
 

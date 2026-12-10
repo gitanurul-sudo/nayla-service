@@ -761,3 +761,185 @@ summary.field-label { display: list-item; cursor: pointer; }
 .secret-toggle:hover, .secret-toggle[aria-pressed="true"] { opacity: 1; }
 .secret-toggle svg { width: 18px; height: 18px; }
 .secret-refill { color: var(--warning, #b7791f); }
+
+/* Katalog & harga sparepart (CR-UJI-9) */
+.catalog-chips { padding: 14px 16px 0; flex-wrap: wrap; }
+.catalog-chips + .catalog-chips { padding-top: 8px; }
+.catalog-chips .chip-count { opacity: .6; font-size: 11px; margin-left: 4px; }
+.price-table td[data-price] { font-variant-numeric: tabular-nums; }
+.price-section .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 6px; }
+.rp-input { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.rp-input span { padding: 0 10px; color: var(--muted, #8a8f98); font-size: 13px; border-right: 1px solid var(--border); align-self: stretch; display: grid; place-items: center; }
+.rp-input input { border: 0 !important; box-shadow: none !important; flex: 1; min-width: 0; background: transparent; }
+.price-history { margin-top: 12px; }
+.price-history summary { cursor: pointer; font-size: 13px; color: var(--accent, #a8650f); }
+.price-history table { margin-top: 8px; }
+
+/* CR-UJI-9: ubah harga di baris katalog */
+.price-edit-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-left: 4px; border-radius: 8px; color: var(--muted, #8a8f98); vertical-align: middle; }
+.price-edit-btn:hover, .price-edit-btn[aria-expanded="true"] { background: var(--accent-soft, rgba(168,101,15,.12)); color: var(--accent, #a8650f); }
+.price-edit-btn svg { width: 14px; height: 14px; }
+.price-edit-row > td { background: var(--accent-soft, rgba(168,101,15,.06)); padding: 12px 14px !important; }
+.price-edit-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.price-edit-field { display: grid; gap: 4px; width: 170px; font-size: 12px; color: var(--muted, #8a8f98); }
+.price-edit-field .rp-input input { padding: 7px 8px; font-size: 14px; }
+.price-edit-field .field-error { color: var(--danger, #c0392b); }
+.price-edit-actions { display: flex; gap: 8px; margin-left: auto; }
+.price-table tr.is-flash > td { animation: price-flash 2.4s ease-out; }
+@keyframes price-flash { from { background: var(--accent-soft, rgba(168,101,15,.22)); } to { background: transparent; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* CR-UJI-9: kotak cari sparepart di diagnosis */
+.part-rows .part-filter { display: block; width: 100%; margin-bottom: 6px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 13px; }
+.part-rows .part-filter.is-empty { border-color: var(--danger, #e8735d); }
+.part-rows select { width: 100%; }
+.price-suggest { color: var(--accent, #a8650f); font-weight: 600; }
+.rp-input:focus-within { border-color: var(--accent, #a8650f); box-shadow: 0 0 0 3px var(--accent-soft, rgba(168,101,15,.15)); } .rp-input input:focus { outline: none; }
+
+/* CR-UJI-9 v2: katalog rapi — filter berlabel, kolom tetap, angka sejajar */
+.catalog-filter { display: grid; grid-template-columns: 84px 1fr; gap: 10px 12px; align-items: start; padding: 16px 16px 4px; }
+.catalog-filter-label { padding-top: 7px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.catalog-filter .catalog-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+.catalog-filter .status-chip { padding: 5px 10px; font-size: 13px; }
+.catalog-filter + .table-toolbar { border-top: 1px solid var(--border); margin-top: 10px; }
+.catalog-results { transition: opacity .15s; }
+.catalog-card.is-loading .catalog-results { opacity: .45; pointer-events: none; }
+.catalog-results .history-table-wrap { padding: 0 16px; }
+.price-table { table-layout: fixed; width: 100%; }
+.price-table col.w-quality { width: 120px; }
+.price-table col.w-money { width: 112px; }
+.price-table col.w-install { width: 150px; }
+.price-table col.w-stock { width: 112px; }
+.price-table col.w-branches { width: 110px; }
+.price-table col.w-action { width: 44px; }
+.price-table th, .price-table td { vertical-align: top; }
+.price-table th.num, .price-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price-table td.num .cell-sub { display: block; margin-top: 2px; font-size: 12px; }
+.price-table .col-part { max-width: none; min-width: 0; }
+.price-table tbody tr[data-part-row]:hover > td { background: var(--surface-2, rgba(0,0,0,.02)); }
+.price-table .stock-cell { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.price-table .branch-stock span { display: block; font-size: 12px; line-height: 1.6; }
+.price-table td.col-action { text-align: center; padding-left: 0; padding-right: 0; }
+.price-table .price-edit-btn { margin-left: 0; border: 1px solid var(--border); }
+.catalog-toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; max-width: 360px; padding: 12px 16px; border-radius: 12px; background: var(--text, #1f1f1f); color: var(--surface, #fff); font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.catalog-toast.is-error { background: var(--danger, #e8735d); color: #fff; }
+@media (max-width: 900px) { .catalog-filter { grid-template-columns: 1fr; } .catalog-filter-label { padding-top: 0; } .price-table { table-layout: auto; } }
+/* CR-UJI-9 v3: tidak ada isi yang menabrak kolom sebelah */
+.price-table { min-width: 1080px; }
+.price-table td:not(.num) { white-space: normal; overflow-wrap: anywhere; }
+.price-table td.col-part .cell-link { display: inline; white-space: normal; overflow-wrap: anywhere; }
+.price-table .variant-tag { white-space: normal; overflow-wrap: anywhere; max-width: 100%; line-height: 1.35; }
+.price-table td.num { overflow: hidden; text-overflow: ellipsis; }
+.price-table col.w-install { width: 165px; }
+.price-table td:nth-child(2) { padding-left: 12px; }
+.catalog-results .history-table-wrap { overflow-x: auto; }
+/* CR-UJI-9 v4: muat di layar laptop (stok cabang lain di bawah stok) */
+.price-table { min-width: 860px; }
+.price-table col.w-quality { width: 108px; }
+.price-table col.w-money { width: 96px; }
+.price-table col.w-install { width: 150px; }
+.price-table col.w-stock { width: 112px; }
+.price-table .branch-stock { display: flex !important; justify-content: flex-end; gap: 8px; font-size: 11.5px; }
+.price-table .branch-stock span { display: inline; font-size: inherit; line-height: inherit; }
+/* CR-UJI-10: form stok masuk — cari, klik tambah, jumlah − / + */
+.stockin .customers-card + .customers-card { margin-top: 14px; }
+.stockin-head { grid-template-columns: 1.3fr 1fr 1fr; }
+.stockin-order { margin-top: 10px; }
+.stockin-order summary { cursor: pointer; font-size: 13px; color: var(--accent); width: fit-content; }
+.stockin-order .form-field { max-width: 340px; margin-top: 10px; }
+.stockin-search { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.stockin-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.stockin-search svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.stockin-search input { flex: 1; border: 0 !important; box-shadow: none !important; background: transparent; padding: 12px 0; font-size: 14px; outline: none; }
+.stockin-results { position: absolute; z-index: 30; left: -1px; right: -1px; top: calc(100% + 4px); max-height: 340px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 14px 34px rgba(0,0,0,.14); }
+.stockin-results li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
+.stockin-results li small { flex: none; color: var(--muted); font-size: 12px; }
+.stockin-results li:hover, .stockin-results li.is-active { background: var(--accent-soft); }
+.stockin-results li.is-empty { cursor: default; color: var(--muted); }
+.stockin-list { display: grid; gap: 8px; margin-top: 14px; }
+.stockin-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 170px 120px 32px; gap: 14px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.stockin-row.is-flash { animation: price-flash 1.6s ease-out; }
+.stockin-name strong { display: block; font-size: 13.5px; color: var(--text); overflow-wrap: anywhere; line-height: 1.4; }
+.stockin-qty { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.stockin-qty input { width: 56px; border: 0 !important; box-shadow: none !important; text-align: center; font-weight: 700; font-size: 15px; padding: 7px 0; background: transparent; -moz-appearance: textfield; }
+.stockin-qty input::-webkit-outer-spin-button, .stockin-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qty-btn { width: 36px; height: 36px; border: 0; background: var(--surface-3); color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; }
+.qty-btn:hover { background: var(--accent-soft); color: var(--accent); }
+.stockin-cost { display: grid; gap: 3px; }
+.stockin-cost .rp-input input { padding: 7px 8px; }
+.stockin-subtotal { display: grid; gap: 3px; text-align: right; font-variant-numeric: tabular-nums; }
+.stockin-remove { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.stockin-remove:hover { background: var(--danger-soft); color: var(--danger); }
+.stockin-remove svg { width: 16px; height: 16px; }
+.stockin-empty { margin: 14px 0 0; padding: 18px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; color: var(--muted); font-size: 13px; }
+.stockin-empty.is-warning { border-color: var(--danger); color: var(--danger); }
+.stockin-total { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-2); }
+.stockin-total strong { color: var(--text); }
+#purchase-total { font-size: 17px; margin-left: 6px; }
+@media (max-width: 900px) { .stockin-head { grid-template-columns: 1fr; } .stockin-row { grid-template-columns: 1fr auto; } .stockin-cost, .stockin-subtotal { grid-column: span 1; } }
+.stockin .form-grid.stockin-head { grid-template-columns: 1.3fr 1fr 1fr; } @media (max-width: 900px) { .stockin .form-grid.stockin-head { grid-template-columns: 1fr; } }
+/* CR-UJI-10 v2: pilih barang di halaman (bukan dropdown) + daftar barang masuk berkolom */
+.stockin-filter { padding: 0 0 12px; }
+.stockin-picker { margin: 10px 0 0; padding: 4px; list-style: none; max-height: 330px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.stockin-picker:empty { display: none; }
+.stockin-picker li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.stockin-picker li + li { border-top: 1px solid var(--border); border-radius: 0; }
+.stockin-picker li:hover, .stockin-picker li.is-active { background: var(--accent-soft); }
+.stockin-picker .pick-name { display: block; font-size: 13.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.stockin-picker small { color: var(--muted); font-size: 12px; }
+.stockin-picker .pick-add { flex: none; padding: 4px 10px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.stockin-picker li.is-added .pick-add { background: var(--accent); color: var(--on-accent, #fff); }
+.stockin-picker-note { margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); }
+.stockin-picker-note:empty { display: none; }
+.stockin-head-row, .stockin-row { display: grid; grid-template-columns: minmax(0, 1fr) 138px 170px 120px 32px; gap: 14px; align-items: center; }
+.stockin-head-row { padding: 0 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.stockin-head-row .num, .stockin-subtotal { text-align: right; }
+.stockin-list { margin-top: 0; }
+.stockin-row { padding: 10px 12px; }
+.stockin-row .stockin-cost { width: 100%; }
+.stockin-subtotal { display: block; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+.stockin-qty { justify-self: start; }
+@media (max-width: 900px) { .stockin-head-row { display: none; } .stockin-row { grid-template-columns: 1fr auto; } }
+.stockin-row .rp-input.stockin-cost { display: flex; gap: 0; } .stockin-row .rp-input.stockin-cost input { padding: 7px 8px; }
+/* CR-UJI-12: kolom kualitas terpisah + kualitas baru dari form Stok Masuk */
+.stockin-head-row, .stockin-row { grid-template-columns: minmax(0, 1fr) 140px 138px 160px 112px 32px; }
+.stockin-quality .variant-tag, .pick-quality .variant-tag { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.stockin-picker li { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; }
+.pick-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.pick-variant { padding: 4px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.pick-variant:hover { background: var(--surface-3); color: var(--text); }
+.pick-variant-form { padding: 12px 14px; margin: 2px 0 6px; border: 1px dashed var(--accent); border-radius: 10px; background: var(--accent-soft); list-style: none; }
+.pick-variant-form > p { margin: 0 0 8px; font-size: 13px; color: var(--text-2); }
+.pick-variant-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.pick-variant-fields label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.pick-variant-fields input[data-v-name] { width: 200px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.pick-variant-fields .rp-input { width: 160px; }
+.pick-variant-fields .rp-input input { padding: 7px 8px; }
+@media (max-width: 900px) { .stockin-picker li { grid-template-columns: 1fr auto; } .pick-quality { display: none; } }
+.stockin-picker li.pick-variant-form { display: block; cursor: default; } .stockin-picker li.pick-variant-form:hover { background: var(--accent-soft); }
+/* Garansi kategori: simpan langsung */
+.warranty-saved { margin-left: 8px; font-size: 12.5px; font-weight: 600; }
+.warranty-saved.is-busy { color: var(--muted); }
+.warranty-saved.is-ok { color: var(--success); }
+.warranty-saved.is-error { color: var(--danger); }
+/* CR-UJI-13: retur supplier banyak barang */
+.return-meta { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.return-meta .form-field { width: 200px; }
+.return-meta .form-hint { margin: 0 0 10px; }
+.return-head, .return-row { display: grid; grid-template-columns: 180px minmax(0, 1.4fr) 140px 138px minmax(0, 1fr) 32px; gap: 10px; align-items: center; }
+.return-head { padding: 0 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.return-rows { display: grid; gap: 8px; }
+.return-row { padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.return-row select, .return-row input[type=text] { width: 100%; min-width: 0; }
+.return-row .stockin-qty input { width: 56px; }
+.return-actions { display: flex; justify-content: space-between; margin-top: 12px; }
+@media (max-width: 1100px) { .return-head { display: none; } .return-row { grid-template-columns: 1fr 1fr; } }
+/* Kotak isian di baris tabel/daftar (retur, diagnosis) — gaya sama dengan .form-field */
+.return-row select, .return-row input[type=text],
+.part-rows select, .part-rows input[type=text], .part-rows input[type=number] {
+    padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--sidebar); color: var(--text); font-family: inherit; font-size: 13.5px; outline: none;
+}
+.return-row select:focus, .return-row input[type=text]:focus,
+.part-rows select:focus, .part-rows input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 8%, transparent); }
+.return-row .stockin-qty input { padding: 7px 0; border: 0; background: transparent; }

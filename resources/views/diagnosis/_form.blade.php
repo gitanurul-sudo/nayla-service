@@ -27,7 +27,8 @@
 
     $optionLabel = function ($part) use ($isAdmin, $otherBranchStock) {
         $mine = (int) ($part->branchBalance?->available ?? 0);
-        $label = $part->name.' — '.($mine > 0 ? "stok {$mine}" : 'Habis');
+        $label = $part->name.' — '.($mine > 0 ? "stok {$mine}" : 'Habis')
+            .($part->install_price !== null ? ' — Rp '.number_format($part->install_price, 0, ',', '.') : '');
         if ($isAdmin) {
             $others = collect($otherBranchStock->get($part->id, []))
                 ->reject(fn ($row) => $row['branch_id'] === auth()->user()->branch_id || $row['available'] < 1)
@@ -42,6 +43,31 @@
 
         return $label;
     };
+
+    // Pilihan sparepart dirender sekali (2.000+ barang). Yang cocok dengan HP pesanan di atas;
+    // data-search = nama + tipe HP untuk kotak cari.
+    $compatible = array_flip($compatiblePartIds ?? []);
+    $optionHtml = $partOptions->mapWithKeys(fn ($part) => [$part->id => sprintf(
+        '<option value="%d" data-price="%s" data-price-min="%s" data-search="%s">%s</option>',
+        $part->id, $part->install_price, $part->install_price_min,
+        e(mb_strtolower($part->name.' '.$part->deviceModels->map->label()->join(' '))),
+        e($optionLabel($part)),
+    )]);
+    $deviceLabel = trim($order->device_brand.' '.$order->device_model);
+    $renderOptions = function (?int $selected) use ($optionHtml, $compatible, $deviceLabel) {
+        $mark = fn (int $id, string $html) => $id === $selected ? str_replace('<option ', '<option selected ', $html) : $html;
+        $top = $rest = '';
+        foreach ($optionHtml as $id => $html) {
+            isset($compatible[$id]) ? $top .= $mark($id, $html) : $rest .= $mark($id, $html);
+        }
+        if ($top === '') {
+            return $rest;
+        }
+
+        return '<optgroup label="'.e('Cocok untuk '.$deviceLabel).'" data-compatible>'.$top.'</optgroup>'
+            .'<optgroup label="Semua sparepart lain">'.$rest.'</optgroup>';
+    };
+    $filterBox = '<input type="search" class="part-filter" data-part-filter placeholder="Cari: lcd a15, batt ip 11…" autocomplete="off" aria-label="Cari sparepart">';
 @endphp
 
 @if ($showFlash && session('status'))
@@ -112,6 +138,7 @@
                     <input type="text" inputmode="numeric" id="estimated_total" name="estimated_total" maxlength="15"
                            value="{{ old('estimated_total', $current?->estimated_total) }}" placeholder="Contoh: 850000">
                     <p class="form-hint">Satu angka final, sudah termasuk jasa.</p>
+                    <p class="form-hint price-suggest" data-price-suggest hidden></p>
                 </div>
                 <div class="form-field">
                     <label for="estimated_duration">Estimasi durasi <span aria-hidden="true">*</span></label>
@@ -127,11 +154,10 @@
                     @foreach ($rows as $i => $row)
                         <tr>
                             <td>
+                                {!! $filterBox !!}
                                 <select name="parts[{{ $i }}][spare_part_id]" aria-label="Sparepart baris {{ $i + 1 }}">
                                     <option value="">— Pilih —</option>
-                                    @foreach ($partOptions as $part)
-                                        <option value="{{ $part->id }}" @selected((int) ($row['spare_part_id'] ?? 0) === $part->id)>{{ $optionLabel($part) }}</option>
-                                    @endforeach
+                                    {!! $renderOptions((int) ($row['spare_part_id'] ?? 0) ?: null) !!}
                                 </select>
                             </td>
                             <td><input type="text" name="parts[{{ $i }}][manual_name]" maxlength="150" value="{{ $row['manual_name'] ?? '' }}" aria-label="Nama manual baris {{ $i + 1 }}"></td>
@@ -262,14 +288,14 @@
 @endif
 
 @if ($showForm)
+    <script type="application/json" @nonce id="part-aliases">@json(\App\Modules\Inventory\Queries\SparePartList::ALIASES)</script>
     <template id="partRowTemplate">
         <tr>
             <td>
+                {!! $filterBox !!}
                 <select name="parts[__i__][spare_part_id]" aria-label="Sparepart">
                     <option value="">— Pilih —</option>
-                    @foreach ($partOptions as $part)
-                        <option value="{{ $part->id }}">{{ $optionLabel($part) }}</option>
-                    @endforeach
+                    {!! $renderOptions(null) !!}
                 </select>
             </td>
             <td><input type="text" name="parts[__i__][manual_name]" maxlength="150" aria-label="Nama manual"></td>
@@ -289,12 +315,85 @@
             document.getElementById('addPartRow').addEventListener('click', function () {
                 if (next >= {{ \App\Modules\Diagnosis\Requests\SaveDiagnosisRequest::MAX_PARTS }}) return;
                 body.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__i__', String(next++)));
+                body.lastElementChild.querySelector('[data-part-filter]').focus();
                 dirty = true;
             });
 
             let dirty = false;
             let submitting = false;
             form.addEventListener('input', () => { dirty = true; });
+
+            // Harga pasang dari katalog (CR-UJI-9): jumlahkan sparepart terpilih; isi estimasi otomatis
+            // selama estimasi masih kosong atau belum diketik manual. Tetap boleh diubah.
+            const total = document.getElementById('estimated_total');
+            const suggest = form.querySelector('[data-price-suggest]');
+            const rupiah = n => 'Rp ' + n.toLocaleString('id-ID');
+            let autoValue = null;
+            function sumPrices() {
+                let normal = 0, low = 0, count = 0, missing = 0;
+                body.querySelectorAll('tr').forEach(function (tr) {
+                    const select = tr.querySelector('select');
+                    const option = select && select.selectedOptions[0];
+                    if (!option || !option.value) return;
+                    const qty = Math.max(1, parseInt(tr.querySelector('input[type=number]').value || '1', 10));
+                    if (option.dataset.price === '') { missing++; return; }
+                    const price = parseInt(option.dataset.price, 10);
+                    const min = option.dataset.priceMin === '' ? price : parseInt(option.dataset.priceMin, 10);
+                    normal += price * qty; low += min * qty; count++;
+                });
+                return { normal, low, count, missing };
+            }
+            function refreshSuggestion() {
+                if (!total || !suggest) return;
+                const s = sumPrices();
+                if (s.count === 0 && s.missing === 0) { suggest.hidden = true; return; }
+                let text = 'Harga pasang dari katalog: ' + rupiah(s.normal);
+                if (s.low < s.normal) text += ' (nego min ' + rupiah(s.low) + ')';
+                if (s.missing) text += ' · ' + s.missing + ' sparepart belum ada harga';
+                suggest.textContent = text;
+                suggest.hidden = false;
+                const current = total.value.replace(/\D+/g, '');
+                if (s.count > 0 && (current === '' || current === autoValue)) {
+                    autoValue = String(s.normal);
+                    total.value = autoValue;
+                }
+            }
+            body.addEventListener('change', refreshSuggestion);
+
+            // Kotak cari per baris: semua kata harus cocok dari AWAL kata di nama/tipe HP, atau sebutan
+            // sehari-harinya (iphone → ip, batre → batt). Enter = buka daftar.
+            const aliases = JSON.parse(document.getElementById('part-aliases').textContent);
+            const tokensOf = option => option._tokens || (option._tokens = option.dataset.search.split(/[^a-z0-9]+/).filter(Boolean));
+            const wordHits = (option, word) => [word, ...(aliases[word] || [])].some(w => tokensOf(option).some(t => t.startsWith(w)));
+            function filterOptions(input) {
+                const select = input.parentElement.querySelector('select');
+                const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+                let shown = 0, firstShown = null;
+                select.querySelectorAll('option[data-search]').forEach(function (option) {
+                    const hit = words.every(w => wordHits(option, w));
+                    option.hidden = !hit;
+                    if (hit) { shown++; firstShown = firstShown || option; }
+                });
+                select.querySelectorAll('optgroup').forEach(g => { g.hidden = !g.querySelector('option:not([hidden])'); });
+                input.classList.toggle('is-empty', words.length > 0 && shown === 0);
+                input.title = words.length ? shown + ' cocok' : '';
+                if (shown === 1 && select.value !== firstShown.value) {
+                    select.value = firstShown.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+            body.addEventListener('input', function (e) {
+                if (e.target.matches('[data-part-filter]')) filterOptions(e.target);
+            });
+            body.addEventListener('keydown', function (e) {
+                if (!e.target.matches('[data-part-filter]') || e.key !== 'Enter') return;
+                e.preventDefault(); // jangan kirim form
+                const select = e.target.parentElement.querySelector('select');
+                select.focus();
+                if (typeof select.showPicker === 'function') { try { select.showPicker(); } catch (_) {} }
+            });
+            body.addEventListener('input', function (e) { if (e.target.type === 'number') refreshSuggestion(); });
+            refreshSuggestion();
             form.addEventListener('submit', () => { submitting = true; });
             window.addEventListener('beforeunload', function (event) {
                 if (dirty && !submitting) { event.preventDefault(); event.returnValue = ''; }

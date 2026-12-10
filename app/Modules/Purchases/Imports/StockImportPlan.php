@@ -13,6 +13,7 @@ use App\Modules\Inventory\Models\StockMovement;
  *
  * - Sparepart dicocokkan lewat nama lengkap "Nama · Merek" (huruf besar/kecil diabaikan); belum ada →
  *   dibuat (2a). Data katalog sparepart yang sudah ada tidak diubah; tipe HP hanya ditambahkan.
+ *   Pengecualian CR-UJI-9: kolom harga yang DIISI memperbarui harga katalog (modal = Harga modal).
  * - Tipe HP yang belum ada dibuat (1a): kata pertama = merek ("Samsung A15" → Samsung / A15).
  * - Mode stok_awal: baris dengan jumlah, untuk sparepart yang sudah punya riwayat stok di cabang ini,
  *   dilewati (bukan error). Mode barang_datang: jumlah wajib, jadi satu pembelian bertanggal.
@@ -103,7 +104,16 @@ final class StockImportPlan
 
             $minStock = $this->integer($v['min_stock'] ?? null, 'Stok min', 0, self::MAX_QUANTITY, $errors) ?? 2;
             $quantity = $this->integer($v['quantity'] ?? null, 'Jumlah', 0, self::MAX_QUANTITY, $errors);
-            $unitCost = $this->money($v['unit_cost'] ?? null, $errors);
+            $unitCost = $this->money($v['unit_cost'] ?? null, $errors, 'Harga modal');
+            $prices = array_filter([
+                'cost_price' => $unitCost,
+                'install_price' => $this->money($v['install_price'] ?? null, $errors, 'Harga pasang'),
+                'install_price_min' => $this->money($v['install_price_min'] ?? null, $errors, 'Harga pasang terendah'),
+                'shop_price' => $this->money($v['shop_price'] ?? null, $errors, 'Harga toko'),
+            ], fn ($price) => $price !== null);
+            if (isset($prices['install_price'], $prices['install_price_min']) && $prices['install_price_min'] > $prices['install_price']) {
+                $errors[] = 'Harga pasang terendah lebih tinggi dari harga pasang.';
+            }
 
             [$modelLabels, $newModels] = $this->models($v['models'] ?? null, $models, $errors);
 
@@ -140,6 +150,7 @@ final class StockImportPlan
                 'new_models' => $newModels,
                 'quantity' => $quantity ?? 0,
                 'unit_cost' => $unitCost,
+                'prices' => $prices,
                 'stock' => $stock,
                 'errors' => $errors,
             ];
@@ -154,6 +165,7 @@ final class StockImportPlan
                 'rows' => count($rows),
                 'new_parts' => count(array_filter($valid, fn (array $r) => $r['part_id'] === null)),
                 'new_models' => count(array_unique(array_merge([], ...array_column($valid, 'new_models')))),
+                'priced' => count(array_filter($valid, fn (array $r) => $r['prices'] !== [])),
                 'stocked' => count(array_filter($valid, fn (array $r) => in_array($r['stock'], ['initial', 'purchase'], true))),
                 'skipped' => count(array_filter($valid, fn (array $r) => $r['stock'] === 'skip')),
                 'quantity' => array_sum(array_map(fn (array $r) => in_array($r['stock'], ['initial', 'purchase'], true) ? $r['quantity'] : 0, $valid)),
@@ -201,7 +213,7 @@ final class StockImportPlan
      *
      * @param  list<string>  $errors
      */
-    private function money(mixed $value, array &$errors): ?int
+    private function money(mixed $value, array &$errors, string $label = 'Harga modal'): ?int
     {
         if ($value === null || $value === '') {
             return null;
@@ -212,14 +224,14 @@ final class StockImportPlan
             $clean = preg_replace('/^rp\.?\s*/i', '', trim((string) $value)) ?? '';
             $clean = preg_replace('/[.,]00$/', '', str_replace(' ', '', $clean)) ?? '';
             if (! preg_match('/^\d{1,3}([.,]\d{3})*$|^\d+$/', $clean)) {
-                $errors[] = 'Harga modal harus angka rupiah, mis. 150000.';
+                $errors[] = "{$label} harus angka rupiah, mis. 150000.";
 
                 return null;
             }
             $amount = (int) preg_replace('/\D/', '', $clean);
         }
         if ($amount < 0 || $amount > self::MAX_COST) {
-            $errors[] = 'Harga modal di luar batas.';
+            $errors[] = "{$label} di luar batas.";
 
             return null;
         }

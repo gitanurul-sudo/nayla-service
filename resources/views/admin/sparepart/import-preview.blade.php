@@ -39,6 +39,7 @@
         <div><dt>Sparepart baru</dt><dd>{{ $s['new_parts'] }}</dd></div>
         <div><dt>Tipe HP baru</dt><dd>{{ $s['new_models'] }}</dd></div>
         <div><dt>Tambah stok</dt><dd>{{ $s['stocked'] }} <small>({{ $s['quantity'] }} pcs)</small></dd></div>
+        <div><dt>Harga diperbarui</dt><dd data-import-priced>{{ $s['priced'] ?? 0 }}</dd></div>
         <div><dt>Nilai modal</dt><dd>{{ Payment::rupiah($s['cost']) }}</dd></div>
         <div @class(['is-danger' => $plan['error_count'] > 0])><dt>Baris error</dt><dd data-import-errors="{{ $plan['error_count'] }}">{{ $plan['error_count'] }}</dd></div>
     </dl>
@@ -64,6 +65,7 @@
                         <th scope="col">Tipe HP</th>
                         <th scope="col">Jumlah</th>
                         <th scope="col">Harga modal</th>
+                        <th scope="col">Harga pasang</th>
                         <th scope="col">Hasil</th>
                     </tr>
                 </thead>
@@ -84,6 +86,10 @@
                             </td>
                             <td>{{ $row['quantity'] ?: '—' }}</td>
                             <td>{{ $row['unit_cost'] !== null ? Payment::rupiah($row['unit_cost']) : '—' }}</td>
+                            <td>
+                                {{ isset($row['prices']['install_price']) ? Payment::rupiah($row['prices']['install_price']) : '—' }}
+                                @isset($row['prices']['install_price_min'])<span class="cell-sub">min {{ Payment::rupiah($row['prices']['install_price_min']) }}</span>@endisset
+                            </td>
                             <td>
                                 @if ($row['errors'] !== [])
                                     <ul class="import-errors">

@@ -154,6 +154,12 @@ class WarrantyClaimTest extends TestCase
         $this->assertSame(14, $category->fresh()->warranty_days);
         $this->assertSame(30, $item->fresh()->days);
 
+        // Halaman kategori menyimpan langsung (tanpa reload) lewat JSON.
+        $this->get(route('admin.master-sparepart'))->assertSee('data-warranty-form', false);
+        $this->patchJson(route('admin.master-sparepart.kategori.garansi', $category), ['warranty_days' => 7])
+            ->assertOk()->assertJson(['warranty_days' => 7]);
+        $this->assertSame(7, $category->fresh()->warranty_days);
+
         $this->get(route('admin.pesanan.show', $source))->assertSee('data-warranty-item', false)->assertSee('data-claim-form', false);
         $this->get(route('admin.pesanan.create', ['wa' => $source->customer->phone, 'customer' => $source->customer_id, 'garansi' => $source->id, 'item' => [$item->id]]))
             ->assertOk()->assertSee('KLAIM GARANSI · NOTA ASAL '.$source->order_number)->assertSee('Klaim ke-1')

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Inventory\Models\DeviceModel;
 use App\Modules\Inventory\Models\SparePartCategory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -53,13 +54,17 @@ class CatalogMasterController extends Controller
     }
 
     /** Masa garansi default kategori (Slice 7B, OD-18). Garansi yang sudah tersimpan tidak berubah. */
-    public function categoryWarranty(Request $request, SparePartCategory $category): RedirectResponse
+    public function categoryWarranty(Request $request, SparePartCategory $category): RedirectResponse|JsonResponse
     {
         $data = $request->validate(['warranty_days' => ['required', 'integer', Rule::in(config('warranties.day_options'))]]);
 
         $category->forceFill(['warranty_days' => (int) $data['warranty_days']])->save();
+        $message = 'Garansi default "'.$category->name.'" = '.($category->warranty_days ?: 'tanpa').($category->warranty_days ? ' hari.' : ' garansi.');
 
-        return back()->with('status', 'Garansi default "'.$category->name.'" = '.($category->warranty_days ?: 'tanpa').($category->warranty_days ? ' hari.' : ' garansi.'));
+        // Disimpan langsung saat pilihan diubah (tanpa reload).
+        return $request->expectsJson()
+            ? response()->json(['message' => $message, 'warranty_days' => $category->warranty_days])
+            : back()->with('status', $message);
     }
 
     public function storeDeviceModel(Request $request): RedirectResponse

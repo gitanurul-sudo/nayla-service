@@ -61,7 +61,8 @@ class OwnerAreaTest extends TestCase
         $this->get(route('owner.dashboard', ['periode' => 'hari_ini']))->assertOk()
             ->assertSee('data-branch-row="NS01"', false)->assertSee('data-branch-row="NS02"', false)
             ->assertSee('data-branch-row="NS03"', false)->assertSee('NONAKTIF')
-            ->assertSee('<strong data-total="received">3</strong>', false)
+            ->assertSee('<strong data-flow="received">3</strong>', false)
+            ->assertSeeInOrder(['data-flow="received"', 'data-flow="in_progress"', 'data-flow="ready"', 'data-flow="completed"'], false)
             ->assertDontSee('route-admin', false);
 
         $csv = $this->get(route('owner.ekspor', ['periode' => 'hari_ini']))->assertOk()->streamedContent();

@@ -27,6 +27,10 @@ final class StockImportFile
         'sku' => 'sku', 'kode' => 'sku', 'kodesku' => 'sku',
         'stokmin' => 'min_stock', 'stokminimum' => 'min_stock', 'min' => 'min_stock',
         'hargamodal' => 'unit_cost', 'harga' => 'unit_cost', 'modal' => 'unit_cost',
+        // CR-UJI-9: harga katalog (opsional). Kosong = harga lama tidak diubah.
+        'hargapasang' => 'install_price', 'hargauser' => 'install_price', 'hargajual' => 'install_price',
+        'hargapasangterendah' => 'install_price_min', 'hargaterendah' => 'install_price_min', 'hargapasangmin' => 'install_price_min',
+        'hargatoko' => 'shop_price', 'hargatokoitc' => 'shop_price', 'hargaitc' => 'shop_price',
         'jumlah' => 'quantity', 'qty' => 'quantity', 'stokawal' => 'quantity', 'stok' => 'quantity', 'stokawaljumlah' => 'quantity',
     ];
 
