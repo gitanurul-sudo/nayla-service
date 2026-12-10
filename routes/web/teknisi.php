@@ -51,6 +51,8 @@ Route::prefix('teknisi')->name('teknisi.')->middleware(['auth', 'auth.session', 
         ->whereNumber('order')->name('diagnosis.draft');
     Route::post('/pesanan/{order}/diagnosis/kirim', [DiagnosisController::class, 'submit'])
         ->whereNumber('order')->name('diagnosis.kirim');
+    Route::post('/pesanan/{order}/diagnosis/langsung', [DiagnosisController::class, 'walkIn'])
+        ->whereNumber('order')->name('diagnosis.langsung');
     Route::post('/pesanan/{order}/diagnosis/foto', [DiagnosisController::class, 'photos'])
         ->whereNumber('order')->name('diagnosis.foto');
 

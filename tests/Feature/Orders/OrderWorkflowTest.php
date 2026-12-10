@@ -8,6 +8,7 @@ use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Services\AssignmentService;
 use App\Modules\Orders\Services\DeviceAccessVault;
+use App\Modules\Orders\Services\StatusTransitionService;
 use App\Modules\Users\Models\User;
 use App\Support\Audit\AuditLog;
 use App\Support\Branches\Branch;
@@ -89,19 +90,14 @@ class OrderWorkflowTest extends TestCase
 
     // ---- status: AC-10, AC-11, AC-12, O8, AC-53 --------------------------------
 
-    public function test_inspection_requires_active_assignment(): void
+    public function test_inspection_is_not_a_manual_status_change(): void
     {
+        $this->assign();
+        $this->get(route('admin.pesanan.show', $this->order))->assertOk()
+            ->assertDontSee('Ubah ke Dalam Pemeriksaan')->assertSee('data-auto-status', false);
+
         $this->moveTo('dalam_pemeriksaan')->assertSessionHasErrors('status');
         $this->assertSame(ServiceStatus::BaruDicatat, $this->order->fresh()->service_status);
-
-        $this->assign();
-        $this->moveTo('dalam_pemeriksaan')->assertSessionHasNoErrors();
-
-        $order = $this->order->fresh();
-        $this->assertSame(ServiceStatus::DalamPemeriksaan, $order->service_status);
-        $history = $order->statusHistories()->sole();
-        $this->assertSame([ServiceStatus::BaruDicatat, ServiceStatus::DalamPemeriksaan, $this->admin->id],
-            [$history->from_status, $history->to_status, $history->changed_by]);
     }
 
     public function test_transitions_of_later_slices_are_rejected(): void
@@ -131,7 +127,7 @@ class OrderWorkflowTest extends TestCase
     {
         app(DeviceAccessVault::class)->record($this->order, DeviceAccessMethod::Pin, '482915', $this->admin->id);
         $this->assign();
-        $this->moveTo('dalam_pemeriksaan');
+        app(StatusTransitionService::class)->transitionByDiagnosis($this->order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         $this->moveTo('dibatalkan', 'Harga tidak disepakati')->assertSessionHasNoErrors();
 

@@ -710,3 +710,54 @@ summary.field-label { display: list-item; cursor: pointer; }
     display: inline-block; padding: 3px 8px; border-radius: 6px;
     background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap;
 }
+
+/* Kategori & Model HP: tab merek boleh turun baris, tabel model ringkas */
+.brand-chips { flex-wrap: wrap; overflow: visible; margin: 14px 0 4px; }
+.model-table { margin-top: 8px; }
+.model-table td { padding-top: 8px; padding-bottom: 8px; }
+.model-table form { display: inline; }
+.model-table .inline-form { display: flex; gap: 6px; align-items: center; }
+.model-table .inline-form .toolbar-select { height: 34px; padding: 0 12px; color: var(--text); font-size: 13px; min-width: 140px; }
+
+/* Dashboard: 4 kartu alur pesanan */
+.customer-stats.dash-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dash-flow .flow-split span { color: var(--text); font-weight: 600; }
+@media (max-width: 900px) { .customer-stats.dash-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Form pesanan: cari model HP */
+.device-picker-box { position: relative; }
+.device-picker-box > svg, .device-picker-box > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.device-picker-box input[type="search"] { padding-left: 38px; width: 100%; }
+.device-picker-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow-y: auto; margin: 0; padding: 4px; list-style: none;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 12px 28px rgba(0, 0, 0, .18); }
+.device-picker-list li { padding: 8px 10px; border-radius: 7px; cursor: pointer; color: var(--text); font-size: 14px; }
+.device-picker-list li.is-active, .device-picker-list li:hover { background: var(--accent-soft); }
+.device-picker-brand { color: var(--muted); }
+.device-picker-list .device-picker-empty { cursor: default; color: var(--muted); }
+.device-picker-list .device-picker-empty:hover { background: none; }
+#intakeForm input.is-filled { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); transition: box-shadow .2s; }
+.waiting-badge { margin-left: 6px; vertical-align: 1px; font-size: 11px; padding: 2px 8px; }
+
+/* Diagnosis: jalur langsung pelanggan Ditunggu */
+.walkin-panel { margin-top: 18px; padding: 16px; border: 1px solid var(--warning); border-radius: 12px; background: var(--warning-soft); }
+.walkin-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-weight: 700; color: var(--text); }
+.walkin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.walkin-reject { margin-top: 12px; }
+.walkin-reject summary { cursor: pointer; color: var(--text-2); font-size: 13px; font-weight: 600; }
+.walkin-reject[open] { display: grid; gap: 8px; }
+.walkin-reject textarea { width: 100%; }
+.walkin-reject .customer-btn { justify-self: start; }
+.walkin-panel .customer-btn.danger { border-color: color-mix(in srgb, var(--danger) 50%, transparent); color: var(--danger); background: var(--surface); }
+.walkin-panel .customer-btn.danger:hover { background: var(--danger-soft); }
+
+/* Ganti cepat mode layanan di detail pesanan */
+.mode-switch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mode-switch .inline-form { margin: 0; }
+
+/* Isian PIN / password / pola: tombol lihat */
+.secret-input { position: relative; }
+.secret-input input { width: 100%; padding-right: 44px; }
+.secret-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: transparent; color: inherit; opacity: .7; cursor: pointer; border-radius: 8px; }
+.secret-toggle:hover, .secret-toggle[aria-pressed="true"] { opacity: 1; }
+.secret-toggle svg { width: 18px; height: 18px; }
+.secret-refill { color: var(--warning, #b7791f); }

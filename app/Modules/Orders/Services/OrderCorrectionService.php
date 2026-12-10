@@ -18,7 +18,6 @@ class OrderCorrectionService
     public const FIELDS = [
         'device_brand',
         'device_model',
-        'initial_need',
         'complaint',
         'accessories',
         'physical_condition',

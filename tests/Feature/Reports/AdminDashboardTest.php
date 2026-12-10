@@ -87,6 +87,7 @@ class AdminDashboardTest extends TestCase
         $this->assertStringContainsString('data-card="received">1<', $html);
         $this->assertStringContainsString('data-card="dalam_pemeriksaan">1<', $html);
         $this->assertStringContainsString('data-card="dalam_perbaikan">0<', $html);
+        $this->assertStringContainsString('data-card="in_progress">1<', $html);
         $this->assertStringContainsString('data-card="completed">0<', $html);
 
         // Periode lampau tetap menunjukkan posisi saat itu walau status sekarang Selesai (AT-17).

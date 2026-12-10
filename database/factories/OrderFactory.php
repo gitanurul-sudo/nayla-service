@@ -27,12 +27,12 @@ class OrderFactory extends Factory
         return [
             'order_number' => 'UJI-'.fake()->unique()->numerify('####-#####'),
             'customer_id' => Customer::factory(),
-            'initial_need' => 'Ganti layar',
             'device_brand' => 'Samsung',
             'device_model' => 'Galaxy A52',
             'complaint' => 'Layar retak, sentuhan tidak responsif',
             'accessories' => 'Tanpa charger',
             'physical_condition' => 'Lecet di sudut kanan atas',
+            'service_mode' => 'ditinggal',
             'submission_token' => (string) Str::uuid(),
             'received_by' => User::factory()->admin(),
         ];

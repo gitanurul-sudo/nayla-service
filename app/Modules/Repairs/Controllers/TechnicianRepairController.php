@@ -34,7 +34,8 @@ class TechnicianRepairController extends Controller
 
         $workflow->complete($order, $data['note'] ?? null, $request->user());
 
-        return $this->back($order, 'Perbaikan ditandai selesai. Menunggu cek Admin.');
+        // Penugasan berakhir saat Siap Diambil → kembali ke antrean.
+        return redirect()->route('teknisi.antrean')->with('status', "Perbaikan {$order->order_number} selesai. Status: Siap Diambil.");
     }
 
     public function extraDamage(Request $request, Order $order, RepairWorkflow $workflow): RedirectResponse

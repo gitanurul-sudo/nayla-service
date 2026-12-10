@@ -53,6 +53,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('order')->name('pesanan.koreksi');
     Route::post('/pesanan/{order}/koreksi', [OrderCorrectionController::class, 'update'])
         ->whereNumber('order')->name('pesanan.koreksi.store');
+    Route::post('/pesanan/{order}/mode-layanan', [OrderCorrectionController::class, 'switchMode'])
+        ->whereNumber('order')->name('pesanan.mode');
     Route::post('/pesanan/{order}/foto', [OrderPhotoController::class, 'store'])
         ->whereNumber('order')->name('pesanan.foto.store');
     Route::get('/pesanan/{order}/foto/{photo}', [OrderPhotoController::class, 'show'])
@@ -81,6 +83,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'auth.session', 'rol
         ->whereNumber('order')->name('diagnosis.draft');
     Route::post('/pesanan/{order}/diagnosis/kirim', [AdminDiagnosisController::class, 'submit'])
         ->whereNumber('order')->name('diagnosis.kirim');
+    Route::post('/pesanan/{order}/diagnosis/langsung', [AdminDiagnosisController::class, 'walkIn'])
+        ->whereNumber('order')->name('diagnosis.langsung');
     Route::post('/pesanan/{order}/diagnosis/koreksi', [AdminDiagnosisController::class, 'correct'])
         ->whereNumber('order')->name('diagnosis.koreksi');
     Route::post('/pesanan/{order}/diagnosis/setujui', [AdminDiagnosisController::class, 'approve'])

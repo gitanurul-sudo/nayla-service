@@ -74,6 +74,9 @@ class OrderIntakeService
 
                 $this->vault->record($order, $data['access_method'], $data['access_secret'], (int) $admin->getKey());
 
+                // Satu akun Teknisi per cabang → langsung ditugaskan, Admin tidak perlu memilih.
+                app(AssignmentService::class)->assignBranchTechnician($order, $admin);
+
                 foreach ($photos as $photo) {
                     $path = $this->storePhoto($order, $photo);
                     $stored[] = $path;

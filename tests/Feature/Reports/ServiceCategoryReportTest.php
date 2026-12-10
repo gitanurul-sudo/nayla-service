@@ -117,7 +117,7 @@ class ServiceCategoryReportTest extends TestCase
         ServiceCategory::query()->update(['is_active' => false]);
         ActiveServiceCategories::forget();
         $this->get(route('admin.pesanan.create', $form))->assertOk()
-            ->assertSee('name="initial_need"', false)->assertDontSee('name="service_category_id"', false);
+            ->assertSee('name="complaint"', false)->assertDontSee('name="service_category_id"', false);
     }
 
     public function test_owner_service_report_filters_and_breaks_down_per_selected_store(): void

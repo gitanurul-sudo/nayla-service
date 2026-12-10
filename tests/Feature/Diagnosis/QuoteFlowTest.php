@@ -44,7 +44,7 @@ class QuoteFlowTest extends TestCase
     {
         $order = Order::factory()->create();
         app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         $workflow = app(DiagnosisWorkflow::class);
         $diagnosis = $workflow->start($order, $this->technician);
@@ -68,7 +68,7 @@ class QuoteFlowTest extends TestCase
     {
         $order = Order::factory()->create();
         app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         $this->send($order)->assertSessionHasErrors('quote');
         $this->assertSame(0, Quote::query()->count());

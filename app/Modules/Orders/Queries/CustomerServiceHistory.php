@@ -43,6 +43,6 @@ final class CustomerServiceHistory
             ->with('serviceCategory:id,name')
             ->latest('created_at')
             ->latest('id')
-            ->select(['id', 'order_number', 'customer_id', 'service_category_id', 'device_brand', 'device_model', 'initial_need', 'service_status', 'created_at']);
+            ->select(['id', 'order_number', 'customer_id', 'service_category_id', 'device_brand', 'device_model', 'complaint', 'service_status', 'created_at']);
     }
 }

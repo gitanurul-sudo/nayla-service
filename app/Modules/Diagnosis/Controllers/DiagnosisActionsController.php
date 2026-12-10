@@ -7,6 +7,7 @@ use App\Modules\Diagnosis\Models\Diagnosis;
 use App\Modules\Diagnosis\Requests\SaveDiagnosisRequest;
 use App\Modules\Diagnosis\Services\DiagnosisWorkflow;
 use App\Modules\Diagnosis\Services\StaleDiagnosisException;
+use App\Modules\Diagnosis\Services\WalkInDecision;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Requests\AddOrderPhotosRequest;
 use App\Modules\Orders\Services\AdditionalPhotoService;
@@ -53,6 +54,32 @@ abstract class DiagnosisActionsController extends Controller
         return $this->respond($request, $order, 'Diagnosis dikirim ke Admin untuk direview.', fn () => $this->workflow->submit(
             $order, $request->diagnosisData(), $request->lockVersion(), $request->user(),
         ));
+    }
+
+    /** Pelanggan menunggu di toko: simpan diagnosis + catat jawaban pelanggan sekaligus. */
+    public function walkIn(SaveDiagnosisRequest $request, Order $order, WalkInDecision $walkIn): RedirectResponse
+    {
+        $this->authorizeWork($order);
+        $input = $request->validate([
+            'decision' => ['required', 'in:setuju,tolak'],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ], ['decision.required' => 'Pilih pelanggan setuju atau menolak.']);
+
+        try {
+            $walkIn->decide($order, $request->diagnosisData(), $request->lockVersion(), $input['decision'], $input['reason'] ?? null, $request->user());
+        } catch (StaleDiagnosisException $e) {
+            return redirect()->to($this->showRoute($order))->withInput()->withErrors(['diagnosis' => $e->getMessage()]);
+        }
+
+        return redirect()->to($this->afterWalkInRoute($order))->with('status', $input['decision'] === 'setuju'
+            ? 'Pelanggan setuju. Pesanan masuk Dalam Perbaikan, silakan dikerjakan.'
+            : 'Pelanggan menolak. Pesanan dibatalkan, HP dikembalikan lewat Admin.');
+    }
+
+    /** Halaman tujuan setelah keputusan langsung (diagnosis sudah terkunci). */
+    protected function afterWalkInRoute(Order $order): string
+    {
+        return $this->showRoute($order);
     }
 
     public function photos(AddOrderPhotosRequest $request, Order $order, AdditionalPhotoService $photos): RedirectResponse

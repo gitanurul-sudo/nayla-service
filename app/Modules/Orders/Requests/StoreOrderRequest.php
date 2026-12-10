@@ -49,6 +49,30 @@ class StoreOrderRequest extends FormRequest
 
         $fields = ['new_customer_name', 'new_customer_phone', 'alt_phone', 'alt_contact_name', 'service_mode', 'service_category_id', 'priority'];
         $this->merge(collect($fields)->mapWithKeys(fn ($field) => [$field => $trim($this->input($field))])->all());
+
+        $this->normalizeSecret();
+    }
+
+    /**
+     * Toleran format ketik: PIN "1234 5678" -> "12345678"; pola "1596" / "1 5 9 6" / "1-5-9-6" -> "1-5-9-6".
+     * Password tidak diubah sama sekali.
+     */
+    private function normalizeSecret(): void
+    {
+        $secret = $this->input(self::SECRET_FIELD);
+        if (! is_string($secret)) {
+            return;
+        }
+
+        $normalized = match (DeviceAccessMethod::tryFrom((string) $this->input('device_access_method'))) {
+            DeviceAccessMethod::Pin => preg_replace('/[\s\-.]+/', '', $secret),
+            DeviceAccessMethod::Pola => preg_match('/^[\s\-.,>1-9]*$/', $secret) === 1
+                ? implode('-', str_split(preg_replace('/\D+/', '', $secret)))
+                : trim($secret),
+            default => $secret,
+        };
+
+        $this->merge([self::SECRET_FIELD => $normalized]);
     }
 
     /**
@@ -71,11 +95,10 @@ class StoreOrderRequest extends FormRequest
                 Rule::requiredIf(fn () => app(ActiveServiceCategories::class)->all() !== []),
                 'nullable', 'integer', Rule::exists(ServiceCategory::class, 'id')->where('is_active', true),
             ],
-            'initial_need' => ['required', 'string', 'max:2000'],
             'complaint' => ['required', 'string', 'max:2000'],
             'accessories' => ['required', 'string', 'max:1000'],
             'physical_condition' => ['required', 'string', 'max:1000'],
-            'service_mode' => ['nullable', Rule::enum(ServiceMode::class)],
+            'service_mode' => ['required', Rule::enum(ServiceMode::class)],
             'priority' => ['nullable', Rule::enum(Priority::class)],
 
             'alt_phone' => ['nullable', 'string', 'max:20', $this->whatsAppRule()],
@@ -91,7 +114,8 @@ class StoreOrderRequest extends FormRequest
             'device_access_method' => ['required', Rule::enum(DeviceAccessMethod::class)],
             self::SECRET_FIELD => ['nullable', 'string', 'max:255'],
 
-            'photos' => ['required', 'array', 'min:1', 'max:'.self::MAX_PHOTOS],
+            // Opsional: saat toko ramai admin boleh lewati, foto bisa ditambah nanti di detail pesanan.
+            'photos' => ['nullable', 'array', 'max:'.self::MAX_PHOTOS],
             // mimes memakai deteksi isi file di server, bukan ekstensi dari klien.
             'photos.*' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:'.self::MAX_PHOTO_KB],
         ];
@@ -127,16 +151,14 @@ class StoreOrderRequest extends FormRequest
             'new_customer_phone.required_without' => 'Nomor WhatsApp profil baru wajib diisi.',
             'service_category_id.required' => 'Pilih kategori layanan.',
             'service_category_id.exists' => 'Kategori layanan tidak ditemukan atau sudah nonaktif.',
-            'initial_need.required' => 'Kebutuhan awal wajib diisi.',
             'complaint.required' => 'Keluhan wajib diisi.',
             'accessories.required' => 'Kelengkapan wajib diisi (tulis "tidak ada" bila kosong).',
             'physical_condition.required' => 'Kondisi fisik wajib diisi.',
             'device_brand.required' => 'Merek perangkat wajib diisi.',
             'device_model.required' => 'Model perangkat wajib diisi.',
-            'service_mode.enum' => 'Mode layanan harus Ditunggu, Ditinggal, atau kosong.',
+            'service_mode.required' => 'Pilih mode layanan: Ditunggu atau Ditinggal.',
+            'service_mode.enum' => 'Mode layanan harus Ditunggu atau Ditinggal.',
             'device_access_method.required' => 'Pilih cara akses perangkat.',
-            'photos.required' => 'Foto penerimaan wajib, minimal 1.',
-            'photos.min' => 'Foto penerimaan wajib, minimal 1.',
             'photos.max' => 'Foto penerimaan maksimal '.self::MAX_PHOTOS.'.',
             'photos.*.mimes' => 'Foto harus JPG, JPEG, atau PNG.',
             'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
@@ -163,13 +185,12 @@ class StoreOrderRequest extends FormRequest
             ],
             'order' => [
                 'service_category_id' => $data['service_category_id'] ?? null,
-                'initial_need' => trim($data['initial_need']),
                 'device_brand' => trim($data['device_brand']),
                 'device_model' => trim($data['device_model']),
                 'complaint' => trim($data['complaint']),
                 'accessories' => trim($data['accessories']),
                 'physical_condition' => trim($data['physical_condition']),
-                'service_mode' => $data['service_mode'] ?? null,
+                'service_mode' => $data['service_mode'],
                 'alt_phone' => isset($data['alt_phone']) ? WhatsAppNumber::normalize($data['alt_phone']) : null,
                 'alt_contact_name' => $data['alt_contact_name'] ?? null,
             ],
@@ -228,7 +249,7 @@ class StoreOrderRequest extends FormRequest
         $message = match (true) {
             $secret === null => "{$method->label()} wajib diisi.",
             $method === DeviceAccessMethod::Pin && preg_match('/^\d{4,16}$/', $secret) !== 1 => 'PIN harus 4–16 digit angka.',
-            $method === DeviceAccessMethod::Pola && ! DeviceAccessVault::isValidPattern($secret) => 'Pola harus urutan 4–9 titik 1–9 tanpa titik berulang, mis. 1-5-9-6.',
+            $method === DeviceAccessMethod::Pola && ! DeviceAccessVault::isValidPattern($secret) => 'Pola harus 4–9 titik (angka 1–9), tidak boleh ada titik yang dipakai dua kali. Contoh: 1596 atau 1-5-9-6.',
             default => null,
         };
 

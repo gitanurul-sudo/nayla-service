@@ -211,7 +211,6 @@ class OrderDetailTest extends TestCase
         return array_merge([
             'device_brand' => $order->device_brand,
             'device_model' => $order->device_model,
-            'initial_need' => $order->initial_need,
             'complaint' => $order->complaint,
             'accessories' => $order->accessories,
             'physical_condition' => $order->physical_condition,
@@ -221,6 +220,26 @@ class OrderDetailTest extends TestCase
             'alt_contact_name' => null,
             'reason' => 'Salah ketik saat penerimaan',
         ], $overrides);
+    }
+
+    public function test_admin_can_switch_service_mode_quickly_and_it_is_recorded(): void
+    {
+        $order = Order::factory()->create(['service_mode' => 'ditunggu']);
+
+        $this->get(route('admin.pesanan.show', $order))->assertOk()->assertSee('Ubah ke Ditinggal');
+
+        $this->post(route('admin.pesanan.mode', $order))
+            ->assertRedirect(route('admin.pesanan.show', $order))
+            ->assertSessionHas('status', 'Mode layanan diubah menjadi Ditinggal.');
+
+        $this->assertSame('ditinggal', $order->fresh()->service_mode->value);
+        $this->assertDatabaseHas('order_corrections', [
+            'order_id' => $order->id, 'field' => 'service_mode', 'old_value' => 'ditunggu', 'new_value' => 'ditinggal',
+        ]);
+
+        $order->forceFill(['service_status' => 'selesai'])->save();
+        $this->post(route('admin.pesanan.mode', $order))->assertSessionHasErrors('service_mode');
+        $this->assertSame('ditinggal', $order->fresh()->service_mode->value);
     }
 
     public function test_correction_requires_reason_and_records_old_and_new(): void

@@ -67,7 +67,16 @@
     @endif
 </section>
 
-@if (! $inspecting && $status !== DiagnosisStatus::Disetujui)
+@if ($order->service_status === ServiceStatus::BaruDicatat)
+    <section class="customers-card customer-form-card">
+        <p class="customers-description">Pesanan masih antre. Tekan <strong>Mulai Diagnosis</strong> saat mulai memeriksa HP; status otomatis menjadi Dalam Pemeriksaan.</p>
+        <form method="POST" action="{{ route($prefix.'.mulai', $order) }}">
+            @csrf
+            <button type="submit" class="customer-btn primary"><i data-lucide="play"></i><span>Mulai Diagnosis</span></button>
+        </form>
+        @error('status') <p class="field-error">{{ $message }}</p> @enderror
+    </section>
+@elseif (! $inspecting && $status !== DiagnosisStatus::Disetujui)
     <section class="customers-card customer-form-card">
         <p class="customers-description">Diagnosis hanya bisa dikerjakan saat pesanan berstatus <strong>Dalam Pemeriksaan</strong>.</p>
     </section>
@@ -138,13 +147,38 @@
                     <button type="submit" class="customer-btn primary">Simpan Koreksi</button>
                 @else
                     <button type="submit" class="customer-btn">Simpan Draft</button>
-                    <button type="submit" class="customer-btn primary" formaction="{{ route($prefix.'.kirim', $order) }}"
+                    <button type="submit" @class(['customer-btn', 'primary' => $order->service_mode !== \App\Modules\Orders\Enums\ServiceMode::Ditunggu]) formaction="{{ route($prefix.'.kirim', $order) }}"
                             data-confirm="Kirim diagnosis ke Admin? Setelah dikirim, Teknisi tidak bisa mengubah sampai Admin meminta revisi.">
                         Kirim ke Admin
                     </button>
                     <small class="form-hint" data-autosave-state>Tersimpan otomatis tiap 30 detik bila ada perubahan.</small>
                 @endif
             </div>
+
+            @if ($editable && $order->service_mode === \App\Modules\Orders\Enums\ServiceMode::Ditunggu)
+                {{-- Pelanggan menunggu di toko: sampaikan langsung, catat jawabannya, tanpa kirim ke Admin. --}}
+                <div class="walkin-panel" data-walkin>
+                    <p class="walkin-title"><span class="pill pill-warning">Ditunggu</span> Pelanggan menunggu di toko</p>
+                    <p class="form-hint">Sampaikan temuan &amp; estimasi biaya langsung ke pelanggan, lalu catat jawabannya di sini. Tidak perlu kirim ke Admin.</p>
+                    <div class="walkin-actions">
+                        <button type="submit" class="customer-btn primary" name="decision" value="setuju" formaction="{{ route($prefix.'.langsung', $order) }}"
+                                data-confirm="Pelanggan setuju dengan estimasi biaya? Pesanan langsung masuk Dalam Perbaikan.">
+                            <i data-lucide="check"></i><span>Pelanggan setuju, kerjakan</span>
+                        </button>
+                    </div>
+                    <details class="walkin-reject">
+                        <summary>Pelanggan menolak?</summary>
+                        <label for="walkin_reason">Alasan menolak</label>
+                        <textarea id="walkin_reason" name="reason" rows="2" maxlength="500" placeholder="Contoh: biaya terlalu mahal, mau pikir-pikir dulu">{{ old('reason') }}</textarea>
+                        <button type="submit" class="customer-btn danger" name="decision" value="tolak" formaction="{{ route($prefix.'.langsung', $order) }}"
+                                data-confirm="Catat pelanggan menolak? Pesanan dibatalkan dan HP dikembalikan lewat Admin.">
+                            Pelanggan menolak, batalkan
+                        </button>
+                    </details>
+                    @error('decision') <p class="field-error">{{ $message }}</p> @enderror
+                    @error('reason') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            @endif
         </form>
     </section>
 @elseif ($current)

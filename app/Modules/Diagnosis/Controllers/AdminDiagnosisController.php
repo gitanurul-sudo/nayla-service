@@ -84,4 +84,9 @@ class AdminDiagnosisController extends DiagnosisActionsController
     {
         return route('admin.diagnosis.show', $order);
     }
+
+    protected function afterWalkInRoute(Order $order): string
+    {
+        return route('admin.pesanan.show', $order);
+    }
 }

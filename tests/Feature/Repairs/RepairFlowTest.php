@@ -66,7 +66,7 @@ class RepairFlowTest extends TestCase
     {
         $order = Order::factory()->create(['order_number' => 'NS01-2612-'.random_int(1000, 9999)]);
         app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         $workflow = app(DiagnosisWorkflow::class);
         $d = $workflow->start($order, $this->technician);
@@ -184,42 +184,30 @@ class RepairFlowTest extends TestCase
         $usage->fresh()->delete();
     }
 
-    public function test_technician_completes_admin_returns_then_marks_ready(): void
+    public function test_technician_completion_goes_straight_to_ready_for_pickup(): void
     {
         $order = $this->orderInRepair();
 
-        // Siap Diambil sebelum teknisi selesai → ditolak.
+        // Siap Diambil manual sebelum teknisi selesai → ditolak.
         $this->post(route('admin.pesanan.siap-diambil', $order))->assertSessionHasErrors('repair');
 
-        $this->actingAs($this->technician)->post(route('teknisi.pesanan.selesai', $order), ['note' => 'LCD diganti'])->assertSessionHasNoErrors();
-        $this->post(route('teknisi.pesanan.selesai', $order))->assertSessionHasErrors('repair');
-        $this->get(route('teknisi.antrean'))->assertOk()->assertSee('Menunggu cek Admin');
-        $this->get(route('teknisi.dashboard'))->assertSee('data-count="finished">1<', false);
+        $this->actingAs($this->technician)->post(route('teknisi.pesanan.selesai', $order), ['note' => 'LCD diganti'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('teknisi.antrean'));
 
-        $this->actingAs($this->admin)->get(route('admin.pesanan'))->assertSee('1 menunggu cek Admin');
-        $this->get(route('admin.perbaikan'))->assertOk()->assertSee('data-awaiting-order="'.$order->id.'"', false)->assertSee('Akun Teknisi');
-
-        // Belum beres → kembalikan; label hilang; teknisi bisa selesai lagi.
-        $this->post(route('admin.pesanan.kembalikan', $order), ['note' => ''])->assertSessionHasErrors('note');
-        $this->post(route('admin.pesanan.kembalikan', $order), ['note' => 'Speaker masih sember'])->assertSessionHasNoErrors();
-        $this->actingAs($this->technician)->get(route('teknisi.antrean'))->assertDontSee('Menunggu cek Admin');
-        $this->get(route('teknisi.pesanan.show', $order))->assertSee('Speaker masih sember');
-        $this->post(route('teknisi.pesanan.selesai', $order))->assertSessionHasNoErrors();
-
-        $this->actingAs($this->admin)->post(route('admin.pesanan.siap-diambil', $order))->assertSessionHasNoErrors();
         $order->refresh();
         $this->assertSame(ServiceStatus::SiapDiambil, $order->service_status);
         $this->assertNull($order->activeAssignment);
         $this->assertSame(AssignmentService::END_REPAIR_DONE, $order->assignments()->latest('id')->value('end_reason'));
-        $this->assertSame(
-            [RepairLog::SELESAI, RepairLog::DIKEMBALIKAN, RepairLog::SELESAI, RepairLog::SIAP_DIAMBIL],
-            RepairLog::query()->orderBy('id')->pluck('type')->all(),
-        );
+        $this->assertSame([RepairLog::SELESAI, RepairLog::SIAP_DIAMBIL], RepairLog::query()->orderBy('id')->pluck('type')->all());
+        $this->assertSame($this->technician->id, (int) $order->statusHistories()->latest('id')->value('changed_by'));
 
         // Penugasan berakhir: teknisi kehilangan akses aksi & data sensitif (G1b).
-        $this->actingAs($this->technician)->get(route('teknisi.antrean'))->assertDontSee($order->order_number);
+        $this->get(route('teknisi.antrean'))->assertDontSee($order->order_number);
         $this->post(route('teknisi.pesanan.pemakaian', $order), ['items' => [['spare_part_id' => $this->lcd->id, 'quantity' => 1]], 'batch_token' => (string) Str::uuid()])->assertNotFound();
         $this->get(route('teknisi.dashboard'))->assertSee('data-count="finished">1<', false);
+
+        $this->actingAs($this->admin)->get(route('admin.pesanan'))->assertDontSee('menunggu cek Admin');
     }
 
     public function test_extra_damage_revision_rejected_continues_with_original_quote(): void
@@ -260,9 +248,10 @@ class RepairFlowTest extends TestCase
     public function test_approved_revision_replaces_quote_and_resets_old_done_flag(): void
     {
         $order = $this->orderInRepair();
-        $this->actingAs($this->technician)->post(route('teknisi.pesanan.selesai', $order))->assertSessionHasNoErrors();
-        // Sudah selesai → lapor kerusakan tambahan ditolak (minta Admin kembalikan dulu).
-        $this->post(route('teknisi.pesanan.kerusakan', $order), ['note' => 'x'])->assertSessionHasErrors('note');
+        // Pesanan lama yang sudah ditandai selesai tapi belum Siap Diambil (sebelum alur otomatis).
+        $this->travel(1)->minutes();
+        \App\Modules\Repairs\Models\Repair::query()->forceCreate(['order_id' => $order->id, 'technical_done_at' => now(), 'technical_done_by' => $this->technician->id]);
+        $this->actingAs($this->technician)->post(route('teknisi.pesanan.kerusakan', $order), ['note' => 'x'])->assertSessionHasErrors('note');
 
         $this->travel(1)->minutes();
         $this->actingAs($this->admin)->post(route('admin.penawaran.kirim', $order), [

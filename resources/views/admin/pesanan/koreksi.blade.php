@@ -33,11 +33,6 @@
                     <input type="text" id="device_model" name="device_model" maxlength="100" required value="{{ old('device_model', $order->device_model) }}">
                     @error('device_model') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
-                <div class="form-field wide">
-                    <label for="initial_need">Kebutuhan awal <span aria-hidden="true">*</span></label>
-                    <textarea id="initial_need" name="initial_need" rows="2" maxlength="2000" required>{{ old('initial_need', $order->initial_need) }}</textarea>
-                    @error('initial_need') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
                 <div class="form-field">
                     <label for="service_category_id">Kategori layanan</label>
                     <select id="service_category_id" name="service_category_id">
@@ -49,9 +44,9 @@
                     @error('service_category_id') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="form-field">
-                    <label for="service_mode">Mode layanan</label>
-                    <select id="service_mode" name="service_mode">
-                        <option value="">— Tidak diisi —</option>
+                    <label for="service_mode">Mode layanan <span aria-hidden="true">*</span></label>
+                    <select id="service_mode" name="service_mode" required>
+                        <option value="">— Pilih mode —</option>
                         @foreach ($serviceModes as $mode)
                             <option value="{{ $mode->value }}" @selected(old('service_mode', $order->service_mode?->value) === $mode->value)>{{ $mode->label() }}</option>
                         @endforeach

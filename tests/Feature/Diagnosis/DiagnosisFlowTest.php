@@ -50,9 +50,50 @@ class DiagnosisFlowTest extends TestCase
     {
         $order = Order::factory()->create();
         app(AssignmentService::class)->assign($order, $technician ?? $this->technician, $this->admin);
-        app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         return $order->fresh();
+    }
+
+    public function test_starting_diagnosis_moves_queued_order_to_inspection(): void
+    {
+        $order = Order::factory()->create();
+        app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
+
+        $this->actingAs($this->technician);
+        $this->get(route('teknisi.diagnosis.show', $order))->assertOk()->assertSee('Pesanan masih antre');
+        $this->get(route('teknisi.diagnosis'))->assertOk()->assertSee($order->order_number);
+
+        $this->post(route('teknisi.diagnosis.mulai', $order))->assertSessionHasNoErrors();
+
+        $order->refresh();
+        $this->assertSame(ServiceStatus::DalamPemeriksaan, $order->service_status);
+        $this->assertSame(DiagnosisStatus::SedangDiagnosis, Diagnosis::query()->where('order_id', $order->id)->value('status'));
+        $history = $order->statusHistories()->sole();
+        $this->assertSame([ServiceStatus::BaruDicatat, ServiceStatus::DalamPemeriksaan, $this->technician->id],
+            [$history->from_status, $history->to_status, $history->changed_by]);
+    }
+
+    public function test_admin_start_assigns_branch_technician_when_missing(): void
+    {
+        $order = Order::factory()->create();
+        $this->technician->forceFill(['branch_id' => $order->branch_id])->save();
+
+        $this->post(route('admin.diagnosis.mulai', $order))->assertSessionHasNoErrors();
+
+        $order->refresh();
+        $this->assertSame(ServiceStatus::DalamPemeriksaan, $order->service_status);
+        $this->assertSame($this->technician->id, (int) $order->activeAssignment->technician_id);
+    }
+
+    public function test_start_without_any_technician_account_is_rejected(): void
+    {
+        $order = Order::factory()->create();
+        User::query()->whereKey($this->technician->id)->update(['is_active' => false]);
+
+        $this->post(route('admin.diagnosis.mulai', $order))->assertSessionHasErrors('status');
+        $this->assertSame(ServiceStatus::BaruDicatat, $order->fresh()->service_status);
+        $this->assertNull(Diagnosis::query()->where('order_id', $order->id)->first());
     }
 
     /**
@@ -100,10 +141,11 @@ class DiagnosisFlowTest extends TestCase
         $order = Order::factory()->create();
         app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
 
-        $this->techPost('mulai', $order->fresh())->assertSessionHasErrors('diagnosis');
+        // Mengisi/kirim tanpa Mulai Diagnosis tetap ditolak selama pesanan masih antre.
+        $this->techPost('draft', $order->fresh(), $this->complete(['lock_version' => 0]))->assertSessionHasErrors('diagnosis');
+        $this->techPost('kirim', $order->fresh(), $this->complete(['lock_version' => 0]))->assertSessionHasErrors('diagnosis');
         $this->assertSame(0, Diagnosis::query()->count());
-        $this->actingAs($this->technician)->get(route('teknisi.diagnosis.show', $order))
-            ->assertOk()->assertSee('Dalam Pemeriksaan')->assertDontSee('Mulai Diagnosis');
+        $this->assertSame(ServiceStatus::BaruDicatat, $order->fresh()->service_status);
     }
 
     // ---- 2a/4a/6a: alur lengkap ------------------------------------------------------
@@ -278,6 +320,55 @@ class DiagnosisFlowTest extends TestCase
         auth()->logout();
         $this->get(route('admin.diagnosis'))->assertRedirect(route('login'));
         $this->assertSame(0, Diagnosis::query()->count());
+    }
+
+    // ---- jalur langsung pelanggan Ditunggu ------------------------------------
+
+    public function test_walk_in_customer_agrees_directly_without_admin_review(): void
+    {
+        $order = $this->inspectingOrder();
+        $order->forceFill(['service_mode' => 'ditunggu'])->save();
+        $this->techPost('mulai', $order);
+
+        $this->actingAs($this->technician)->get(route('teknisi.diagnosis.show', $order))->assertOk()->assertSee('data-walkin', false);
+
+        $this->techPost('langsung', $order, $this->complete(['lock_version' => $this->lock($order), 'decision' => 'setuju']))
+            ->assertSessionHasNoErrors()->assertRedirect(route('teknisi.pesanan.show', $order));
+
+        $order->refresh();
+        $this->assertSame(ServiceStatus::DalamPerbaikan, $order->service_status);
+        $this->assertSame(DiagnosisStatus::Disetujui, Diagnosis::query()->where('order_id', $order->id)->sole()->status);
+        $quote = \App\Modules\Diagnosis\Models\Quote::query()->where('order_id', $order->id)->sole();
+        $this->assertSame(850000, (int) $quote->total);
+        $this->assertSame('setuju', $quote->decision->decision);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'diagnosis.walk_in_decided', 'subject_id' => $order->id]);
+    }
+
+    public function test_walk_in_rejection_needs_reason_and_cancels_order(): void
+    {
+        $order = $this->inspectingOrder();
+        $order->forceFill(['service_mode' => 'ditunggu'])->save();
+        $this->techPost('mulai', $order);
+
+        $this->techPost('langsung', $order, $this->complete(['lock_version' => $this->lock($order), 'decision' => 'tolak']))
+            ->assertSessionHasErrors('reason');
+        $this->assertSame(ServiceStatus::DalamPemeriksaan, $order->fresh()->service_status);
+
+        $this->techPost('langsung', $order, $this->complete(['lock_version' => $this->lock($order), 'decision' => 'tolak', 'reason' => 'Kemahalan']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(ServiceStatus::Dibatalkan, $order->fresh()->service_status);
+    }
+
+    public function test_walk_in_shortcut_is_only_for_waiting_orders(): void
+    {
+        $order = $this->inspectingOrder();
+        $order->forceFill(['service_mode' => 'ditinggal'])->save();
+        $this->techPost('mulai', $order);
+
+        $this->actingAs($this->technician)->get(route('teknisi.diagnosis.show', $order))->assertOk()->assertDontSee('data-walkin', false);
+        $this->techPost('langsung', $order, $this->complete(['lock_version' => $this->lock($order), 'decision' => 'setuju']))
+            ->assertSessionHasErrors('decision');
+        $this->assertSame(ServiceStatus::DalamPemeriksaan, $order->fresh()->service_status);
     }
 
     public function test_review_count_is_branch_scoped(): void

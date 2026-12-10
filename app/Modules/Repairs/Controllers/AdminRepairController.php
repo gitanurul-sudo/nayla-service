@@ -64,7 +64,7 @@ class AdminRepairController extends Controller
 
         $workflow->complete($order, $data['note'] ?? null, $request->user());
 
-        return $this->back($order, 'Perbaikan ditandai selesai.');
+        return $this->back($order, 'Perbaikan selesai. Status: Siap Diambil.');
     }
 
     public function returnToTechnician(Request $request, Order $order, RepairWorkflow $workflow): RedirectResponse

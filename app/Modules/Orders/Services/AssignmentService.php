@@ -62,6 +62,28 @@ class AssignmentService
         });
     }
 
+    public const AUTO_NOTE = 'Ditugaskan otomatis (akun teknisi cabang).';
+
+    /**
+     * Akun dibagi per cabang (1 akun Teknisi per toko): bila pesanan belum punya teknisi dan
+     * cabangnya tepat punya SATU akun Teknisi aktif, tugaskan otomatis. Lebih dari satu → Admin memilih.
+     */
+    public function assignBranchTechnician(Order $order, User $by): ?OrderAssignment
+    {
+        if ($order->service_status->isTerminal() || $order->activeAssignment()->exists()) {
+            return null;
+        }
+
+        $technicians = User::query()
+            ->where('role', Role::Teknisi)
+            ->where('is_active', true)
+            ->where('branch_id', $order->branch_id)
+            ->limit(2)
+            ->get();
+
+        return $technicians->count() === 1 ? $this->assign($order, $technicians->first(), $by, self::AUTO_NOTE) : null;
+    }
+
     /** Dipanggil di dalam transaksi pemanggil (mis. pembatalan, O8). */
     public function endActive(Order $order, User $admin, string $reason): void
     {

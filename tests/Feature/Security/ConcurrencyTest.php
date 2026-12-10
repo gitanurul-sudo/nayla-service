@@ -178,7 +178,7 @@ class ConcurrencyTest extends TestCase
         $technician = User::factory()->teknisi()->create();
         $order = Order::factory()->create(['order_number' => 'NS01-2612-0001']);
         app(AssignmentService::class)->assign($order, $technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         $workflow = app(DiagnosisWorkflow::class);
         $diagnosis = $workflow->start($order, $technician);
@@ -190,7 +190,6 @@ class ConcurrencyTest extends TestCase
         $quotes->decide($order->fresh(), $quote, 'setuju', null, $this->admin);
 
         app(RepairWorkflow::class)->complete($order->fresh(), null, $technician);
-        app(RepairWorkflow::class)->markReady($order->fresh(), $this->admin);
 
         return $order->fresh();
     }

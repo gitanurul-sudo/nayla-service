@@ -15,6 +15,10 @@
   (`7f9a453`; `orders:prune-orphan-photos` + jadwal 03:00 WIB T4, uji AC-24 semua route Orders,
   uji kebocoran AC-52). **Fase 3.2 selesai.** Follow-up (2 Des 2026): throttle lihat nilai akses
   10/menit per akun, halaman Audit Log Admin, halaman dummy Update Status → redirect ke daftar pesanan.
+- **Pembaruan 10 Desember 2026 (uji coba di toko):** beberapa keputusan di bawah diganti oleh
+  **CR-UJI-1..8** (OPEN-DECISIONS bagian G): kebutuhan awal dihapus, mode layanan wajib + ganti cepat,
+  foto penerimaan opsional, penugasan otomatis, Dalam Pemeriksaan/Siap Diambil otomatis, keputusan
+  langsung pelanggan Ditunggu. Baris yang terdampak diberi tanda **Diubah CR-UJI-n**.
 - **Pembaruan 1 Desember 2026:** usaha punya **3 toko** — data 3 cabang disiapkan (NS01 ITC, NS02
   Serpong, NS03 Cisauk); stok sparepart per cabang; retur ke supplier = tukar barang atau potong nota
   (lihat ADR-001 §8, OPEN-DECISIONS OD-06, OD-36).
@@ -111,18 +115,18 @@ itu ID keputusan Fase 3.2 yang dulu memakai `C1/C2` dan `P1` diganti menjadi `RP
 | **G1** | Akses perangkat: PIN/password/pola **disimpan sementara** di pesanan terkait (bukan di profil pelanggan), wajib terenkripsi, tanpa plaintext di database. Disembunyikan secara default. Hanya Admin cabang pesanan dan akun Teknisi yang mempunyai **penugasan aktif pada pesanan itu di cabangnya** (D5, AR-4) yang boleh melihat; akses setelah penugasan berakhir mengikuti G1b (§1.1d): nilai ditutup. Tidak boleh muncul di log, notifikasi, atau riwayat aktivitas. Dihapus saat pesanan `selesai` atau `dibatalkan`. Tidak ada empat pilihan "status akses perangkat" rancangan lama. | Menggantikan D3/D15. Menutup sisi bisnis OD-14. | 3.2.3–3.2.7 |
 | **D4** | Nomor alternatif opsional, per pesanan, bukan nomor antrean, tidak mengubah nomor utama profil. Tidak ada fitur antrean atau identitas kontak alternatif tambahan. | OD-12 (nama kontak = G8 FINAL) | 3.2.3 |
 | **D5** | Teknisi hanya melihat pesanan dengan penugasan aktif di cabangnya; riwayat penugasan lama baca-saja. (Isi riwayat dan akses setelah penugasan berakhir = G1b FINAL, §1.1d, §2.11.) | OD-22 opsi (a) | 3.2.7 |
-| **D6 / D7 / D12** | Kategori layanan opsional, global, katalog boleh kosong. Kebutuhan awal wajib, teks bebas. Kategori sparepart di fase inventori. | OD-07 (kategori layanan), OD-15 (boleh kosong) | 3.2.2 |
+| **D6 / D7 / D12** | Kategori layanan opsional, global, katalog boleh kosong. ~~Kebutuhan awal wajib, teks bebas.~~ **Diubah CR-UJI-1 (10 Des 2026, OPEN-DECISIONS bagian G).** Kategori sparepart di fase inventori. | OD-07 (kategori layanan), OD-15 (boleh kosong) | 3.2.2 |
 | **D8** | Akun Teknisi tetap dipakai bersama. Nama teknisi individual ditunda. Sistem **tidak boleh mengklaim** dapat membedakan Teknisi A atau B lewat akun bersama. | OD-21 ditunda | — |
 | **G10** | Teknisi A berhalangan, Teknisi B melanjutkan → penugasan sistem **tidak perlu diganti**. Teknisi yang melanjutkan wajib membaca progres sebelumnya. Progres baru = catatan baru; riwayat progres tidak boleh ditimpa atau dihapus. | Menggantikan rekomendasi lama G10 | Catatan progres: Slice 3/5 |
 | **D9** | WA kanonik `+62` di database, tampilan `08`. Input `08`/`62`/`+62` → `+62`. Cari `08…` menemukan `+62…`. Tanpa unique. Tanpa penggabungan otomatis. | FR-ADM-ORD-08 | 3.2.1 |
 | **G3** | Nomor WhatsApp hanya **nomor HP/seluler Indonesia**. Input `08…`, `62…`, `+62…` diterima bila setelah awalan langsung diikuti angka `8`. Database `+628…`, tampilan `08…`. Ditolak: nomor tanpa awalan Indonesia (mis. `81234567890`), nomor luar negeri (mis. `+60123456789`), dan nomor telepon tetap (mis. `021…`, `+6221…`). Batas panjang: G3a (OPEN). Berlaku juga untuk formulir konsultasi publik (FR-PUB-02; persetujuan pemilik 16 Nov 2026). | Melengkapi D9; FR-ADM-ORD-08, FR-PUB-02 | 3.2.1; Consultations |
-| **N1–N4** | Satu orang satu profil utama; satu nomor boleh dipakai banyak profil; kandidat menampilkan semua profil dengan nomor itu; Admin memilih atau membuat profil baru; riwayat per `customer_id`; mode layanan `ditunggu`/`ditinggal` opsional, bukan status, bukan prioritas. | AT-03, §16.4 | 3.2.4 |
+| **N1–N4** | Satu orang satu profil utama; satu nomor boleh dipakai banyak profil; kandidat menampilkan semua profil dengan nomor itu; Admin memilih atau membuat profil baru; riwayat per `customer_id`; mode layanan `ditunggu`/`ditinggal` ~~opsional~~ **wajib**, bukan status, bukan prioritas. **Diubah CR-UJI-2 (10 Des 2026, OPEN-DECISIONS bagian G).** | AT-03, §16.4 | 3.2.4 |
 | **H1** | Riwayat dan hitungan hanya dari cabang Admin yang login. Profil global. Detail pesanan cabang lain tidak bisa dibuka. | OD-02 (profil global) | 3.2.4, 3.2.5 |
 | **H2** | Form menampilkan 10 riwayat terbaru + "Lihat Semua Riwayat" (tetap terbatas cabang). | — | 3.2.4, 3.2.5 |
 | **H3** | Nomor sudah dipakai profil lain → peringatan + konfirmasi "orang berbeda" wajib sebelum profil baru dibuat. | — | 3.2.1, 3.2.4 |
 | **H3a** | Aturan peringatan + konfirmasi yang sama berlaku saat nomor profil **diubah** menjadi nomor yang sudah dipakai profil lain. | — | 3.2.1 |
 | **RP-1 / RP-2** | Ringkasan per profil, hanya cabang login: total (termasuk batal), berjalan, selesai, dibatalkan, pesanan terakhir (`max(created_at)`). Label **"Pesanan terakhir"**, bukan "Tanggal servis terakhir". | — | 3.2.4 |
-| **D11 / D14** | Pesanan baru `baru_dicatat`. Admin secara eksplisit mengubah ke `dalam_pemeriksaan`; syarat: penugasan aktif. Teknisi tidak mengubah status pesanan langsung. Penugasan boleh menyusul. | Celah §7.1 | 3.2.6 |
+| **D11 / D14** | Pesanan baru `baru_dicatat`. ~~Admin secara eksplisit mengubah ke `dalam_pemeriksaan`~~; syarat: penugasan aktif. ~~Teknisi tidak mengubah status pesanan langsung. Penugasan boleh menyusul.~~ **Diubah CR-UJI-4 dan 5 (10 Des 2026, OPEN-DECISIONS bagian G).** Status pindah saat Mulai Diagnosis; teknisi cabang ditugaskan otomatis. | Celah §7.1 | 3.2.6 |
 | **D13 / PRIO-1** | Prioritas `normal`/`tinggi`, default `normal`. Hanya Admin yang mengubah. Disimpan di **pesanan**, bukan penugasan (CR atas §8 tabel 7). Setiap perubahan punya histori: nilai lama, nilai baru, pengguna, waktu. (Boleh tidaknya diubah pada status terminal = PRIO-1a OPEN.) | FR-TEK-ANT-04 | 3.2.3, 3.2.6 |
 | **G11a** | Pembatalan berbasis kondisi sparepart (rinci §2.10): (1) sparepart **boleh diuji coba** pada perangkat — uji coba **bukan** penggunaan permanen; (2) setelah diuji, bila sparepart masih utuh, layak digunakan kembali, **dan** dapat dikembalikan → pesanan boleh dibatalkan (mis. sparepart tidak menyelesaikan masalah, harga tidak disepakati); (3) bila sparepart rusak, sudah digunakan secara permanen, tidak dapat dikembalikan, atau tidak dapat digunakan kembali → pembatalan **tidak diperbolehkan berdasarkan alasan tersebut**. Ketiga syarat pada (2) berlaku untuk pembatalan yang **didasarkan pada kondisi sparepart**, bukan untuk semua pembatalan. Admin mencatat alasan + kondisi sparepart; kondisi dikonfirmasi bersama teknisi. Disetujui → `dibatalkan`, riwayat tetap. **Tidak** disederhanakan menjadi "sudah dibongkar/diuji = tidak boleh batal". Pesanan tanpa sparepart = O6 (OPEN). | Melengkapi §16.10; menyelesaikan KS-1 (§7.1 vs §16.10) | Slice 5/6 (3.2: batal sebelum perbaikan) |
 | **G11b** | Enam status diagnosis (Belum Dimulai, Sedang Diagnosis, Draft Tersimpan, Menunggu Review Admin, Diagnosis Perlu Revisi, Diagnosis Disetujui), terpisah dari status pesanan. Draft dapat dilanjutkan. Admin dapat minta revisi. Revisi tidak menghapus versi sebelumnya. Diagnosis disetujui Admin ≠ pelanggan menyetujui harga. | §7.2, FR-TEK-ANT-11 | Slice 3 |
@@ -159,7 +163,7 @@ Dipilih pemilik sesuai rekomendasi [R], ditinjau satu per satu.
 | ID | Keputusan | Slice |
 |---|---|---|
 | **O5** | Foto tahap `penerimaan`: maks 5 per unggahan; total (awal + tambahan) maks **15** per pesanan. | 3.2.5 |
-| **G12a** | Field yang boleh dikoreksi: merek, model, keluhan, kelengkapan, kondisi fisik, kebutuhan awal, kategori, mode layanan, nomor/nama alternatif. **Tidak boleh:** nomor nota, cabang, foto awal, nilai akses (alur sendiri), status, prioritas (alur sendiri), profil pelanggan. | 3.2.5 |
+| **G12a** | Field yang boleh dikoreksi: merek, model, keluhan, kelengkapan, kondisi fisik, ~~kebutuhan awal~~ (dihapus, CR-UJI-1), kategori, mode layanan, nomor/nama alternatif. **Tidak boleh:** nomor nota, cabang, foto awal, nilai akses (alur sendiri), status, prioritas (alur sendiri), profil pelanggan. | 3.2.5 |
 | **G14a** | Foto tambahan di 3.2: **Admin saja**, tahap `penerimaan`, `is_initial = false`. Tahap diagnosis/proses/setelah di slicenya. | 3.2.5 |
 | **TS-3** | Tabel `audit_logs` (milik `Support`, `branch_id` nullable): akun & role pelaku, aksi, `order_id`, `branch_id`, waktu; **tanpa** nilai rahasia, tanpa IP/perangkat. Tidak tampil di timeline pesanan; dibaca Admin cabang (Owner kelak). Akun Teknisi bersama dicatat sebagai akun, bukan individu (D8). | 3.2.5 |
 
@@ -258,10 +262,10 @@ commit `2a44ac5`. Status T3: disetujui; `OrdersServiceProvider` terdaftar di `bo
 | 2 | Admin memasukkan WA → normalisasi `+62` → sistem menampilkan **semua** profil dengan nomor itu beserta ringkasan pesanan di cabang ini | FR-ADM-ORD-08, AT-03; D9, N2, H1, RP-1/RP-2 | 3.2.4 |
 | 3 | Admin memilih profil, atau membuat profil baru; nomor sudah dipakai → peringatan + konfirmasi wajib | N1, H3 | 3.2.4 |
 | 4 | Profil lama dipilih → 10 riwayat terbaru cabang ini + "Lihat Semua Riwayat" | N3, H1, H2 | 3.2.4 |
-| 5 | Isi perangkat, kebutuhan awal (wajib), kategori (opsional), keluhan, kelengkapan, kondisi fisik (G6), mode layanan (opsional), prioritas (default Normal), akses perangkat (G1, G1a), nomor alternatif (opsional, G8), foto 1–5 | FR-ADM-ORD-02/03, §14.2.1, §14.2.6, §16.4 | 3.2.4 |
+| 5 | Isi perangkat, ~~kebutuhan awal (wajib)~~, kategori (opsional), keluhan, kelengkapan, kondisi fisik (G6), mode layanan (**wajib**), prioritas (default Normal), akses perangkat (G1, G1a), nomor alternatif (opsional, G8), foto **0–5 opsional** **Diubah CR-UJI-1–3 (10 Des 2026, OPEN-DECISIONS bagian G).** | FR-ADM-ORD-02/03, §14.2.1, §14.2.6, §16.4 | 3.2.4 |
 | 6 | Simpan → nomor nota, status `baru_dicatat`, riwayat status, foto awal; submit ulang tidak membuat pesanan ganda | FR-ADM-ORD-04, §9.1, §16.15; D1 | 3.2.4 |
 | 7 | Penugasan teknisi (boleh menyusul) | §3, FR-TEK-ANT-04/05; D14 | 3.2.6 |
-| 8 | Admin ubah ke `dalam_pemeriksaan` (syarat penugasan aktif) | D11, D14 | 3.2.6 |
+| 8 | ~~Admin ubah ke `dalam_pemeriksaan`~~ Otomatis saat Mulai Diagnosis (syarat penugasan aktif) **Diubah CR-UJI-5 (10 Des 2026, OPEN-DECISIONS bagian G).** | D11, D14 | 3.2.6 |
 | 9 | Setelah tersimpan: data terkunci; koreksi khusus Admin dengan alasan; foto tambahan boleh | G12, D2, G14 | 3.2.5 |
 | 10 | Diagnosis → penawaran → keputusan pelanggan → perbaikan → siap diambil → bayar + serah terima → selesai | §6.3, §16.5–§16.7, §9.1; G11b | Slice 3/5/6 |
 
@@ -305,7 +309,7 @@ commit `2a44ac5`. Status T3: disetujui; `OrdersServiceProvider` terdaftar di `bo
   dipakai profil lain (H3a). Nomor tidak berubah saat edit → tanpa konfirmasi.
 - Riwayat dan ringkasan per `customer_id`, hanya cabang login (H1). Form: 10 terbaru; halaman
   "Lihat Semua" berpaginasi (H2). Detail pesanan cabang lain → 404.
-- Mode layanan `ditunggu` / `ditinggal` / kosong; tidak memicu transisi dan bukan prioritas (N4, §16.4).
+- Mode layanan `ditunggu` / `ditinggal` ~~/ kosong~~ (wajib); tidak memicu transisi dan bukan prioritas (N4, §16.4). **Diubah CR-UJI-2 (10 Des 2026, OPEN-DECISIONS bagian G).** Ditunggu membuka jalur keputusan langsung di toko (CR-UJI-6).
 
 ### 2.5 Ringkasan riwayat pelanggan (RP-1, RP-2)
 
@@ -665,7 +669,7 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | AC-18 | Admin cabang A tidak melihat pesanan, foto, riwayat, atau nilai akses cabang B | ADR §4.5; H1 | 3.2.5 |
 | AC-19 | `branch_id` dari input form ditolak/diabaikan | ADR §7.4 | 3.2.3 |
 | AC-20 | Kategori dinonaktifkan tanpa dihapus; pesanan lama tetap menampilkannya | §14.4.1 | 3.2.2 (bagian 1 terpenuhi); bagian 2 menunggu tabel `orders` (3.2.3) dan tampilan pesanan (3.2.5) |
-| AC-21 | Kebutuhan awal wajib walaupun kategori kosong | D12 | 3.2.4 |
+| AC-21 | ~~Kebutuhan awal wajib walaupun kategori kosong~~ Dihapus (CR-UJI-1); diganti uji: form tanpa kebutuhan awal, mode layanan wajib | D12 | 3.2.4 |
 | AC-22 | Riwayat dari Orders; Customers tidak memakai kelas/route Orders; test arsitektur hijau | D10; AR-2 | 3.2.5 |
 | AC-23 | Semua test Customers 3.1 tetap ada; hanya ekspektasi format dan field konfirmasi yang disesuaikan | — | 3.2.1 |
 | AC-24 | Guest/Teknisi/Admin diuji di setiap route baru; hitungan route `StaffBranchContextTest` diperbarui | §16.15 | 3.2.8 |
@@ -677,7 +681,7 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | AC-30 | `customer_id` + profil baru sekaligus → ditolak; `customer_id` tidak ada → ditolak | N1 | 3.2.4 |
 | AC-31 | Form pesanan tidak mengubah profil lama | [R] | 3.2.4 |
 | AC-32 | Pesanan gagal → tidak ada profil baru yatim | §4.3 | 3.2.4 |
-| AC-33 | `service_mode` kosong/`ditunggu`/`ditinggal`; lainnya ditolak | N4 | 3.2.4 |
+| AC-33 | `service_mode` ~~kosong/~~`ditunggu`/`ditinggal`; kosong dan lainnya ditolak (CR-UJI-2) | N4 | 3.2.4 |
 | AC-34 | Mode layanan tidak mengubah status atau prioritas | N4, §7.3 | 3.2.4 |
 | AC-35 | Teknisi/guest tidak bisa memanggil pencarian kandidat atau riwayat pelanggan | §9.3 | 3.2.4 |
 | AC-36 | Kecocokan kandidat persis pada `+62` | D9 | 3.2.4 |
@@ -716,7 +720,7 @@ Semua route: `auth, auth.session, role:*, staff.branch`. Guest → login. Data c
 | FR-ADM-ORD-06/07 | Daftar & detail pesanan | H1 | AC-18, AC-28 | 3.2.5 |
 | FR-ADM-ORD-08, FR-ADM-CUS-08, AT-03 | Pencocokan WA ternormalisasi, ambigu dikonfirmasi | D9, G3, N1–N4, H3, H3a | AC-05, AC-06, AC-29, AC-36, AC-45 | 3.2.1, 3.2.4 |
 | FR-PUB-02 | Nomor WA formulir konsultasi publik (di luar sub-slice 3.2; validasi saja, belum disimpan) | G3 (G3a OPEN) | — (`PublicConsultationWhatsAppTest`) | Consultations |
-| FR-ADM-ORD-09 | Kebutuhan awal ≠ hasil diagnosis | D12 | AC-21 | 3.2.4 |
+| FR-ADM-ORD-09 | Kebutuhan awal ≠ hasil diagnosis — permintaan pelanggan kini dicatat di Keluhan (CR-UJI-1) | D12 | AC-21 | 3.2.4 |
 | FR-ADM-CUS-01, -03, -05 | Profil 1:N pesanan; aktif/berjalan | RP-1, RP-2, H1 | AC-25, AC-43 | 3.2.4 |
 | FR-ADM-CUS-07 | Detail pelanggan + riwayat servis | D10, H1, H2 | AC-22, AC-27, AC-28 | 3.2.5 |
 | FR-ADM-STS-08, §9.1 | Transisi sah + riwayat | D11, D14 | AC-10, AC-11 | 3.2.6 |

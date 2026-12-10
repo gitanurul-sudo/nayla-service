@@ -44,7 +44,7 @@
             <form method="POST" action="{{ route('admin.pesanan.selesai', $order) }}" class="lookup-form" style="margin-top:16px">
                 @csrf
                 <div class="form-field" style="flex:1">
-                    <label for="admin_done_note">Tandai perbaikan selesai (bila dikerjakan tanpa akun teknisi)</label>
+                    <label for="admin_done_note">Tandai perbaikan selesai (bila dikerjakan tanpa akun teknisi) — langsung Siap Diambil</label>
                     <input type="text" id="admin_done_note" name="note" maxlength="1000" placeholder="Catatan hasil (opsional)">
                 </div>
                 <button type="submit" class="customer-btn ghost">Tandai Selesai</button>

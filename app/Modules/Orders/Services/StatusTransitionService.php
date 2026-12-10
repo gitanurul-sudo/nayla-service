@@ -11,10 +11,10 @@ use Illuminate\Validation\ValidationException;
 /**
  * Satu-satunya jalur ubah status pesanan (spec §2.2; D11, D14, G11a, O8, G1).
  *
- * Transisi yang dibuka di Fase 3.2 saja:
- * - baru_dicatat → dalam_pemeriksaan  (syarat: penugasan aktif, AC-10)
- * - baru_dicatat / dalam_pemeriksaan → dibatalkan  (alasan wajib, AC-12)
- * Transisi lain milik slice berikutnya → ditolak (AC-11).
+ * Ubah status manual oleh Admin hanya pembatalan (alasan wajib, AC-12).
+ * Semua langkah maju otomatis dari alur kerjanya masing-masing:
+ * - baru_dicatat → dalam_pemeriksaan  saat teknisi/Admin menekan Mulai Diagnosis
+ *   (transitionByDiagnosis; syarat penugasan aktif, AC-10)
  *
  * Slice 3B — transisi alur penawaran, HANYA lewat transitionByQuote() (dipanggil QuoteWorkflow),
  * tidak muncul di pilihan ubah status manual:
@@ -28,10 +28,16 @@ class StatusTransitionService
 {
     /** @var array<string, list<string>> */
     private const ALLOWED = [
-        'baru_dicatat' => ['dalam_pemeriksaan', 'dibatalkan'],
+        'baru_dicatat' => ['dibatalkan'],
         'dalam_pemeriksaan' => ['dibatalkan'],
         // Slice 6 (§16.10, 4a): batal saat perbaikan; biaya yang tetap ditagih wajib diisi Admin.
         'dalam_perbaikan' => ['dibatalkan'],
+    ];
+
+    /** @var array<string, list<string>> */
+    private const DIAGNOSIS_FLOW = [
+        // Mulai Diagnosis = mulai pemeriksaan; tidak ada tombol status manual lagi.
+        'baru_dicatat' => ['dalam_pemeriksaan'],
     ];
 
     /** @var array<string, list<string>> */
@@ -62,6 +68,12 @@ class StatusTransitionService
     public function transition(Order $order, ServiceStatus $to, User $admin, ?string $note = null, ?int $cancellationFee = null): Order
     {
         return $this->apply($order, $to, $admin, $note, self::ALLOWED, $cancellationFee);
+    }
+
+    /** Hanya untuk Mulai Diagnosis. Dipanggil di dalam transaksi DiagnosisWorkflow::start(). */
+    public function transitionByDiagnosis(Order $order, ServiceStatus $to, User $actor, ?string $note = null): Order
+    {
+        return $this->apply($order, $to, $actor, $note, self::DIAGNOSIS_FLOW);
     }
 
     /** Hanya untuk serah terima (Slice 6). Dipanggil di dalam transaksi Payments. */

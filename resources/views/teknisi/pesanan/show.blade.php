@@ -13,10 +13,10 @@
             ← {{ $isActive ? 'Antrean' : 'Riwayat Pekerjaan' }}
         </a>
         <p class="eyebrow">NOMOR NOTA</p>
-        <h2>{{ $order->order_number }}</h2>
+        <h2>{{ $order->order_number }} @include('partials.waiting-badge', ['order' => $order])</h2>
         <p class="customers-description">
             @if ($isActive)
-                Status, penugasan, dan prioritas diubah oleh Admin. Saat Dalam Perbaikan, catat pemakaian sparepart dan tandai selesai di bagian Perbaikan.
+                Status berjalan otomatis: Mulai Diagnosis → Dalam Pemeriksaan. Saat Dalam Perbaikan, catat pemakaian sparepart dan tandai selesai di bagian Perbaikan.
             @else
                 Penugasan akun ini sudah berakhir. Foto, PIN/pola, dan data pelanggan tidak ditampilkan.
             @endif
@@ -37,7 +37,9 @@
                 <div><dt>Pelanggan</dt><dd>{{ $order->customer->name }} · {{ $order->customer->displayPhone() }}</dd></div>
             @endif
             <div><dt>Perangkat</dt><dd>{{ $order->device_brand }} {{ $order->device_model }}</dd></div>
+            @if (filled($order->initial_need))
             <div class="wide"><dt>Kebutuhan awal</dt><dd>{{ $order->initial_need }}</dd></div>
+            @endif
             <div><dt>Kategori</dt><dd>{{ $order->serviceCategory?->name ?? '—' }}</dd></div>
             <div><dt>Mode layanan</dt><dd>{{ $order->service_mode?->label() ?? '—' }}</dd></div>
             <div class="wide"><dt>Keluhan</dt><dd>{{ $order->complaint }}</dd></div>

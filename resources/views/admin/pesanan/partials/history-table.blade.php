@@ -9,7 +9,7 @@
                     <th scope="col">Nomor Nota</th>
                     <th scope="col">Tanggal</th>
                     <th scope="col">Perangkat</th>
-                    <th scope="col">Kebutuhan / Kategori</th>
+                    <th scope="col">Keluhan / Kategori</th>
                     <th scope="col">Status</th>
                 </tr>
             </thead>
@@ -20,7 +20,7 @@
                         <td>{{ $item->created_at->copy()->setTimezone(config('orders.number_timezone'))->locale('id')->translatedFormat('j M Y') }}</td>
                         <td>{{ $item->device_brand }} {{ $item->device_model }}</td>
                         <td>
-                            {{ \Illuminate\Support\Str::limit($item->initial_need, 60) }}
+                            {{ \Illuminate\Support\Str::limit($item->complaint, 60) }}
                             @if ($item->serviceCategory)
                                 <br><small>{{ $item->serviceCategory->name }}</small>
                             @endif

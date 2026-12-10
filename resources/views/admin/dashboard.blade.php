@@ -30,25 +30,33 @@
         <span>STATUS PESANAN</span>
         <span class="section-caption-meta" data-period-label>{{ $period->label() }}</span>
     </div>
-    <section class="customer-stats stats-row dash-stats" aria-label="Kartu status pesanan">
+    {{-- Urut alur: masuk → diproses → siap diambil → selesai. Tiga status proses digabung jadi satu kartu. --}}
+    @php($snap = $cards['snapshot'])
+    <section class="customer-stats stats-row dash-stats dash-flow" aria-label="Kartu status pesanan">
         <article class="customer-stat-card">
             <div class="stat-head"><span class="stat-label">PESANAN MASUK</span><span class="stat-glyph tone-info"><i data-lucide="inbox"></i></span></div>
             <strong data-card="received">{{ $cards['received'] }}</strong>
             <span>diterima</span>
         </article>
         <article class="customer-stat-card">
-            <div class="stat-head"><span class="stat-label">SELESAI</span><span class="stat-glyph tone-success"><i data-lucide="circle-check"></i></span></div>
+            <div class="stat-head"><span class="stat-label">DIPROSES</span><span class="stat-glyph tone-purple"><i data-lucide="wrench"></i></span></div>
+            <strong data-card="in_progress">{{ $snap['dalam_pemeriksaan'] + $snap['menunggu_persetujuan'] + $snap['dalam_perbaikan'] }}</strong>
+            <span class="flow-split">
+                <span data-card="dalam_pemeriksaan">{{ $snap['dalam_pemeriksaan'] }}</span> diperiksa ·
+                <span data-card="menunggu_persetujuan">{{ $snap['menunggu_persetujuan'] }}</span> tunggu ACC ·
+                <span data-card="dalam_perbaikan">{{ $snap['dalam_perbaikan'] }}</span> diperbaiki
+            </span>
+        </article>
+        <article class="customer-stat-card">
+            <div class="stat-head"><span class="stat-label">SIAP DIAMBIL</span><span class="stat-glyph tone-success"><i data-lucide="package-check"></i></span></div>
+            <strong data-card="siap_diambil">{{ $snap['siap_diambil'] }}</strong>
+            <span>menunggu pelanggan</span>
+        </article>
+        <article class="customer-stat-card">
+            <div class="stat-head"><span class="stat-label">SELESAI</span><span class="stat-glyph tone-accent"><i data-lucide="circle-check"></i></span></div>
             <strong data-card="completed">{{ $cards['completed'] }}</strong>
             <span>lunas &amp; diserahkan</span>
         </article>
-        @foreach ($cards['snapshot'] as $key => $count)
-            @php($s = ServiceStatus::from($key))
-            <article class="customer-stat-card">
-                <div class="stat-head"><span class="stat-label">{{ mb_strtoupper($s->label()) }}</span><span class="stat-glyph tone-{{ $s->tone() }}"><i data-lucide="{{ $s->icon() }}"></i></span></div>
-                <strong data-card="{{ $key }}">{{ $count }}</strong>
-                <span>posisi akhir periode</span>
-            </article>
-        @endforeach
     </section>
 
     <div class="section-caption"><span>PEMASUKAN KAS</span><span class="section-caption-meta">per tanggal bayar</span></div>
@@ -94,7 +102,7 @@
                             <tr data-stuck-order="{{ $order->order_number }}">
                                 <td><a class="cell-link" href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
                                 <td>{{ $order->customer?->name }}</td>
-                                <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
+                                <td>{{ $order->device_brand }} {{ $order->device_model }} @include('partials.waiting-badge', ['order' => $order])</td>
                                 <td><span class="pill pill-{{ $order->service_status->tone() }}">{{ $order->service_status->label() }}</span></td>
                                 <td class="muted">{{ $order->stuck_reason === 'belum_diambil' ? 'Belum diambil pelanggan' : 'Status tidak berubah' }}</td>
                                 <td class="num"><span @class(['pill', 'pill-danger' => $order->stuck_days >= 14, 'pill-warning' => $order->stuck_days < 14])>{{ $order->stuck_days }} hari</span></td>
@@ -154,7 +162,7 @@
                                 <td><a class="cell-link" href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
                                 <td class="muted">{{ $order->created_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('j M Y, H:i') }}</td>
                                 <td>{{ $order->customer->name }}<span class="cell-sub">{{ $order->customer->displayPhone() }}</span></td>
-                                <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
+                                <td>{{ $order->device_brand }} {{ $order->device_model }} @include('partials.waiting-badge', ['order' => $order])</td>
                                 <td><span class="pill pill-{{ $order->service_status->tone() }}">{{ $order->service_status->label() }}</span></td>
                                 <td data-total class="num">@if ($bill['total'] === null)<span class="muted">Belum Ditentukan</span>@else{{ Payment::rupiah($bill['total']) }}@endif</td>
                                 <td><span class="pill pill-{{ $bill['status']->tone() }}">{{ $bill['status']->label() }}</span></td>

@@ -31,7 +31,7 @@ final class TechnicianDashboardStats
 
         return [
             // Belum dikirim ke Admin: belum ada / belum dimulai / sedang / draft.
-            'need_diagnosis' => $inspecting->filter(fn (Order $o) => in_array($statusOf($o) ?? DiagnosisStatus::BelumDimulai,
+            'need_diagnosis' => $orders->where('service_status', ServiceStatus::BaruDicatat)->count() + $inspecting->filter(fn (Order $o) => in_array($statusOf($o) ?? DiagnosisStatus::BelumDimulai,
                 [DiagnosisStatus::BelumDimulai, DiagnosisStatus::SedangDiagnosis, DiagnosisStatus::DraftTersimpan], true))->count(),
             'in_repair' => $orders->where('service_status', ServiceStatus::DalamPerbaikan)->count(),
             'awaiting_review' => $inspecting->filter(fn (Order $o) => $statusOf($o) === DiagnosisStatus::MenungguReview)->count(),

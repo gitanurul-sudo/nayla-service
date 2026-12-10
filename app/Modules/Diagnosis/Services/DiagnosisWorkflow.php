@@ -7,6 +7,8 @@ use App\Modules\Diagnosis\Models\Diagnosis;
 use App\Modules\Diagnosis\Models\DiagnosisVersion;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Orders\Services\AssignmentService;
+use App\Modules\Orders\Services\StatusTransitionService;
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
 use App\Support\Audit\SecurityAudit;
@@ -40,6 +42,8 @@ class DiagnosisWorkflow
     public function __construct(
         private readonly PartNeedSync $parts,
         private readonly SecurityAudit $audit,
+        private readonly StatusTransitionService $statuses,
+        private readonly AssignmentService $assignments,
     ) {}
 
     public function find(Order $order): ?Diagnosis
@@ -49,9 +53,18 @@ class DiagnosisWorkflow
 
     public function start(Order $order, User $actor): Diagnosis
     {
-        $this->assertInspecting($order);
+        if ($order->service_status !== ServiceStatus::BaruDicatat) {
+            $this->assertInspecting($order);
+        }
 
         return DB::transaction(function () use ($order, $actor) {
+            // Mulai Diagnosis sekaligus memulai pemeriksaan (Baru Dicatat -> Dalam Pemeriksaan).
+            if ($order->service_status === ServiceStatus::BaruDicatat) {
+                // Pesanan lama tanpa teknisi: tugaskan akun teknisi cabang bila hanya satu.
+                $this->assignments->assignBranchTechnician($order, $actor);
+                $this->statuses->transitionByDiagnosis($order, ServiceStatus::DalamPemeriksaan, $actor, 'Diagnosis dimulai.');
+            }
+
             $diagnosis = Diagnosis::query()->where('order_id', $order->getKey())->lockForUpdate()->first();
 
             if ($diagnosis !== null && $diagnosis->status !== DiagnosisStatus::BelumDimulai) {

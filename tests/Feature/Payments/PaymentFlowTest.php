@@ -50,7 +50,7 @@ class PaymentFlowTest extends TestCase
     {
         $order = Order::factory()->create(['order_number' => sprintf('NS01-2612-%04d', ++$this->seq)]);
         app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
         $workflow = app(DiagnosisWorkflow::class);
         $d = $workflow->start($order, $this->technician);
         $d = $workflow->submit($order, ['findings' => 'LCD retak', 'recommendation' => 'Ganti', 'estimated_total' => 850000, 'estimated_duration' => '2 jam'], $d->lock_version, $this->technician);
@@ -72,7 +72,6 @@ class PaymentFlowTest extends TestCase
     {
         $order = $this->quote($this->examinedOrder());
         app(RepairWorkflow::class)->complete($order, null, $this->technician);
-        app(RepairWorkflow::class)->markReady($order, $this->admin);
 
         return $order->fresh();
     }

@@ -63,7 +63,7 @@ class GrossProfitTest extends TestCase
     {
         $order = Order::factory()->create(['order_number' => sprintf('NS01-2611-%04d', ++$this->seq)] + ($customer ? ['customer_id' => $customer->id] : []));
         app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
         $workflow = app(DiagnosisWorkflow::class);
         $d = $workflow->start($order, $this->technician);
         $d = $workflow->submit($order, [
@@ -80,7 +80,6 @@ class GrossProfitTest extends TestCase
             'items' => [['spare_part_id' => $this->lcd->id, 'quantity' => 1]], 'batch_token' => (string) Str::uuid(),
         ])->assertSessionHasNoErrors();
         app(RepairWorkflow::class)->complete($order->fresh(), null, $this->technician);
-        app(RepairWorkflow::class)->markReady($order->fresh(), $this->admin);
 
         $this->post(route('admin.pesanan.pembayaran', $order), [
             'amount' => '850000', 'method' => 'tunai', 'paid_at' => now('Asia/Jakarta')->format('Y-m-d\TH:i'), 'submission_token' => (string) Str::uuid(),

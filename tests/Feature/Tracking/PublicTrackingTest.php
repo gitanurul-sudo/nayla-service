@@ -78,7 +78,7 @@ class PublicTrackingTest extends TestCase
         $this->publish($order, 'HP sudah kami terima, antre pemeriksaan')->assertSessionHasNoErrors();
         $technician = User::factory()->teknisi()->create(['name' => 'Teknisi Rahasia']);
         app(AssignmentService::class)->assign($order, $technician, $this->admin);
-        app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         $html = $this->check($order->order_number, $this->last4($order))->assertRedirect()->baseResponse->getContent();
         unset($html);
@@ -163,7 +163,7 @@ class PublicTrackingTest extends TestCase
         $this->actingAs($this->admin);
         $order = $this->order();
         app(AssignmentService::class)->assign($order, $technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
         $workflow = app(DiagnosisWorkflow::class);
         $d = $workflow->start($order, $technician);
         $d = $workflow->submit($order, ['findings' => 'x', 'recommendation' => 'y', 'estimated_total' => 850000, 'estimated_duration' => '2 jam'], $d->lock_version, $technician);

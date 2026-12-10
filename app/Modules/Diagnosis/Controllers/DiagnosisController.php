@@ -22,7 +22,7 @@ class DiagnosisController extends DiagnosisActionsController
     public function index(Request $request, TechnicianWorkload $workload): View
     {
         $orders = $workload->queue($request->user())
-            ->filter(fn (Order $order) => $order->service_status === ServiceStatus::DalamPemeriksaan)
+            ->filter(fn (Order $order) => in_array($order->service_status, [ServiceStatus::BaruDicatat, ServiceStatus::DalamPemeriksaan], true))
             ->values();
 
         $diagnoses = Diagnosis::query()
@@ -48,5 +48,13 @@ class DiagnosisController extends DiagnosisActionsController
     protected function showRoute(Order $order): string
     {
         return route('teknisi.diagnosis.show', $order);
+    }
+
+    protected function afterWalkInRoute(Order $order): string
+    {
+        // Setuju -> lanjut kerjakan di halaman pesanan; ditolak -> kembali ke antrean.
+        return $order->fresh()->service_status === \App\Modules\Orders\Enums\ServiceStatus::DalamPerbaikan
+            ? route('teknisi.pesanan.show', $order)
+            : route('teknisi.antrean');
     }
 }

@@ -14,10 +14,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Alur perbaikan teknis (OD-29; §16.6; FR-TEK-DSH-03/08; keputusan 5a/6a + 5B-4a).
  *
- * - Teknisi (atau Admin) menandai Perbaikan Selesai saat Dalam Perbaikan. Pesanan tetap di
- *   antrean teknisi berlabel "Menunggu cek Admin".
- * - Admin: Kembalikan ke teknisi (catatan wajib, tanda selesai dihapus) atau Siap Diambil
- *   (penugasan berakhir; lihat StatusTransitionService).
+ * - Teknisi (atau Admin) menandai Perbaikan Selesai saat Dalam Perbaikan → pesanan langsung
+ *   Siap Diambil (keputusan 10 Des 2026: tanpa cek Admin; penugasan berakhir).
+ * - markReady()/returnToTechnician() tetap ada untuk pesanan lama yang sudah "Menunggu cek Admin".
  * - Kerusakan tambahan: teknisi melapor; Admin mengirim penawaran revisi (QuoteWorkflow).
  * Semua dengan pesanan dikunci; jejak di repair_logs (append-only).
  */
@@ -38,6 +37,10 @@ class RepairWorkflow
 
             $repair->forceFill(['technical_done_at' => now(), 'technical_done_by' => $actor->getKey()])->save();
             $this->log($order, RepairLog::SELESAI, $note, $actor);
+
+            // Langsung Siap Diambil, tidak menunggu cek Admin.
+            $this->log($order, RepairLog::SIAP_DIAMBIL, null, $actor);
+            $this->status->transitionByRepair($order, ServiceStatus::SiapDiambil, $actor, 'Perbaikan selesai.');
 
             return $repair;
         });

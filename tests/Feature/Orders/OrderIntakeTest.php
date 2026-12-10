@@ -53,7 +53,7 @@ class OrderIntakeTest extends TestCase
             'new_customer_phone' => '0812 3456 7890',
             'device_brand' => 'Samsung',
             'device_model' => 'Galaxy A52',
-            'initial_need' => 'Ganti layar',
+            'service_mode' => 'ditinggal',
             'complaint' => 'Layar retak',
             'accessories' => 'Tidak ada',
             'physical_condition' => 'Lecet sudut',
@@ -128,14 +128,13 @@ class OrderIntakeTest extends TestCase
         $this->assertSame(1, Customer::query()->count());
     }
 
-    public function test_initial_need_is_required_even_without_category(): void
+    public function test_service_mode_is_required_and_initial_need_is_gone(): void
     {
-        $this->post(route('admin.pesanan.store'), $this->payload(['initial_need' => '']))
-            ->assertSessionHasErrors('initial_need');
+        $this->get(route('admin.pesanan.create', ['wa' => '0812-3456-7890', 'baru' => 1]))->assertOk()
+            ->assertSee('name="service_mode" required', false)->assertDontSee('name="initial_need"', false);
 
-        $category = ServiceCategory::factory()->create();
-        $this->post(route('admin.pesanan.store'), $this->payload(['initial_need' => '', 'service_category_id' => $category->id]))
-            ->assertSessionHasErrors('initial_need');
+        $this->post(route('admin.pesanan.store'), $this->payload(['service_mode' => '']))
+            ->assertSessionHasErrors('service_mode');
 
         $this->assertSame(0, Order::query()->count());
     }
@@ -229,10 +228,38 @@ class OrderIntakeTest extends TestCase
 
     // ---- foto: AC-03 --------------------------------------------------------
 
+    public function test_branch_single_technician_is_assigned_automatically(): void
+    {
+        $technician = User::factory()->teknisi()->create(['branch_id' => $this->admin->branch_id]);
+
+        $this->post(route('admin.pesanan.store'), $this->payload())->assertSessionHasNoErrors();
+
+        $assignment = Order::query()->sole()->activeAssignment;
+        $this->assertSame($technician->id, (int) $assignment->technician_id);
+        $this->assertSame(\App\Modules\Orders\Services\AssignmentService::AUTO_NOTE, $assignment->note);
+    }
+
+    public function test_two_technician_accounts_leave_choice_to_admin(): void
+    {
+        User::factory()->teknisi()->count(2)->create(['branch_id' => $this->admin->branch_id]);
+
+        $this->post(route('admin.pesanan.store'), $this->payload())->assertSessionHasNoErrors();
+
+        $this->assertNull(Order::query()->sole()->activeAssignment);
+    }
+
+    public function test_photos_are_optional_at_intake(): void
+    {
+        $this->post(route('admin.pesanan.store'), $this->payload(['photos' => []]))->assertSessionHasNoErrors();
+
+        $order = Order::query()->sole();
+        $this->assertSame(0, $order->photos()->count());
+        $this->get(route('admin.pesanan.show', $order))->assertOk()->assertSee('Belum ada foto');
+    }
+
     public function test_invalid_photos_are_rejected_without_leftovers(): void
     {
         $cases = [
-            'nol foto' => [],
             'enam foto' => array_fill(0, 6, UploadedFile::fake()->image('x.jpg')),
             'format salah' => [UploadedFile::fake()->create('nota.pdf', 10, 'application/pdf')],
             'terlalu besar' => [UploadedFile::fake()->image('besar.jpg')->size(5121)],
@@ -363,6 +390,23 @@ class OrderIntakeTest extends TestCase
             ->assertSessionMissing('_old_input.device_access_secret');
     }
 
+    public function test_pin_and_pattern_accept_loose_typing(): void
+    {
+        $this->post(route('admin.pesanan.store'), $this->payload(['device_access_method' => 'pola', 'device_access_secret' => ' 1596 ']))
+            ->assertSessionHasNoErrors();
+        $vault = app(\App\Modules\Orders\Services\DeviceAccessVault::class);
+        $this->assertSame('1-5-9-6', $vault->reveal(Order::query()->sole()->deviceAccess));
+
+        $this->post(route('admin.pesanan.store'), $this->payload(['device_access_method' => 'pin', 'device_access_secret' => '1234 56', 'new_customer_phone' => '0812 0000 1111']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('123456', $vault->reveal(Order::query()->latest('id')->first()->deviceAccess));
+
+        // Password tidak pernah diubah (spasi bisa jadi bagian password).
+        $this->post(route('admin.pesanan.store'), $this->payload(['device_access_method' => 'password', 'device_access_secret' => 'Ab 12', 'new_customer_phone' => '0812 0000 2222']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Ab 12', $vault->reveal(Order::query()->latest('id')->first()->deviceAccess));
+    }
+
     public function test_device_access_rules(): void
     {
         $this->post(route('admin.pesanan.store'), $this->payload(['device_access_method' => 'pin', 'device_access_secret' => '12a4']))
@@ -389,6 +433,18 @@ class OrderIntakeTest extends TestCase
         $this->get(route('admin.pesanan.show', $order))->assertOk()->assertDontSee('482915')->assertSee('PIN');
         $this->get(route('admin.pesanan.create', ['wa' => '081234567890', 'customer' => $order->customer_id]))
             ->assertOk()->assertDontSee('482915');
+    }
+
+    public function test_waiting_customer_is_flagged_in_lists(): void
+    {
+        $this->post(route('admin.pesanan.store'), $this->payload(['service_mode' => 'ditunggu']))->assertSessionHasNoErrors();
+        $order = Order::query()->sole();
+
+        $this->get(route('admin.pesanan'))->assertOk()->assertSee('data-waiting', false);
+        $this->get(route('admin.pesanan.show', $order))->assertOk()->assertSee('data-waiting', false);
+
+        $order->forceFill(['service_mode' => 'ditinggal'])->save();
+        $this->get(route('admin.pesanan'))->assertOk()->assertDontSee('data-waiting', false);
     }
 
     // ---- kandidat & riwayat: AC-06, 25–27, 36, 43 ---------------------------

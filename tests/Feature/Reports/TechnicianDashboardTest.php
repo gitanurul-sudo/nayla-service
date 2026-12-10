@@ -35,7 +35,7 @@ class TechnicianDashboardTest extends TestCase
         $order = Order::factory()->create();
         app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
 
-        return app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        return app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
     }
 
     private function submit(Order $order): int

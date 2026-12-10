@@ -152,7 +152,18 @@
                 @endif
 
                 <p class="form-section-title">PERANGKAT</p>
+                @include('inventory.device-model-options')
                 <div class="form-grid">
+                    <div class="form-field wide device-picker" data-device-picker>
+                        <label for="device_search">Cari model HP</label>
+                        <div class="device-picker-box">
+                            <i data-lucide="search" aria-hidden="true"></i>
+                            <input type="search" id="device_search" autocomplete="off" placeholder="Ketik merek atau model, contoh: a52, iphone 11, redmi note 10"
+                                   role="combobox" aria-expanded="false" aria-controls="deviceSearchList" aria-autocomplete="list">
+                            <ul class="device-picker-list" id="deviceSearchList" role="listbox" hidden></ul>
+                        </div>
+                        <p class="field-hint">Pilih dari daftar untuk mengisi Merek &amp; Model otomatis. Tidak ada di daftar? Ketik langsung di kolom Merek dan Model.</p>
+                    </div>
                     <div class="form-field">
                         <label for="device_brand">Merek <span aria-hidden="true">*</span></label>
                         <input type="text" id="device_brand" name="device_brand" maxlength="100" required value="{{ old('device_brand', $warrantyOf?->device_brand) }}">
@@ -162,11 +173,6 @@
                         <label for="device_model">Model <span aria-hidden="true">*</span></label>
                         <input type="text" id="device_model" name="device_model" maxlength="100" required value="{{ old('device_model', $warrantyOf?->device_model) }}">
                         @error('device_model') <p class="field-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="form-field wide">
-                        <label for="initial_need">Kebutuhan awal <span aria-hidden="true">*</span></label>
-                        <textarea id="initial_need" name="initial_need" rows="2" maxlength="2000" required>{{ old('initial_need') }}</textarea>
-                        @error('initial_need') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     @if ($categories !== [])
                     <div class="form-field">
@@ -181,9 +187,9 @@
                     </div>
                     @endif
                     <div class="form-field">
-                        <label for="service_mode">Mode layanan <span class="optional">(opsional)</span></label>
-                        <select id="service_mode" name="service_mode">
-                            <option value="">— Tidak diisi —</option>
+                        <label for="service_mode">Mode layanan <span aria-hidden="true">*</span></label>
+                        <select id="service_mode" name="service_mode" required>
+                            <option value="">— Pilih mode —</option>
                             @foreach ($serviceModes as $mode)
                                 <option value="{{ $mode->value }}" @selected(old('service_mode') === $mode->value)>{{ $mode->label() }}</option>
                             @endforeach
@@ -232,8 +238,16 @@
                     <div class="form-field secret-field" id="secretField">
                         <label for="device_access_secret">PIN / password / pola</label>
                         {{-- Nilai tidak pernah diisi ulang dari session (dontFlash, G1). --}}
-                        <input type="password" id="device_access_secret" name="device_access_secret" maxlength="255" autocomplete="off">
-                        <p class="form-hint">Pola: urutan titik 1–9, mis. 1-5-9-6. Disimpan terenkripsi.</p>
+                        <div class="secret-input">
+                            <input type="password" id="device_access_secret" name="device_access_secret" maxlength="255" autocomplete="off">
+                            <button type="button" class="secret-toggle" id="secretToggle" aria-pressed="false" aria-label="Tampilkan isian">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                        <p class="form-hint" id="secretHint">Disimpan terenkripsi.</p>
+                        @if ($errors->any() && ! $errors->has('device_access_secret'))
+                            <p class="form-hint secret-refill">Demi keamanan, isian ini dikosongkan setiap ada error. Isi lagi sebelum simpan.</p>
+                        @endif
                         @error('device_access_secret') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -254,8 +268,9 @@
 
                 <p class="form-section-title">FOTO PENERIMAAN</p>
                 <div class="form-field">
-                    <label for="photos">Foto 1–5 (JPG/PNG, maks 5 MB per foto) <span aria-hidden="true">*</span></label>
-                    <input type="file" id="photos" name="photos[]" accept="image/jpeg,image/png" multiple required>
+                    <label for="photos">Foto 0–5 (JPG/PNG, maks 5 MB per foto) <span class="optional">(opsional)</span></label>
+                    <input type="file" id="photos" name="photos[]" accept="image/jpeg,image/png" multiple>
+                    <p class="form-hint">Boleh dilewati saat toko ramai. Foto bisa ditambah nanti di halaman detail pesanan.</p>
                     @error('photos') <p class="field-error">{{ $message }}</p> @enderror
                     @foreach ($errors->get('photos.*') as $messages)
                         <p class="field-error">{{ $messages[0] }}</p>
@@ -287,15 +302,109 @@ document.addEventListener('DOMContentLoaded', function () {
     const secretField = document.getElementById('secretField');
     const secretInput = document.getElementById('device_access_secret');
 
+    const secretHint = document.getElementById('secretHint');
+    const secretToggle = document.getElementById('secretToggle');
+    const secretHelp = {
+        pin: ['Angka saja, 4–16 digit. Contoh: 123456.', 'numeric', 'Contoh: 123456'],
+        password: ['Ketik persis, huruf besar/kecil berpengaruh.', 'text', 'Password HP'],
+        pola: ['Urutan titik dari kiri atas: 1 2 3 / 4 5 6 / 7 8 9. Ketik 1596 atau 1-5-9-6.', 'numeric', 'Contoh: 1596'],
+    };
+
     function syncSecret() {
         const option = method.options[method.selectedIndex];
         const needsSecret = option && option.dataset.secret === '1';
         secretField.hidden = !needsSecret;
         if (!needsSecret) secretInput.value = '';
+        const help = secretHelp[method.value];
+        if (help) {
+            secretHint.textContent = help[0] + ' Disimpan terenkripsi.';
+            secretInput.inputMode = help[1];
+            secretInput.placeholder = help[2];
+        }
     }
+
+    secretToggle.addEventListener('click', function () {
+        const show = secretInput.type === 'password';
+        secretInput.type = show ? 'text' : 'password';
+        secretToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+        secretToggle.setAttribute('aria-label', show ? 'Sembunyikan isian' : 'Tampilkan isian');
+    });
 
     method.addEventListener('change', syncSecret);
     syncSecret();
+
+    // Cari model HP -> isi Merek & Model. Semua kata harus cocok ("note 10 redmi"), maks 40 hasil.
+    const picker = form.querySelector('[data-device-picker]');
+    const source = document.getElementById('deviceModelOptions');
+    if (picker && source) {
+        const models = JSON.parse(source.dataset.models || '[]').map(function (m) {
+            return { brand: m[0], name: m[1], label: m[0] + ' ' + m[1], key: (m[0] + ' ' + m[1]).toLowerCase() };
+        });
+        const search = document.getElementById('device_search');
+        const list = document.getElementById('deviceSearchList');
+        const brandInput = document.getElementById('device_brand');
+        const modelInput = document.getElementById('device_model');
+        let shown = [];
+        let active = -1;
+
+        function close() { list.hidden = true; search.setAttribute('aria-expanded', 'false'); search.removeAttribute('aria-activedescendant'); active = -1; }
+        function highlight(i) {
+            active = i;
+            Array.from(list.children).forEach(function (li, k) {
+                li.classList.toggle('is-active', k === i);
+                li.setAttribute('aria-selected', k === i ? 'true' : 'false');
+                if (k === i) { li.scrollIntoView({ block: 'nearest' }); search.setAttribute('aria-activedescendant', li.id); }
+            });
+        }
+        function render() {
+            const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            list.innerHTML = '';
+            if (!words.length) { close(); return; }
+            shown = models.filter(function (m) { return words.every(function (w) { return m.key.indexOf(w) !== -1; }); })
+                .sort(function (a, b) { return a.label.length - b.label.length; }).slice(0, 40);
+            if (!shown.length) {
+                const empty = document.createElement('li');
+                empty.className = 'device-picker-empty';
+                empty.textContent = 'Tidak ada di daftar, isi Merek & Model manual di bawah.';
+                list.appendChild(empty);
+            }
+            shown.forEach(function (m, k) {
+                const li = document.createElement('li');
+                li.setAttribute('role', 'option');
+                li.id = 'deviceOption' + k;
+                const brand = document.createElement('span');
+                brand.className = 'device-picker-brand';
+                brand.textContent = m.brand;
+                li.appendChild(brand);
+                li.appendChild(document.createTextNode(' ' + m.name));
+                li.addEventListener('mousedown', function (e) { e.preventDefault(); choose(k); });
+                list.appendChild(li);
+            });
+            list.hidden = false;
+            search.setAttribute('aria-expanded', 'true');
+            highlight(shown.length ? 0 : -1);
+        }
+        function choose(k) {
+            const m = shown[k];
+            if (!m) return;
+            brandInput.value = m.brand;
+            modelInput.value = m.name;
+            search.value = m.label;
+            close();
+            [brandInput, modelInput].forEach(function (el) { el.classList.add('is-filled'); setTimeout(function () { el.classList.remove('is-filled'); }, 900); });
+        }
+
+        search.addEventListener('input', render);
+        search.addEventListener('focus', function () { if (search.value) render(); });
+        search.addEventListener('blur', close);
+        search.addEventListener('keydown', function (e) {
+            if (list.hidden && e.key !== 'ArrowDown') return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) render(); else highlight(Math.min(active + 1, shown.length - 1)); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(Math.max(active - 1, 0)); }
+            else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
+            else if (e.key === 'Escape') { close(); }
+        });
+    }
 
     // Cegah klik ganda; token tetap menjaga dari pesanan ganda di server (§16.15).
     form.addEventListener('submit', function () {

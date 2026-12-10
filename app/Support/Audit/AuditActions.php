@@ -17,6 +17,7 @@ final class AuditActions
         'diagnosis.corrected' => 'Diagnosis dikoreksi Admin',
         'diagnosis.approved' => 'Diagnosis disetujui',
         'diagnosis.revision_requested' => 'Diagnosis diminta revisi / dibuka lagi',
+        'diagnosis.walk_in_decided' => 'Keputusan pelanggan dicatat langsung di toko',
         'quote.sent' => 'Penawaran dikirim',
         'quote.accepted' => 'Pelanggan menyetujui penawaran',
         'quote.rejected' => 'Pelanggan menolak penawaran',

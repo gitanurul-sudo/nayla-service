@@ -65,8 +65,11 @@ class WarrantyClaimTest extends TestCase
     /** Bawa pesanan dari Dalam Pemeriksaan sampai diagnosis (butuh LCD) disetujui. */
     private function examine(Order $order): Order
     {
-        app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        // Pesanan dari form sudah otomatis ditugaskan ke satu-satunya akun teknisi cabang.
+        if (! $order->activeAssignment()->exists()) {
+            app(AssignmentService::class)->assign($order, $this->technician, $this->admin);
+        }
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
         $workflow = app(DiagnosisWorkflow::class);
         $d = $workflow->start($order, $this->technician);
         $d = $workflow->submit($order, [
@@ -85,7 +88,6 @@ class WarrantyClaimTest extends TestCase
             'items' => [['spare_part_id' => $this->lcd->id, 'quantity' => 1]], 'batch_token' => (string) Str::uuid(),
         ])->assertSessionHasNoErrors();
         app(RepairWorkflow::class)->complete($order->fresh(), null, $this->technician);
-        app(RepairWorkflow::class)->markReady($order->fresh(), $this->admin);
 
         return $order->fresh();
     }
@@ -129,7 +131,7 @@ class WarrantyClaimTest extends TestCase
             'warranty_claim' => array_filter(['items' => $items, 'exception_reason' => $reason]),
             'device_brand' => $source->device_brand,
             'device_model' => $source->device_model,
-            'initial_need' => 'Klaim garansi LCD',
+            'service_mode' => 'ditinggal',
             'complaint' => 'LCD bergaris lagi',
             'accessories' => 'Tidak ada',
             'physical_condition' => 'Mulus',

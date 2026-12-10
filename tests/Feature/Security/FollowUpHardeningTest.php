@@ -61,7 +61,7 @@ class FollowUpHardeningTest extends TestCase
         $technician = User::factory()->teknisi()->create();
         $order = Order::factory()->create();
         app(AssignmentService::class)->assign($order, $technician, $this->admin);
-        $order = app(StatusTransitionService::class)->transition($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
+        $order = app(StatusTransitionService::class)->transitionByDiagnosis($order->fresh(), ServiceStatus::DalamPemeriksaan, $this->admin);
 
         $workflow = app(DiagnosisWorkflow::class);
         $d = $workflow->start($order, $technician);

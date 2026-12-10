@@ -11,6 +11,7 @@ use App\Modules\Orders\Requests\CorrectOrderRequest;
 use App\Modules\Orders\Services\OrderCorrectionService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /**
  * Koreksi data penerimaan oleh Admin dengan alasan (G12, G12a; AC-47).
@@ -48,5 +49,23 @@ class OrderCorrectionController extends Controller
         return redirect()
             ->route('admin.pesanan.show', $order)
             ->with('status', "Koreksi tersimpan ({$changed} field).");
+    }
+
+    /**
+     * Ganti cepat Ditunggu <-> Ditinggal (pelanggan berubah pikiran). Tetap
+     * tercatat di riwayat koreksi dengan alasan otomatis.
+     */
+    public function switchMode(Request $request, Order $order, OrderCorrectionService $corrections): RedirectResponse
+    {
+        if ($order->service_status->isTerminal()) {
+            return back()->withErrors(['service_mode' => 'Pesanan sudah ditutup, mode layanan tidak bisa diubah.']);
+        }
+
+        $target = $order->service_mode === ServiceMode::Ditunggu ? ServiceMode::Ditinggal : ServiceMode::Ditunggu;
+        $corrections->correct($order, ['service_mode' => $target], 'Pelanggan mengganti mode layanan.', $request->user());
+
+        return redirect()
+            ->route('admin.pesanan.show', $order)
+            ->with('status', 'Mode layanan diubah menjadi '.$target->label().'.');
     }
 }

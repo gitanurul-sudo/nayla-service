@@ -16,11 +16,20 @@ use Illuminate\Validation\Rule;
  */
 class CatalogMasterController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        // Tab merek: jumlah model per merek; ?merek= menyaring daftar (tanpa merek = semua).
+        $brands = DeviceModel::query()->selectRaw('brand, count(*) as total')->groupBy('brand')->orderBy('brand')->pluck('total', 'brand');
+        $brand = $brands->keys()->first(fn (string $b) => mb_strtolower($b) === mb_strtolower((string) $request->query('merek')));
+
         return view('admin.sparepart.master', [
             'categories' => SparePartCategory::query()->orderByDesc('is_active')->orderBy('name')->get(),
-            'deviceModels' => DeviceModel::query()->orderByDesc('is_active')->orderBy('brand')->orderBy('name')->get(),
+            'deviceModels' => DeviceModel::query()
+                ->when($brand, fn ($q) => $q->where('brand', $brand))
+                ->orderByDesc('is_active')->orderBy('brand')->orderByRaw('length(name)')->orderBy('name')->get(),
+            'brands' => $brands,
+            'brand' => $brand,
+            'modelTotal' => $brands->sum(),
         ]);
     }
 

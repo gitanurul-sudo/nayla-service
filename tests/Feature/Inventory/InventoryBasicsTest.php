@@ -106,7 +106,28 @@ class InventoryBasicsTest extends TestCase
         $this->assertFalse($flexible->fresh()->is_active);
         $this->assertFalse($options->categories()->contains('name', 'Flexible'));
 
-        $this->get(route('admin.master-sparepart'))->assertOk()->assertSee('Flexible')->assertSee('Samsung A54');
+        $this->post(route('admin.master-sparepart.model.store'), ['brand' => 'OPPO', 'name' => 'A5s'])->assertSessionHasNoErrors();
+
+        $this->get(route('admin.master-sparepart'))->assertOk()->assertSee('Flexible')
+            ->assertSee('data-brand-chip="Samsung"', false)->assertSee('data-brand-chip="OPPO"', false)
+            ->assertSee('A54')->assertSee('A5s');
+
+        // Tab merek menyaring daftar model.
+        $this->get(route('admin.master-sparepart', ['merek' => 'samsung']))->assertOk()
+            ->assertSee('A54')->assertDontSee('>A5s<', false);
+    }
+
+    public function test_order_form_offers_active_device_models_for_search(): void
+    {
+        DeviceModel::query()->create(['brand' => 'Samsung', 'name' => 'Galaxy A54']);
+        DeviceModel::query()->create(['brand' => 'Nokia', 'name' => '3310'])->forceFill(['is_active' => false])->save();
+        $customer = \App\Modules\Customers\Models\Customer::factory()->create(['phone' => '+6281234567890']);
+
+        $this->get(route('admin.pesanan.create', ['wa' => '081234567890', 'customer' => $customer->id]))
+            ->assertOk()
+            ->assertSee('id="device_search"', false)
+            ->assertSee('["Samsung","Galaxy A54"]')
+            ->assertDontSee('3310');
     }
 
     // ---- stok & ledger ------------------------------------------------------------

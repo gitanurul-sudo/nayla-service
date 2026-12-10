@@ -89,7 +89,7 @@
                                 <td><a class="cell-link" href="{{ route('admin.pesanan.show', $order) }}">{{ $order->order_number }}</a></td>
                                 <td class="muted">{{ $order->created_at->copy()->setTimezone(config('orders.number_timezone'))->locale('id')->translatedFormat('j M Y, H:i') }}</td>
                                 <td>{{ $order->customer->name }}<span class="cell-sub">{{ $order->customer->displayPhone() }}</span></td>
-                                <td>{{ $order->device_brand }} {{ $order->device_model }}
+                                <td>{{ $order->device_brand }} {{ $order->device_model }} @include('partials.waiting-badge', ['order' => $order])
                                     @if ($order->serviceCategory)<span class="cell-sub">{{ $order->serviceCategory->name }}</span>@endif
                                 </td>
                                 <td>

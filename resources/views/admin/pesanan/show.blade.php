@@ -32,6 +32,7 @@
                 @if ($order->priority === \App\Modules\Orders\Enums\Priority::Tinggi)
                     <span class="pill pill-danger">Prioritas {{ $order->priority->label() }}</span>
                 @endif
+                @include('partials.waiting-badge', ['order' => $order])
             </div>
             <p>Data penerimaan terkunci. Perubahan hanya lewat koreksi beralasan dan tercatat di riwayat.</p>
         </div>
@@ -63,9 +64,25 @@
                 <dd><a href="{{ route('admin.pelanggan.show', $order->customer) }}">{{ $order->customer->name }}</a> · {{ $order->customer->displayPhone() }}</dd>
             </div>
             <div><dt>Perangkat</dt><dd>{{ $order->device_brand }} {{ $order->device_model }}</dd></div>
+            @if (filled($order->initial_need))
             <div class="wide"><dt>Kebutuhan awal</dt><dd>{{ $order->initial_need }}</dd></div>
+            @endif
             <div><dt>Kategori</dt><dd>{{ $order->serviceCategory?->name ?? '—' }}</dd></div>
-            <div><dt>Mode layanan</dt><dd>{{ $order->service_mode?->label() ?? '—' }}</dd></div>
+            <div>
+                <dt>Mode layanan</dt>
+                <dd class="mode-switch">
+                    <span>{{ $order->service_mode?->label() ?? '—' }}</span>
+                    @unless ($order->service_status->isTerminal())
+                        @php($nextMode = $order->service_mode === \App\Modules\Orders\Enums\ServiceMode::Ditunggu ? 'Ditinggal' : 'Ditunggu')
+                        <form method="POST" action="{{ route('admin.pesanan.mode', $order) }}" class="inline-form">
+                            @csrf
+                            <button type="submit" class="customer-btn ghost small" data-confirm="Ubah mode layanan menjadi {{ $nextMode }}?">
+                                <i data-lucide="repeat"></i><span>Ubah ke {{ $nextMode }}</span>
+                            </button>
+                        </form>
+                    @endunless
+                </dd>
+            </div>
             <div class="wide"><dt>Keluhan</dt><dd>{{ $order->complaint }}</dd></div>
             <div><dt>Kelengkapan</dt><dd>{{ $order->accessories }}</dd></div>
             <div><dt>Kondisi fisik</dt><dd>{{ $order->physical_condition }}</dd></div>
@@ -116,6 +133,9 @@
     {{-- FOTO: awal vs tambahan dibedakan (D2, G14, AC-49) --}}
     <section class="customers-card customer-form-card">
         <p class="field-label">FOTO PENERIMAAN ({{ $order->photos->count() }}/{{ \App\Modules\Orders\Services\AdditionalPhotoService::MAX_RECEPTION_PHOTOS }})</p>
+        @if ($order->photos->isEmpty())
+            <p class="customers-description">Belum ada foto. Tambahkan di bawah bila sempat.</p>
+        @endif
         <div class="photo-grid">
             @foreach ($order->photos as $photo)
                 <figure class="photo-item">
@@ -256,6 +276,9 @@
             @endunless
         </div>
 
+        @if ($order->service_status === \App\Modules\Orders\Enums\ServiceStatus::BaruDicatat)
+            <p class="form-hint" data-auto-status style="margin-top:14px">Antre. Status otomatis menjadi <strong>Dalam Pemeriksaan</strong> saat teknisi menekan Mulai Diagnosis.</p>
+        @endif
         @foreach ($nextStatuses as $next)
             @if ($next === \App\Modules\Orders\Enums\ServiceStatus::Dibatalkan)
                 <form method="POST" action="{{ route('admin.pesanan.status', $order) }}" class="lookup-form" style="margin-top:14px"

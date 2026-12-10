@@ -28,7 +28,7 @@
                     <label for="done_note">Catatan hasil (opsional)</label>
                     <input type="text" id="done_note" name="note" maxlength="1000" placeholder="Contoh: LCD diganti, sudah dites touchscreen dan kamera">
                 </div>
-                <button type="submit" class="customer-btn primary" data-confirm="Tandai perbaikan selesai? Admin akan mengecek sebelum Siap Diambil.">
+                <button type="submit" class="customer-btn primary" data-confirm="Tandai perbaikan selesai? Status langsung jadi Siap Diambil dan pesanan keluar dari antrean.">
                     <i data-lucide="check-circle-2"></i><span>Perbaikan Selesai</span>
                 </button>
             </form>

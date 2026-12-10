@@ -22,7 +22,7 @@
                         @php($diagnosis = $diagnoses->get($order->id))
                         <tr>
                             <td>{{ $order->order_number }}</td>
-                            <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
+                            <td>{{ $order->device_brand }} {{ $order->device_model }} @include('partials.waiting-badge', ['order' => $order])</td>
                             <td>{{ $order->priority->label() }}</td>
                             <td>{{ ($diagnosis?->status ?? \App\Modules\Diagnosis\Enums\DiagnosisStatus::BelumDimulai)->label() }}</td>
                             <td><a href="{{ route('teknisi.diagnosis.show', $order) }}" class="customer-btn small">Buka</a></td>

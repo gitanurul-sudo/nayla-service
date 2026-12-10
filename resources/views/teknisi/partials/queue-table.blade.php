@@ -23,7 +23,7 @@
                             {{ $order->priority->label() }}
                         @endif
                     </td>
-                    <td>{{ $order->device_brand }} {{ $order->device_model }}</td>
+                    <td>{{ $order->device_brand }} {{ $order->device_model }} @include('partials.waiting-badge', ['order' => $order])</td>
                     <td>{{ \Illuminate\Support\Str::limit($order->complaint, 80) }}</td>
                     <td>
                         {{ $order->service_status->label() }}
