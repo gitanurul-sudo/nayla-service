@@ -76,18 +76,12 @@ final class BackupManager
      *
      * @return list<string> file yang dihapus
      */
-    public function prune(): array
+    public function prune(?int $keepDaily = null, ?int $keepMonthly = null): array
     {
-        $byDay = [];
-        $byMonth = [];
-        foreach ($this->list() as $name => $stamp) {
-            $byDay[substr($stamp, 0, 8)] ??= $name;   // list() urut terbaru dulu
-            $byMonth[substr($stamp, 0, 6)] ??= $name;
-        }
-
-        $keep = array_merge(
-            array_slice(array_values($byDay), 0, (int) config('backup.keep_daily')),
-            array_slice(array_values($byMonth), 0, (int) config('backup.keep_monthly')),
+        $keep = self::keep(
+            $this->list(),
+            $keepDaily ?? (int) config('backup.keep_daily'),
+            $keepMonthly ?? (int) config('backup.keep_monthly'),
         );
 
         $deleted = [];
@@ -145,13 +139,44 @@ final class BackupManager
         }
     }
 
+    /**
+     * Nama backup yang disimpan: terbaru per hari untuk N hari terakhir + terbaru per bulan untuk
+     * M bulan terakhir. Dipakai untuk folder lokal dan salinan luar server.
+     *
+     * @param  array<string, string>  $backups  nama => cap waktu, terbaru dulu (lihat list())
+     * @return list<string>
+     */
+    public static function keep(array $backups, int $daily, int $monthly): array
+    {
+        $byDay = [];
+        $byMonth = [];
+        foreach ($backups as $name => $stamp) {
+            $byDay[substr($stamp, 0, 8)] ??= $name;
+            $byMonth[substr($stamp, 0, 6)] ??= $name;
+        }
+
+        return array_values(array_unique(array_merge(
+            array_slice(array_values($byDay), 0, max(0, $daily)),
+            array_slice(array_values($byMonth), 0, max(0, $monthly)),
+        )));
+    }
+
     /** @return array<string, string> nama file => cap waktu (YmdHis), terbaru dulu */
     public function list(): array
     {
+        return self::sortByStamp(array_map(fn ($file) => $file->getFilename(), File::files($this->directory())));
+    }
+
+    /**
+     * @param  iterable<string>  $names
+     * @return array<string, string> nama => cap waktu (YmdHis), terbaru dulu; nama lain diabaikan
+     */
+    public static function sortByStamp(iterable $names): array
+    {
         $found = [];
-        foreach (File::files($this->directory()) as $file) {
-            if (preg_match(self::NAME_PATTERN, $file->getFilename(), $m) === 1) {
-                $found[$file->getFilename()] = $m[1].$m[2];
+        foreach ($names as $name) {
+            if (preg_match(self::NAME_PATTERN, $name, $m) === 1) {
+                $found[$name] = $m[1].$m[2];
             }
         }
         arsort($found);

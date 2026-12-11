@@ -4,8 +4,10 @@ namespace Tests\Feature\Security;
 
 use App\Modules\Customers\Models\Customer;
 use App\Support\Backup\BackupManager;
+use App\Support\Backup\OffsiteBackup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\CommitsToTestDatabase;
 use Tests\TestCase;
 
@@ -126,5 +128,64 @@ class BackupTest extends TestCase
         $this->assertContains($start->copy()->startOfMonth()->subMonths(11)->format('Ym'), $months);
         $this->assertNotContains($start->copy()->startOfMonth()->subMonths(12)->format('Ym'), $months);
         $this->assertFileExists($this->dir.'/catatan.txt');
+    }
+
+    public function test_backup_is_copied_offsite_and_server_keeps_only_recent_copies(): void
+    {
+        Storage::fake('offsite');
+        config(['backup.offsite_disk' => 'offsite']);
+        File::ensureDirectoryExists($this->dir);
+        foreach (range(1, 5) as $day) {
+            File::put($this->dir.'/nayla-backup-'.now('Asia/Jakarta')->subDays($day)->format('Ymd').'-020000.nsbk', 'lama');
+        }
+
+        $this->artisan('nayla:backup')->expectsOutputToContain('Salinan luar server: nayla-backups/')->assertSuccessful();
+
+        $local = app(BackupManager::class)->list();
+        $this->assertCount(3, $local);
+        $newest = array_key_first($local);
+        Storage::disk('offsite')->assertExists('nayla-backups/'.$newest);
+        $this->assertSame(filesize($this->dir.'/'.$newest), Storage::disk('offsite')->size('nayla-backups/'.$newest));
+        // Isi salinan tetap terenkripsi (bukan zip polos).
+        $this->assertStringNotContainsString('database.sql', Storage::disk('offsite')->get('nayla-backups/'.$newest));
+    }
+
+    public function test_offsite_failure_keeps_full_local_retention_and_fails(): void
+    {
+        $blocker = $this->dir.'-blocker';
+        File::put($blocker, 'bukan folder');
+        $this->beforeApplicationDestroyed(fn () => File::delete($blocker));
+        config([
+            'filesystems.disks.broken' => ['driver' => 'local', 'root' => $blocker.'/sub', 'throw' => true],
+            'backup.offsite_disk' => 'broken',
+        ]);
+        File::ensureDirectoryExists($this->dir);
+        foreach (range(1, 5) as $day) {
+            File::put($this->dir.'/nayla-backup-'.now('Asia/Jakarta')->subDays($day)->format('Ymd').'-020000.nsbk', 'lama');
+        }
+
+        $this->artisan('nayla:backup')->expectsOutputToContain('Kirim backup ke luar server gagal')->assertFailed();
+
+        $this->assertCount(6, app(BackupManager::class)->list());
+    }
+
+    public function test_offsite_retention_keeps_30_daily_and_12_monthly(): void
+    {
+        Storage::fake('offsite');
+        config(['backup.offsite_disk' => 'offsite']);
+        $start = now('Asia/Jakarta')->startOfDay()->setTime(2, 0);
+        for ($day = 0; $day < 400; $day++) {
+            Storage::disk('offsite')->put('nayla-backups/nayla-backup-'.$start->copy()->subDays($day)->format('Ymd-His').'.nsbk', 'x');
+        }
+        Storage::disk('offsite')->put('nayla-backups/catatan.txt', 'bukan backup');
+
+        app(OffsiteBackup::class)->prune();
+
+        $kept = BackupManager::sortByStamp(array_map('basename', Storage::disk('offsite')->files('nayla-backups')));
+        $months = array_unique(array_map(fn ($stamp) => substr($stamp, 0, 6), $kept));
+        $this->assertCount(12, $months);
+        $this->assertContains($start->format('Ymd-His'), array_map(fn ($n) => substr($n, 13, 15), array_keys($kept)));
+        $this->assertLessThanOrEqual(30 + 12, count($kept));
+        Storage::disk('offsite')->assertExists('nayla-backups/catatan.txt');
     }
 }

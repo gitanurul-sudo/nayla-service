@@ -60,6 +60,23 @@ return [
             'report' => false,
         ],
 
+        // Salinan backup di luar server (OD-27): Cloudflare R2 (S3-compatible). Lihat config/backup.php.
+        'offsite' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            // Checksum hanya bila diwajibkan: aman untuk penyimpan S3-compatible seperti R2.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

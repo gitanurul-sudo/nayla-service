@@ -4,7 +4,10 @@
  * - data-confirm="Pesan"  pada <form> atau tombol submit: minta konfirmasi; batal = form tidak dikirim.
  * - data-reload-after="800" pada <form>: muat ulang halaman setelah form dikirim (form target _blank).
  * - data-print pada tombol: buka dialog cetak.
+ * - Foto dikecilkan otomatis sebelum diunggah (photo-shrink.js).
  */
+import './photo-shrink.js';
+
 document.addEventListener('submit', (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) {

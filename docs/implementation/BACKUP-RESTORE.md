@@ -1,6 +1,6 @@
 # Backup & Restore — Nayla Service
 
-Slice 11B (3 Des 2026; keputusan 3a 4a; SRS §16.14). Hosting & salinan luar server = OD-27 (masih OPEN).
+Slice 11B (3 Des 2026; keputusan 3a 4a; SRS §16.14). Salinan luar server = Cloudflare R2 (OD-27, 11 Des 2026). Deploy: `docs/deployment/PANDUAN-DEPLOY.md`.
 
 ## Isi backup
 
@@ -30,8 +30,12 @@ menyimpan ciphertext-nya. Mengosongkan nilai di database **tidak** menghapus sal
 - Otomatis tiap hari **02:00 WIB** (`config/backup.php`), tidak tumpang tindih.
 - Simpan backup terbaru per hari untuk **30 hari**, dan terbaru per bulan untuk **12 bulan**; sisanya dihapus.
 - Gagal → tercatat di log (`backup.failed`). Periksa log mingguan.
-- **Belum ada salinan luar server** (OD-27). Sampai hosting dipilih: salin manual file `.nsbk` terbaru
-  ke penyimpanan lain minimal mingguan.
+- **Salinan luar server (R2):** bila `BACKUP_OFFSITE_DISK=offsite`, tiap backup dikirim ke bucket R2
+  folder `nayla-backups/`. Retensi 30 harian + 12 bulanan berlaku **di R2**; di server cukup **3 backup
+  terakhir** (tiap backup memuat semua foto, disk hosting terbatas).
+- Kirim ke R2 gagal → backup lokal tetap disimpan dengan retensi penuh, log `backup.offsite_failed`,
+  perintah berakhir gagal. Perbaiki kredensial R2 lalu jalankan `php artisan nayla:backup` lagi.
+- Restore dari backup lama: unduh file `.nsbk` dari dashboard R2, lalu pakai perintah restore di bawah.
 
 ## Uji restore (disarankan tiap bulan)
 
@@ -43,7 +47,7 @@ menyimpan ciphertext-nya. Mengosongkan nilai di database **tidak** menghapus sal
 ## Restore darurat (server rusak / data terhapus)
 
 1. Hentikan akses: `php artisan down`.
-2. Ambil file `.nsbk` terakhir yang sehat + `BACKUP_KEY` dari password manager; isi `.env` server baru
+2. Ambil file `.nsbk` terakhir yang sehat (dari R2 bila server hilang) + `BACKUP_KEY` dari password manager; isi `.env` server baru
    (`APP_KEY` dan `DEVICE_SECRET_KEY` **harus sama** dengan server lama, kalau tidak data terenkripsi
    tidak terbaca).
 3. Pulihkan ke database aplikasi:
