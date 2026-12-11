@@ -1859,3 +1859,34 @@
 .owner-kpis.owner-money { grid-template-columns: 1.4fr repeat(2, 1fr); margin-bottom: 14px; }
 @media (max-width: 1100px) { .owner-kpis.owner-flow { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .owner-kpis.owner-flow, .owner-kpis.owner-money { grid-template-columns: 1fr; } }
+
+/* Stok owner v2: kartu bisa diklik, kolom toko jelas, sel rata */
+a.owner-kpi.is-link { color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+a.owner-kpi.is-link:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(0,0,0,.06); transform: translateY(-1px); }
+a.owner-kpi.is-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.owner-kpi.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+a.owner-kpi.is-link small { color: var(--muted); }
+#stok-tabel, #daftar-belanja { scroll-margin-top: 20px; }
+.stock-explain { margin: 4px 0 0; font-size: 12.5px; }
+.stock-explain strong { color: var(--text); }
+.stock-status-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px 0; }
+.stock-table { table-layout: fixed; width: 100%; }
+.stock-table th:first-child { width: auto; }
+.stock-table th.num, .stock-table td.num { width: 70px; text-align: center; }
+.stock-table .stock-branch-col { width: 170px; text-align: left; }
+.stock-branch-col .branch-code { display: inline-block; padding: 2px 6px; margin-right: 6px; border-radius: 6px; background: var(--accent-soft, rgba(168,101,15,.1)); color: var(--accent-strong); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.stock-branch-name { font-size: 12px; font-weight: 600; color: var(--text); text-transform: none; letter-spacing: 0; }
+.stock-table td[data-cell] { text-align: left; }
+.stock-table .stock-cell { display: grid; grid-template-columns: 34px auto; justify-items: start; align-items: center; column-gap: 8px; row-gap: 2px; }
+.stock-table .stock-cell strong { grid-column: 1; grid-row: 1; }
+.stock-table .stock-cell .pill { grid-column: 2; grid-row: 1; }
+.stock-table .stock-cell small { grid-column: 1 / -1; justify-self: start; }
+.stock-table .stock-cell.is-kosong strong { color: var(--muted); font-weight: 500; }
+.stock-filters { grid-template-columns: minmax(150px, 220px) minmax(180px, 1fr) auto; align-items: end; }
+.stock-table th.stock-branch-col { vertical-align: bottom; white-space: nowrap; }
+.stock-table th .branch-code { display: inline-block; min-width: 0; height: auto; padding: 2px 6px; margin-right: 6px; border: 0; border-radius: 6px; font-size: 11px; line-height: 1.4; }
+a.owner-kpi.is-link strong { margin-top: auto; }
+.stock-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 12px 20px 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+.stock-legend li { display: flex; align-items: center; gap: 6px; }
+.stock-legend b { color: var(--text); font-weight: 600; }
+.stock-table th.num, .stock-table td.num { width: 90px; }

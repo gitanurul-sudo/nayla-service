@@ -17,6 +17,9 @@ use Illuminate\Support\Collection;
  *
  * Data tiap cabang dibaca lewat OwnerBranchContext (scope cabang tetap berlaku, tanpa bypass).
  * - Status: habis (0), menipis (<= stok minimum, satu angka untuk semua cabang), aman.
+ *   Stok 0 yang belum pernah distok di toko itu (tidak ada saldo), minimum 0, tanpa pemakaian = "kosong"
+ *   (belum distok; bukan barang habis). Pernah distok lalu 0 = habis.
+ *   Katalog berisi ribuan barang yang sebagian besar tidak disetok, jadi tidak boleh ikut "habis".
  * - Perkiraan habis: stok / rata-rata pemakaian bersih per hari selama 30 hari terakhir.
  * - Saran belanja: isi sampai max(2 × stok minimum, pemakaian 30 hari).
  */
@@ -61,6 +64,7 @@ final class OwnerStock
             foreach ($branches as $branch) {
                 $balance = $perBranch[$branch->id]['balances']->get($part->id);
                 $cells[$branch->id] = $this->cell(
+                    $balance !== null,
                     (int) ($balance?->available ?? 0),
                     (int) $part->min_stock,
                     (int) ($perBranch[$branch->id]['usage'][$part->id] ?? 0),
@@ -181,13 +185,14 @@ final class OwnerStock
     }
 
     /** @return array{available: int, usage: int, days_left: ?int, status: string, suggest: int, last_cost: ?int} */
-    private function cell(int $available, int $min, int $usage, ?int $lastCost): array
+    private function cell(bool $everStocked, int $available, int $min, int $usage, ?int $lastCost): array
     {
         $daily = $usage / self::USAGE_DAYS;
         // Stok 0 sudah "habis"; perkiraan hanya untuk stok yang masih ada dan pernah dipakai.
         $daysLeft = $available > 0 && $daily > 0 ? (int) floor($available / $daily) : null;
 
         $status = match (true) {
+            $available === 0 && ! $everStocked && $min === 0 && $usage === 0 => 'kosong',
             $available === 0 => 'habis',
             $available <= $min => 'menipis',
             $daysLeft !== null && $daysLeft <= self::SOON_DAYS => 'segera',
@@ -216,6 +221,6 @@ final class OwnerStock
             }
         }
 
-        return 'aman';
+        return in_array('aman', $statuses, true) ? 'aman' : 'kosong';
     }
 }

@@ -11,6 +11,7 @@ use App\Support\Audit\SecurityAudit;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -27,15 +28,25 @@ class OwnerStockController extends Controller
         'semua' => 'Semua',
     ];
 
+    public const PER_PAGE = 50;
+
     public function index(Request $request, OwnerStock $stock): View
     {
         $filters = $this->filters($request);
         $matrix = $stock->matrix();
         $rows = $this->filterRows($matrix['rows'], $filters);
+        // Katalog ribuan barang: tabel dipecah per halaman, kembali ke tabel saat pindah halaman.
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $paged = (new LengthAwarePaginator(array_slice($rows, ($page - 1) * self::PER_PAGE, self::PER_PAGE), count($rows), self::PER_PAGE, $page, [
+            'path' => $request->url(), 'fragment' => 'stok-tabel',
+        ]))->withQueryString();
+        $counts = array_count_values(array_column($matrix['rows'], 'worst'));
 
         return view('owner.stok', [
             'branches' => $matrix['branches'],
-            'rows' => $rows,
+            'rows' => $paged,
+            'filteredCount' => count($rows),
+            'counts' => $counts,
             'allRows' => $matrix['rows'],
             'shopping' => $stock->shoppingList($matrix['rows']),
             'categories' => SparePartCategory::query()->orderBy('name')->pluck('name'),
@@ -114,7 +125,7 @@ class OwnerStockController extends Controller
             $status = $row['worst'];
             $statusOk = match ($filters['status']) {
                 'semua' => true,
-                'perlu' => $status !== 'aman',
+                'perlu' => in_array($status, ['habis', 'menipis', 'segera'], true),
                 // Cocok bila minimal satu cabang berstatus itu.
                 default => in_array($filters['status'], array_column($row['cells'], 'status'), true),
             };

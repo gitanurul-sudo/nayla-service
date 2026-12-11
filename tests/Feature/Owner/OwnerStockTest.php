@@ -105,6 +105,37 @@ class OwnerStockTest extends TestCase
         $this->get(route('owner.stok', ['status' => 'ngawur']))->assertSessionHasErrors('status');
     }
 
+    public function test_cards_link_to_filtered_table_and_unstocked_parts_are_not_counted_as_empty(): void
+    {
+        // Barang katalog yang memang tidak distok (min 0, tidak terpakai) bukan "habis".
+        $unstocked = SparePart::query()->create(['spare_part_category_id' => $this->battery->spare_part_category_id, 'name' => 'Backdoor Langka', 'min_stock' => 0, 'is_active' => true]);
+        $this->actingAs($this->owner);
+
+        $this->get(route('owner.stok'))->assertOk()
+            ->assertSee('data-kpi-link="habis"', false)
+            ->assertSee(route('owner.stok', ['status' => 'habis']).'#stok-tabel', false)
+            ->assertSee('data-status-chip="menipis"', false)
+            ->assertSee('Toko Serpong')
+            ->assertDontSee('data-stock-row="'.$unstocked->id.'"', false);
+
+        $this->get(route('owner.stok', ['status' => 'semua']))
+            ->assertSee('data-stock-row="'.$unstocked->id.'"', false)
+            ->assertSee('data-cell="NS02" data-status="kosong"', false);
+        // Pernah distok lalu 0 (tanpa minimum, tanpa pemakaian) tetap "habis".
+        $soldOut = SparePart::query()->create(['spare_part_category_id' => $this->battery->spare_part_category_id, 'name' => 'Backdoor Pernah Ada', 'min_stock' => 0, 'is_active' => true]);
+        $this->actingAs($this->itcAdmin);
+        $this->purchase($soldOut, 1, 50000, now('Asia/Jakarta'));
+        $this->post(route('admin.sparepart.stok', $soldOut), [
+            'type' => \App\Modules\Inventory\Enums\StockMovementType::TandaiRusak->value, 'quantity' => 1, 'reason' => 'Retak', 'submission_token' => (string) Str::uuid(),
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($this->owner);
+
+        $this->get(route('owner.stok', ['status' => 'habis']))
+            ->assertSee('data-stock-row="'.$soldOut->id.'"', false)
+            ->assertDontSee('data-stock-row="'.$unstocked->id.'"', false)
+            ->assertSee('data-stock-row="'.$this->battery->id.'"', false); // Serpong habis (min 2)
+    }
+
     public function test_cost_history_and_shopping_csv(): void
     {
         $this->actingAs($this->owner);

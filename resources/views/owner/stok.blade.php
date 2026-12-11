@@ -11,9 +11,18 @@
         'menipis' => ['is-warning', 'Menipis'],
         'segera' => ['is-gold', 'Segera habis'],
         'aman' => ['is-success', 'Aman'],
+        'kosong' => ['', 'Belum distok'],
     ];
-    $count = fn (string $status) => count(array_filter($allRows, fn ($r) => $r['worst'] === $status));
+    $count = fn (string $status) => (int) ($counts[$status] ?? 0);
     $shoppingTotal = array_sum(array_column($shopping, 'total_cost'));
+    // Nama toko pendek: "Nayla Service – Cabang ITC" → "ITC".
+    $shortName = fn ($branch) => trim(preg_replace(['/^Nayla Service\s*[–-]\s*/u', '/^Cabang\s+/iu'], '', $branch->name)) ?: $branch->code;
+    $statusLink = fn (string $status) => route('owner.stok', array_filter(['status' => $status, 'kategori' => $filters['kategori'], 'cari' => $filters['cari']])).'#stok-tabel';
+    $chips = [
+        'perlu' => $count('habis') + $count('menipis') + $count('segera'),
+        'habis' => $count('habis'), 'menipis' => $count('menipis'), 'segera' => $count('segera'),
+        'semua' => count($allRows),
+    ];
 @endphp
 
 @section('title', 'Stok Sparepart')
@@ -34,32 +43,33 @@
     </header>
 
     <section class="owner-kpis" aria-label="Ringkasan stok">
-        <article class="owner-kpi is-primary">
+        {{-- Kartu bisa diklik: langsung ke tabel stok per toko dengan filter itu. --}}
+        <a href="#daftar-belanja" class="owner-kpi is-primary is-link" data-kpi-link="belanja">
             <span class="owner-kpi-label"><i data-lucide="shopping-cart"></i> PERKIRAAN BELANJA</span>
             <strong data-shopping-total>{{ $rp($shoppingTotal) }}</strong>
-            <small>Semua cabang · pakai harga modal terakhir</small>
-        </article>
-        <article class="owner-kpi">
+            <small>Semua toko · lihat daftar →</small>
+        </a>
+        <a href="{{ $statusLink('habis') }}" @class(['owner-kpi', 'is-link', 'is-selected' => $filters['status'] === 'habis']) data-kpi-link="habis">
             <span class="owner-kpi-label"><i data-lucide="circle-x"></i> HABIS</span>
             <strong data-count="habis">{{ $count('habis') }}</strong>
-            <small>sparepart, minimal di 1 cabang</small>
-        </article>
-        <article class="owner-kpi">
+            <small>pernah distok, sekarang 0 · lihat →</small>
+        </a>
+        <a href="{{ $statusLink('menipis') }}" @class(['owner-kpi', 'is-link', 'is-selected' => $filters['status'] === 'menipis']) data-kpi-link="menipis">
             <span class="owner-kpi-label"><i data-lucide="triangle-alert"></i> MENIPIS</span>
             <strong data-count="menipis">{{ $count('menipis') }}</strong>
-            <small>stok ≤ batas minimum</small>
-        </article>
-        <article class="owner-kpi">
+            <small>stok ≤ batas minimum · lihat →</small>
+        </a>
+        <a href="{{ $statusLink('segera') }}" @class(['owner-kpi', 'is-link', 'is-selected' => $filters['status'] === 'segera']) data-kpi-link="segera">
             <span class="owner-kpi-label"><i data-lucide="hourglass"></i> SEGERA HABIS</span>
             <strong data-count="segera">{{ $count('segera') }}</strong>
-            <small>perkiraan habis ≤ {{ OwnerStock::SOON_DAYS }} hari</small>
-        </article>
+            <small>perkiraan habis ≤ {{ OwnerStock::SOON_DAYS }} hari · lihat →</small>
+        </a>
     </section>
 
     {{-- Daftar belanja per cabang --}}
-    <section aria-labelledby="shopping-title">
+    <section aria-labelledby="shopping-title" id="daftar-belanja">
         <div class="section-caption">
-            <span id="shopping-title">DAFTAR BELANJA PER CABANG</span>
+            <span id="shopping-title">DAFTAR BELANJA PER TOKO</span>
             <span class="section-caption-meta">Saran beli = isi sampai 2× stok minimum atau pemakaian {{ OwnerStock::USAGE_DAYS }} hari</span>
         </div>
         <div class="shopping-grid">
@@ -69,7 +79,7 @@
                     <header class="shopping-head">
                         <span class="branch-code">{{ $branch->code }}</span>
                         <div>
-                            <strong>{{ preg_replace('/^Nayla Service\s*[–-]\s*/u', '', $branch->name) ?: $branch->name }}</strong>
+                            <strong>Toko {{ $shortName($branch) }}</strong>
                             <span>{{ $list ? count($list['items']).' item' : 'Stok aman' }}</span>
                         </div>
                         @if ($list)
@@ -105,22 +115,35 @@
         </div>
     </section>
 
-    {{-- Tabel stok semua cabang --}}
-    <section class="owner-panel" aria-labelledby="stock-table-title">
+    {{-- Tabel stok semua toko: satu kolom per toko, angka = stok tersedia di toko itu. --}}
+    <section class="owner-panel" aria-labelledby="stock-table-title" id="stok-tabel">
         <div class="owner-panel-head">
-            <h3 id="stock-table-title">Stok per cabang</h3>
-            <span class="owner-meta">{{ count($rows) }} dari {{ count($allRows) }} sparepart</span>
+            <div>
+                <h3 id="stock-table-title">Stok per toko</h3>
+                <p class="owner-meta stock-explain">Angka di kolom toko = <strong>sisa stok</strong> di toko itu. Klik nama barang untuk detail dan riwayat harga modal.</p>
+            </div>
+            <span class="owner-meta">{{ $filteredCount }} dari {{ count($allRows) }} sparepart</span>
         </div>
 
-        <form method="GET" action="{{ route('owner.stok') }}" class="owner-filters stock-filters">
-            <label>
-                <span>Tampilkan</span>
-                <select name="status">
-                    @foreach ($statuses as $value => $label)
-                        <option value="{{ $value }}" @selected($filters['status'] === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </label>
+        <nav class="stock-status-chips" aria-label="Tampilkan">
+            @foreach ($statuses as $value => $label)
+                <a href="{{ $statusLink($value) }}" @class(['status-chip', 'is-active' => $filters['status'] === $value]) data-status-chip="{{ $value }}"
+                   @if ($filters['status'] === $value) aria-current="true" @endif>{{ $label }} <span class="chip-count">{{ $chips[$value] }}</span></a>
+            @endforeach
+        </nav>
+
+        {{-- Cara baca singkat (pengganti catatan panjang di bawah tabel). --}}
+        <ul class="stock-legend" aria-label="Arti label">
+            <li><span class="pill no-dot is-danger">Habis</span> pernah ada stok, sekarang 0</li>
+            <li><span class="pill no-dot is-warning">Menipis</span> stok sudah di batas minimum</li>
+            <li><span class="pill no-dot is-gold">Segera habis</span> diperkirakan habis ≤ {{ OwnerStock::SOON_DAYS }} hari</li>
+            <li><b>beli N</b> saran jumlah yang dibeli</li>
+            <li><b>±N hari lagi</b> perkiraan stok cukup sampai</li>
+            <li><b class="muted">0 abu-abu</b> belum pernah distok di toko itu</li>
+        </ul>
+
+        <form method="GET" action="{{ route('owner.stok') }}#stok-tabel" class="owner-filters stock-filters">
+            <input type="hidden" name="status" value="{{ $filters['status'] }}">
             <label>
                 <span>Kategori</span>
                 <select name="kategori">
@@ -142,11 +165,16 @@
                 <thead>
                     <tr>
                         <th scope="col">Sparepart</th>
-                        <th scope="col">Min</th>
+                        <th scope="col" class="num" title="Batas stok minimum, diatur Admin di menu Sparepart">Stok min</th>
                         @foreach ($branches as $branch)
-                            <th scope="col">{{ $branch->code }}</th>
+                            <th scope="col" class="stock-branch-col">
+                                <span class="branch-code">{{ $branch->code }}</span>
+                                <span class="stock-branch-name">Toko {{ $shortName($branch) }}</span>
+                            </th>
                         @endforeach
-                        <th scope="col">Total</th>
+                        @if ($branches->count() > 1)
+                            <th scope="col" class="num">Total</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -156,22 +184,26 @@
                                 <a href="{{ route('owner.stok.part', $row['part']) }}">{{ $row['part']->name }}</a>
                                 <span class="cell-sub">{{ $row['category'] }}@if ($row['part']->sku) · {{ $row['part']->sku }}@endif</span>
                             </th>
-                            <td>{{ $row['min_stock'] }}</td>
+                            <td class="num">{{ $row['min_stock'] }}</td>
                             @foreach ($branches as $branch)
                                 @php($cell = $row['cells'][$branch->id])
                                 <td data-cell="{{ $branch->code }}" data-status="{{ $cell['status'] }}">
                                     <div class="stock-cell is-{{ $cell['status'] }}">
                                         <strong>{{ $cell['available'] }}</strong>
-                                        @if ($cell['status'] !== 'aman')
+                                        @if (! in_array($cell['status'], ['aman', 'kosong'], true))
                                             <span class="pill no-dot {{ $pill[$cell['status']][0] }}">{{ $pill[$cell['status']][1] }}</span>
                                         @endif
                                         @if ($cell['available'] > 0)
-                                            <small>{{ $cell['days_left'] !== null ? '±'.$cell['days_left'].' hari' : 'belum terpakai' }}</small>
+                                            <small>{{ $cell['days_left'] !== null ? '±'.$cell['days_left'].' hari lagi' : 'belum terpakai 30 hari' }}</small>
+                                        @elseif ($cell['suggest'] > 0)
+                                            <small>beli {{ $cell['suggest'] }}</small>
                                         @endif
                                     </div>
                                 </td>
                             @endforeach
-                            <td><strong>{{ $row['total'] }}</strong></td>
+                            @if ($branches->count() > 1)
+                                <td class="num"><strong>{{ $row['total'] }}</strong></td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
@@ -183,7 +215,25 @@
                 </tbody>
             </table>
         </div>
-        <p class="owner-note">Stok minimum satu angka untuk semua cabang, diatur Admin di menu Sparepart. "±N hari" = stok ÷ rata-rata pemakaian per hari ({{ OwnerStock::USAGE_DAYS }} hari terakhir, setelah dikurangi pengembalian).</p>
+
+        @if ($rows->hasPages())
+            <div class="customers-footer">
+                <span>Menampilkan {{ $rows->firstItem() }}–{{ $rows->lastItem() }} dari {{ $rows->total() }}</span>
+                <nav class="customer-pagination" aria-label="Halaman stok">
+                    @if ($rows->onFirstPage())
+                        <span class="customer-btn small disabled" aria-disabled="true">Sebelumnya</span>
+                    @else
+                        <a href="{{ $rows->previousPageUrl() }}" class="customer-btn small" rel="prev">Sebelumnya</a>
+                    @endif
+                    <span class="page-info">Halaman {{ $rows->currentPage() }} dari {{ $rows->lastPage() }}</span>
+                    @if ($rows->hasMorePages())
+                        <a href="{{ $rows->nextPageUrl() }}" class="customer-btn small" rel="next">Berikutnya</a>
+                    @else
+                        <span class="customer-btn small disabled" aria-disabled="true">Berikutnya</span>
+                    @endif
+                </nav>
+            </div>
+        @endif
     </section>
 
 @endsection
