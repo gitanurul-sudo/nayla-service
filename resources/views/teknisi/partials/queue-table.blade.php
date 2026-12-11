@@ -37,7 +37,7 @@
                         <strong class="cell-strong">{{ $order->device_brand }} {{ $order->device_model }}</strong> @include('partials.waiting-badge', ['order' => $order])
                         <span class="cell-sub">{{ \Illuminate\Support\Str::limit($order->complaint, 80) }}</span>
                     </td>
-                    <td data-label="Prioritas">
+                    <td data-label="Prioritas" @class(['prio-normal' => $order->priority !== Priority::Tinggi])>
                         @if ($order->priority === Priority::Tinggi)
                             <span class="pill pill-danger">{{ $order->priority->label() }}</span>
                         @else

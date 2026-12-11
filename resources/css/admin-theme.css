@@ -1085,3 +1085,33 @@ details.tech-assign:not([open]) > summary { border-bottom: 0; }
 .walkin-actions .customer-btn { padding: 12px 20px; font-size: 15px; }
 .customers-card:has(.part-combo), .customers-card:has(.usage-combo) { overflow: visible; }
 .customers-card:has(.part-combo:focus-within), .customers-card:has(.usage-combo:focus-within) { position: relative; z-index: 5; }
+
+/* CR-UJI-22: rapikan tampilan HP area teknisi */
+.customer-form-card.tech-assign:not([open]) > .field-label:first-child { margin-bottom: 0; border-bottom: 0; }
+@media (max-width: 760px) {
+    /* Teks petunjuk: satu paragraf mengalir, bukan kolom-kolom sempit. */
+    .order-sort-hint, .tech-next-step { display: block; line-height: 1.55; }
+    .order-sort-hint i, .tech-next-step i { display: inline-block; vertical-align: -3px; margin-right: 4px; }
+    /* Kartu antrean: prioritas Normal tidak perlu ditulis. */
+    .tech-queue td.prio-normal { display: none; }
+    /* Langkah perbaikan: nomor di samping judul, isi selebar layar. */
+    .repair-step { display: block; position: relative; padding: 16px 0; }
+    .repair-step-no { position: absolute; top: 14px; left: 0; width: 28px; height: 28px; font-size: 13px; }
+    .repair-step-body h3 { padding-left: 38px; min-height: 28px; display: flex; align-items: center; margin-top: 0; }
+    .repair-used li { padding: 10px; gap: 8px; }
+    .repair-used-name { font-size: 13.5px; }
+    /* Kotak sparepart: cari selebar baris, jumlah + hapus di bawahnya. */
+    .usage-form .usage-row { grid-template-columns: 1fr auto 32px; }
+    .usage-form .usage-row .usage-combo { grid-column: 1 / -1; }
+    .usage-actions { flex-direction: column; align-items: stretch; }
+    .usage-actions .customer-btn { justify-content: center; }
+    .repair-done-btn { justify-content: center; width: 100%; }
+    /* Kebutuhan sparepart diagnosis: tiap baris jadi kartu bertumpuk. */
+    .part-rows thead { display: none; }
+    .part-rows, .part-rows tbody, .part-rows tr, .part-rows td { display: block; width: 100% !important; min-width: 0 !important; }
+    .part-rows tr { margin: 0 0 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+    .part-rows td { padding: 4px 0 !important; border: 0 !important; }
+    .part-rows td:nth-child(2)::before { content: 'atau tulis manual (belum ada di katalog)'; display: block; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+    .part-rows td:nth-child(3)::before { content: 'Jumlah'; display: block; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+    .walkin-actions .customer-btn { width: 100%; justify-content: center; }
+}
