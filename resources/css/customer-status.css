@@ -1276,3 +1276,48 @@ body.modal-open {
         font-size: 9px;
     }
 }
+/* =====================================================
+   CR-UJI-27: FORM CEK STATUS DI BERANDA
+===================================================== */
+#cek-status .track-form { width: min(100%, 680px); padding: 26px; border-radius: 16px; }
+#cek-status .track-form-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+#cek-status .track-field { display: grid; gap: 7px; align-content: start; }
+#cek-status .track-field label { margin: 0; color: #ecebe8; font-size: 13.5px; font-weight: 600; }
+#cek-status .track-field input {
+    width: 100%; height: 50px; padding: 0 16px;
+    border: 1px solid #3a3a3a; border-radius: 10px; outline: none;
+    background: #101011; color: #f5f5f5;
+    font-size: 16px; font-weight: 600; letter-spacing: .02em;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+#cek-status .track-field input::placeholder { color: #5f5f5f; font-weight: 500; }
+#cek-status .track-field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 173, 83, .16); }
+#cek-status .track-field small { color: #8d8a86; font-size: 12.5px; line-height: 1.4; }
+#cek-status .track-wa { display: flex; align-items: center; height: 50px; border: 1px solid #3a3a3a; border-radius: 10px; background: #101011; transition: border-color .15s ease, box-shadow .15s ease; }
+#cek-status .track-wa:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 173, 83, .16); }
+#cek-status .track-wa span { padding-left: 16px; color: #6a6a6a; font-size: 16px; font-weight: 600; white-space: nowrap; letter-spacing: .04em; }
+#cek-status .track-wa input { height: 100%; padding-left: 4px; border: 0 !important; box-shadow: none !important; background: transparent; letter-spacing: .18em; }
+#cek-status .track-submit {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: 52px; margin-top: 20px;
+    border: 0; border-radius: 10px;
+    background: linear-gradient(180deg, #f5be69 0%, #e8a849 100%);
+    color: #20160a; font-size: 15.5px; font-weight: 700;
+    transition: filter .15s ease, transform .15s ease;
+}
+#cek-status .track-submit:hover { filter: brightness(1.06); }
+#cek-status .track-submit:active { transform: translateY(1px); }
+#cek-status .track-submit:disabled { opacity: .6; cursor: wait; }
+#cek-status .track-submit svg { width: 18px; height: 18px; }
+#cek-status .track-error {
+    margin: 14px 0 0; padding: 11px 14px;
+    border: 1px solid rgba(255, 145, 145, .35); border-radius: 10px;
+    background: rgba(255, 110, 110, .08);
+    color: #ff9f9f; font-size: 14px; font-weight: 600;
+}
+#cek-status .track-help { margin: 14px 0 0; color: #8d8a86; font-size: 12.5px; text-align: center; }
+@media (max-width: 640px) {
+    #cek-status .track-form { padding: 18px; }
+    #cek-status .track-form-fields { grid-template-columns: 1fr; }
+}
+#cek-status .heading-desc { font-size: 14.5px; color: #a3a09b; }
