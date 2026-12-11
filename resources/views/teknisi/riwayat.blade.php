@@ -8,21 +8,18 @@
 
 @section('content')
 
-    <section class="customers-heading">
-        <p class="eyebrow">PENUGASAN BERAKHIR</p>
-        <h2>Riwayat akun Teknisi</h2>
-        <p class="customers-description">
-            Baca-saja. Detail perangkat masih bisa dibuka; foto, PIN/pola, dan data pelanggan
-            tertutup setelah penugasan berakhir.
-        </p>
+    <section class="page-head">
+        <p>Penugasan yang sudah berakhir{{ $period->isAll() ? '' : ' '.$period->phrase() }}. Baca saja: foto, PIN/pola, dan data pelanggan tertutup.</p>
     </section>
+
+    @include('partials.date-filter-bar', ['period' => $period, 'route' => 'teknisi.riwayat'])
 
     <section class="customers-card">
         @if ($assignments->isEmpty())
-            <div class="customers-empty"><p>Belum ada penugasan yang berakhir.</p></div>
+            <div class="customers-empty"><p>{{ $period->isAll() ? 'Belum ada penugasan yang berakhir.' : 'Tidak ada penugasan yang berakhir '.$period->phrase().'.' }}</p></div>
         @else
-            <div class="history-table-wrap" style="padding: 0 16px">
-                <table class="history-table">
+            <div class="history-table-wrap tech-queue-wrap">
+                <table class="history-table tech-queue">
                     <thead>
                         <tr>
                             <th scope="col">Nomor Nota</th>
@@ -35,13 +32,13 @@
                     </thead>
                     <tbody>
                         @foreach ($assignments as $assignment)
-                            <tr>
-                                <td><a href="{{ route('teknisi.pesanan.show', $assignment->order) }}">{{ $assignment->order->order_number }}</a></td>
-                                <td>{{ $assignment->order->device_brand }} {{ $assignment->order->device_model }}</td>
-                                <td>{{ $fmt($assignment->started_at) }}</td>
-                                <td>{{ $fmt($assignment->ended_at) }}</td>
-                                <td>{{ str_replace('_', ' ', (string) $assignment->end_reason) ?: '—' }}</td>
-                                <td>{{ $assignment->order->service_status->label() }}</td>
+                            <tr data-row-link="{{ route('teknisi.pesanan.show', $assignment->order) }}">
+                                <td data-label="Nota"><a class="cell-link" href="{{ route('teknisi.pesanan.show', $assignment->order) }}">{{ $assignment->order->order_number }}</a></td>
+                                <td data-label="Perangkat"><strong class="cell-strong">{{ $assignment->order->device_brand }} {{ $assignment->order->device_model }}</strong></td>
+                                <td data-label="Mulai" class="muted">{{ $fmt($assignment->started_at) }}</td>
+                                <td data-label="Berakhir" class="muted">{{ $fmt($assignment->ended_at) }}</td>
+                                <td data-label="Alasan">{{ str_replace('_', ' ', (string) $assignment->end_reason) ?: '—' }}</td>
+                                <td data-label="Status"><span class="pill pill-{{ $assignment->order->service_status->tone() }}">{{ $assignment->order->service_status->label() }}</span></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -77,3 +74,13 @@
     </section>
 
 @endsection
+
+@push('scripts')
+<script @nonce>
+    document.addEventListener('click', (event) => {
+        const row = event.target.closest('[data-row-link]');
+        if (!row || event.target.closest('a, button')) return;
+        window.location.href = row.dataset.rowLink;
+    });
+</script>
+@endpush

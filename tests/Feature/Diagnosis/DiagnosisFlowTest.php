@@ -240,8 +240,10 @@ class DiagnosisFlowTest extends TestCase
         $this->techPost('mulai', $order);
 
         $html = $this->actingAs($this->technician)->get(route('teknisi.diagnosis.show', $order))->assertOk()->getContent();
-        $this->assertStringContainsString('LCD iPhone 11 — stok 2', $html);
-        $this->assertStringContainsString('Baterai iPhone 11 — Habis', $html);
+        preg_match('/id="part-data"[^>]*>(.*?)<\/script>/s', $html, $m);
+        $parts = collect(json_decode($m[1], true))->keyBy('name');
+        $this->assertSame('stok 2', $parts['LCD iPhone 11']['meta']);
+        $this->assertSame('Habis', $parts['Baterai iPhone 11']['meta']);
 
         $this->techPost('kirim', $order, $this->complete([
             'lock_version' => $this->lock($order),
@@ -274,7 +276,9 @@ class DiagnosisFlowTest extends TestCase
         $order = $this->inspectingOrder();
         $this->post(route('admin.diagnosis.mulai', $order));
 
-        $this->get(route('admin.diagnosis.show', $order))->assertSee('LCD iPhone 11 — Habis · cabang lain: NS02 2');
+        $html = $this->get(route('admin.diagnosis.show', $order))->getContent();
+        preg_match('/id="part-data"[^>]*>(.*?)<\/script>/s', $html, $m);
+        $this->assertSame('Habis · cabang lain: NS02 2', collect(json_decode($m[1], true))->firstWhere('id', $lcd->id)['meta']);
         $this->actingAs($this->technician)->get(route('teknisi.diagnosis.show', $order))->assertDontSee('NS02');
     }
 

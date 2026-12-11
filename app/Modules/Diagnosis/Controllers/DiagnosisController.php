@@ -6,6 +6,7 @@ use App\Modules\Diagnosis\Models\Diagnosis;
 use App\Modules\Diagnosis\Queries\DiagnosisPage;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Orders\Queries\OrderDateFilter;
 use App\Modules\Orders\Queries\TechnicianWorkload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -21,16 +22,16 @@ class DiagnosisController extends DiagnosisActionsController
     /** Daftar pesanan Dalam Pemeriksaan milik akun ini beserta status diagnosisnya. */
     public function index(Request $request, TechnicianWorkload $workload): View
     {
-        $orders = $workload->queue($request->user())
-            ->filter(fn (Order $order) => in_array($order->service_status, [ServiceStatus::BaruDicatat, ServiceStatus::DalamPemeriksaan], true))
-            ->values();
+        $period = OrderDateFilter::fromRequest($request);
+        $orders = $period->filterReceived($workload->queue($request->user())
+            ->filter(fn (Order $order) => in_array($order->service_status, [ServiceStatus::BaruDicatat, ServiceStatus::DalamPemeriksaan], true)));
 
         $diagnoses = Diagnosis::query()
             ->whereIn('order_id', $orders->modelKeys())
             ->get(['id', 'order_id', 'status', 'revision_note'])
             ->keyBy('order_id');
 
-        return view('teknisi.diagnosis', ['orders' => $orders, 'diagnoses' => $diagnoses]);
+        return view('teknisi.diagnosis', ['orders' => $orders, 'diagnoses' => $diagnoses, 'period' => $period]);
     }
 
     public function show(Order $order, DiagnosisPage $page): View

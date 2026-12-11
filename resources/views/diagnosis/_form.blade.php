@@ -44,30 +44,26 @@
         return $label;
     };
 
-    // Pilihan sparepart dirender sekali (2.000+ barang). Yang cocok dengan HP pesanan di atas;
-    // data-search = nama + tipe HP untuk kotak cari.
+    // CR-UJI-21: satu kotak ketik-lalu-klik (bukan <select> 2.000+ baris). Data sparepart dikirim sekali
+    // sebagai JSON; yang cocok dengan HP pesanan (ok) tampil paling atas.
     $compatible = array_flip($compatiblePartIds ?? []);
-    $optionHtml = $partOptions->mapWithKeys(fn ($part) => [$part->id => sprintf(
-        '<option value="%d" data-price="%s" data-price-min="%s" data-search="%s">%s</option>',
-        $part->id, $part->install_price, $part->install_price_min,
-        e(mb_strtolower($part->name.' '.$part->deviceModels->map->label()->join(' '))),
-        e($optionLabel($part)),
-    )]);
+    $partData = $partOptions->map(fn ($part) => [
+        'id' => $part->id,
+        'name' => $part->name,
+        'meta' => trim(mb_substr($optionLabel($part), mb_strlen($part->name)), ' —'),
+        'price' => $part->install_price,
+        'min' => $part->install_price_min,
+        'search' => mb_strtolower($part->name.' '.$part->deviceModels->map->label()->join(' ')),
+        'ok' => isset($compatible[$part->id]),
+        'has' => (int) ($part->branchBalance?->available ?? 0) > 0,
+    ])->values();
+    $partNames = $partOptions->pluck('name', 'id');
     $deviceLabel = trim($order->device_brand.' '.$order->device_model);
-    $renderOptions = function (?int $selected) use ($optionHtml, $compatible, $deviceLabel) {
-        $mark = fn (int $id, string $html) => $id === $selected ? str_replace('<option ', '<option selected ', $html) : $html;
-        $top = $rest = '';
-        foreach ($optionHtml as $id => $html) {
-            isset($compatible[$id]) ? $top .= $mark($id, $html) : $rest .= $mark($id, $html);
-        }
-        if ($top === '') {
-            return $rest;
-        }
-
-        return '<optgroup label="'.e('Cocok untuk '.$deviceLabel).'" data-compatible>'.$top.'</optgroup>'
-            .'<optgroup label="Semua sparepart lain">'.$rest.'</optgroup>';
-    };
-    $filterBox = '<input type="search" class="part-filter" data-part-filter placeholder="Cari: lcd a15, batt ip 11…" autocomplete="off" aria-label="Cari sparepart">';
+    $combo = fn (string $i, ?int $selected) => '<div class="usage-combo part-combo">'
+        .'<i data-lucide="search" aria-hidden="true"></i>'
+        .'<input type="text" class="usage-input'.($selected ? ' is-picked' : '').'" data-part-input placeholder="Ketik, mis. lcd '.e(mb_strtolower($order->device_model)).'" autocomplete="off" aria-label="Sparepart dari katalog" value="'.e($selected ? ($partNames[$selected] ?? '') : '').'">'
+        .'<input type="hidden" name="parts['.$i.'][spare_part_id]" data-part-id value="'.($selected ?: '').'">'
+        .'<ul class="usage-results" data-part-results role="listbox" hidden></ul></div>';
 @endphp
 
 @if ($showFlash && session('status'))
@@ -124,6 +120,36 @@
             @csrf
             <input type="hidden" name="lock_version" value="{{ $lock }}" data-lock-version>
 
+            {{-- CR-UJI-21: pelanggan menunggu → keputusan langsung di paling atas (paling cepat). --}}
+            @if ($editable && $order->service_mode === \App\Modules\Orders\Enums\ServiceMode::Ditunggu)
+                {{-- Pelanggan menunggu di toko: sampaikan langsung, catat jawabannya, tanpa kirim ke Admin. --}}
+                <div class="walkin-panel" data-walkin>
+                    <p class="walkin-title"><span class="pill pill-warning">Ditunggu</span> Pelanggan menunggu di toko — langsung tanya, tidak perlu kirim ke Admin</p>
+                    <ol class="walkin-steps">
+                        <li>Isi <strong>temuan</strong> dan <strong>estimasi biaya</strong> di bawah.</li>
+                        <li>Sampaikan ke pelanggan: <strong data-walk-total>biaya belum diisi</strong>.</li>
+                        <li>Klik jawaban pelanggan.</li>
+                    </ol>
+                    <div class="walkin-actions">
+                        <button type="submit" class="customer-btn primary" name="decision" value="setuju" formaction="{{ route($prefix.'.langsung', $order) }}"
+                                data-confirm="Pelanggan setuju dengan estimasi biaya? Pesanan langsung masuk Dalam Perbaikan.">
+                            <i data-lucide="check"></i><span>Pelanggan setuju, kerjakan</span>
+                        </button>
+                    </div>
+                    <details class="walkin-reject">
+                        <summary>Pelanggan menolak?</summary>
+                        <label for="walkin_reason">Alasan menolak</label>
+                        <textarea id="walkin_reason" name="reason" rows="2" maxlength="500" placeholder="Contoh: biaya terlalu mahal, mau pikir-pikir dulu">{{ old('reason') }}</textarea>
+                        <button type="submit" class="customer-btn danger" name="decision" value="tolak" formaction="{{ route($prefix.'.langsung', $order) }}"
+                                data-confirm="Catat pelanggan menolak? Pesanan dibatalkan dan HP dikembalikan lewat Admin.">
+                            Pelanggan menolak, batalkan
+                        </button>
+                    </details>
+                    @error('decision') <p class="field-error">{{ $message }}</p> @enderror
+                    @error('reason') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            @endif
+
             <div class="form-grid">
                 <div class="form-field wide">
                     <label for="findings">Temuan kerusakan <span aria-hidden="true">*</span></label>
@@ -149,17 +175,11 @@
 
             <p class="field-label" style="margin-top:16px">KEBUTUHAN SPAREPART (opsional, stok tidak dipotong)</p>
             <table class="history-table part-rows" id="partRows">
-                <thead><tr><th>Dari katalog</th><th>atau nama manual (belum ada di katalog)</th><th>Jumlah</th></tr></thead>
+                <thead><tr><th>Dari katalog (ketik lalu klik)</th><th>atau tulis manual (belum ada di katalog)</th><th>Jumlah</th></tr></thead>
                 <tbody>
                     @foreach ($rows as $i => $row)
                         <tr>
-                            <td>
-                                {!! $filterBox !!}
-                                <select name="parts[{{ $i }}][spare_part_id]" aria-label="Sparepart baris {{ $i + 1 }}">
-                                    <option value="">— Pilih —</option>
-                                    {!! $renderOptions((int) ($row['spare_part_id'] ?? 0) ?: null) !!}
-                                </select>
-                            </td>
+                            <td>{!! $combo((string) $i, (int) ($row['spare_part_id'] ?? 0) ?: null) !!}</td>
                             <td><input type="text" name="parts[{{ $i }}][manual_name]" maxlength="150" value="{{ $row['manual_name'] ?? '' }}" aria-label="Nama manual baris {{ $i + 1 }}"></td>
                             <td><input type="number" name="parts[{{ $i }}][quantity]" min="1" max="99" value="{{ $row['quantity'] ?? 1 }}" style="width:70px" aria-label="Jumlah baris {{ $i + 1 }}"></td>
                         </tr>
@@ -181,30 +201,6 @@
                 @endif
             </div>
 
-            @if ($editable && $order->service_mode === \App\Modules\Orders\Enums\ServiceMode::Ditunggu)
-                {{-- Pelanggan menunggu di toko: sampaikan langsung, catat jawabannya, tanpa kirim ke Admin. --}}
-                <div class="walkin-panel" data-walkin>
-                    <p class="walkin-title"><span class="pill pill-warning">Ditunggu</span> Pelanggan menunggu di toko</p>
-                    <p class="form-hint">Sampaikan temuan &amp; estimasi biaya langsung ke pelanggan, lalu catat jawabannya di sini. Tidak perlu kirim ke Admin.</p>
-                    <div class="walkin-actions">
-                        <button type="submit" class="customer-btn primary" name="decision" value="setuju" formaction="{{ route($prefix.'.langsung', $order) }}"
-                                data-confirm="Pelanggan setuju dengan estimasi biaya? Pesanan langsung masuk Dalam Perbaikan.">
-                            <i data-lucide="check"></i><span>Pelanggan setuju, kerjakan</span>
-                        </button>
-                    </div>
-                    <details class="walkin-reject">
-                        <summary>Pelanggan menolak?</summary>
-                        <label for="walkin_reason">Alasan menolak</label>
-                        <textarea id="walkin_reason" name="reason" rows="2" maxlength="500" placeholder="Contoh: biaya terlalu mahal, mau pikir-pikir dulu">{{ old('reason') }}</textarea>
-                        <button type="submit" class="customer-btn danger" name="decision" value="tolak" formaction="{{ route($prefix.'.langsung', $order) }}"
-                                data-confirm="Catat pelanggan menolak? Pesanan dibatalkan dan HP dikembalikan lewat Admin.">
-                            Pelanggan menolak, batalkan
-                        </button>
-                    </details>
-                    @error('decision') <p class="field-error">{{ $message }}</p> @enderror
-                    @error('reason') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
-            @endif
         </form>
     </section>
 @elseif ($current)
@@ -289,15 +285,10 @@
 
 @if ($showForm)
     <script type="application/json" @nonce id="part-aliases">@json(\App\Modules\Inventory\Queries\SparePartList::ALIASES)</script>
+    <script type="application/json" @nonce id="part-data" data-device="{{ $deviceLabel }}">@json($partData)</script>
     <template id="partRowTemplate">
         <tr>
-            <td>
-                {!! $filterBox !!}
-                <select name="parts[__i__][spare_part_id]" aria-label="Sparepart">
-                    <option value="">— Pilih —</option>
-                    {!! $renderOptions(null) !!}
-                </select>
-            </td>
+            <td>{!! $combo('__i__', null) !!}</td>
             <td><input type="text" name="parts[__i__][manual_name]" maxlength="150" aria-label="Nama manual"></td>
             <td><input type="number" name="parts[__i__][quantity]" min="1" max="99" value="1" style="width:70px" aria-label="Jumlah"></td>
         </tr>
@@ -315,7 +306,7 @@
             document.getElementById('addPartRow').addEventListener('click', function () {
                 if (next >= {{ \App\Modules\Diagnosis\Requests\SaveDiagnosisRequest::MAX_PARTS }}) return;
                 body.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__i__', String(next++)));
-                body.lastElementChild.querySelector('[data-part-filter]').focus();
+                body.lastElementChild.querySelector('[data-part-input]').focus();
                 dirty = true;
             });
 
@@ -332,14 +323,12 @@
             function sumPrices() {
                 let normal = 0, low = 0, count = 0, missing = 0;
                 body.querySelectorAll('tr').forEach(function (tr) {
-                    const select = tr.querySelector('select');
-                    const option = select && select.selectedOptions[0];
-                    if (!option || !option.value) return;
+                    const part = byId[tr.querySelector('[data-part-id]').value];
+                    if (!part) return;
                     const qty = Math.max(1, parseInt(tr.querySelector('input[type=number]').value || '1', 10));
-                    if (option.dataset.price === '') { missing++; return; }
-                    const price = parseInt(option.dataset.price, 10);
-                    const min = option.dataset.priceMin === '' ? price : parseInt(option.dataset.priceMin, 10);
-                    normal += price * qty; low += min * qty; count++;
+                    if (part.price === null) { missing++; return; }
+                    const min = part.min === null ? part.price : part.min;
+                    normal += part.price * qty; low += min * qty; count++;
                 });
                 return { normal, low, count, missing };
             }
@@ -359,41 +348,84 @@
                 }
             }
             body.addEventListener('change', refreshSuggestion);
+            const walkTotal = form.querySelector('[data-walk-total]');
+            const syncWalk = () => {
+                if (!walkTotal) return;
+                const n = parseInt((total.value || '').replace(/\D+/g, ''), 10);
+                walkTotal.textContent = n > 0 ? rupiah(n) + (form.estimated_duration.value ? ', ' + form.estimated_duration.value : '') : 'biaya belum diisi';
+            };
+            form.addEventListener('input', syncWalk);
 
-            // Kotak cari per baris: semua kata harus cocok dari AWAL kata di nama/tipe HP, atau sebutan
-            // sehari-harinya (iphone → ip, batre → batt). Enter = buka daftar.
+            // Kotak ketik-lalu-klik (CR-UJI-21): semua kata cocok dari AWAL kata di nama/tipe HP, atau sebutan
+            // sehari-harinya (iphone → ip, batre → batt). Yang cocok dengan HP pesanan di atas.
             const aliases = JSON.parse(document.getElementById('part-aliases').textContent);
-            const tokensOf = option => option._tokens || (option._tokens = option.dataset.search.split(/[^a-z0-9]+/).filter(Boolean));
-            const wordHits = (option, word) => [word, ...(aliases[word] || [])].some(w => tokensOf(option).some(t => t.startsWith(w)));
-            function filterOptions(input) {
-                const select = input.parentElement.querySelector('select');
-                const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-                let shown = 0, firstShown = null;
-                select.querySelectorAll('option[data-search]').forEach(function (option) {
-                    const hit = words.every(w => wordHits(option, w));
-                    option.hidden = !hit;
-                    if (hit) { shown++; firstShown = firstShown || option; }
-                });
-                select.querySelectorAll('optgroup').forEach(g => { g.hidden = !g.querySelector('option:not([hidden])'); });
-                input.classList.toggle('is-empty', words.length > 0 && shown === 0);
-                input.title = words.length ? shown + ' cocok' : '';
-                if (shown === 1 && select.value !== firstShown.value) {
-                    select.value = firstShown.value;
-                    select.dispatchEvent(new Event('change', { bubbles: true }));
-                }
+            const dataEl = document.getElementById('part-data');
+            const parts = JSON.parse(dataEl.textContent);
+            const byId = Object.fromEntries(parts.map(p => [p.id, p]));
+            const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const tokensOf = p => p._t || (p._t = p.search.split(/[^a-z0-9]+/).filter(Boolean));
+            const wordHits = (p, word) => [word, ...(aliases[word] || [])].some(w => tokensOf(p).some(t => t.startsWith(w)));
+            function find(q) {
+                const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+                const hits = words.length ? parts.filter(p => words.every(w => wordHits(p, w))) : parts.filter(p => p.ok);
+                return hits.sort((a, b) => (b.ok - a.ok) || (b.has - a.has)).slice(0, 10);
             }
+            function show(tr) {
+                const input = tr.querySelector('[data-part-input]');
+                const list = tr.querySelector('[data-part-results]');
+                const found = find(input.value);
+                const head = !input.value.trim() && found.length ? '<li class="usage-group">Cocok untuk ' + esc(dataEl.dataset.device) + '</li>' : '';
+                list.innerHTML = found.length ? head + found.map((p, i) => '<li role="option" data-id="' + p.id + '" class="' + (i === 0 ? 'is-active' : '') + '">'
+                    + '<span>' + (p.ok ? '<b class="usage-star" title="Cocok untuk HP ini">★</b> ' : '') + esc(p.name) + '</span><small>' + esc(p.meta) + '</small></li>').join('')
+                    : (input.value.trim() ? '<li class="usage-none">Tidak ketemu. Coba kata lain, atau tulis manual di kolom sebelah.</li>' : '<li class="usage-none">Ketik nama sparepart, mis. "lcd", "batre".</li>');
+                list.hidden = false;
+            }
+            function pick(tr, id) {
+                const p = byId[id];
+                if (!p) return;
+                tr.querySelector('[data-part-id]').value = p.id;
+                const input = tr.querySelector('[data-part-input]');
+                input.value = p.name;
+                input.classList.add('is-picked');
+                tr.querySelector('[data-part-results]').hidden = true;
+                dirty = true;
+                refreshSuggestion();
+            }
+            body.addEventListener('focusin', e => { if (e.target.matches('[data-part-input]')) show(e.target.closest('tr')); });
             body.addEventListener('input', function (e) {
-                if (e.target.matches('[data-part-filter]')) filterOptions(e.target);
+                if (!e.target.matches('[data-part-input]')) return;
+                const tr = e.target.closest('tr');
+                if (tr.querySelector('[data-part-id]').value) { tr.querySelector('[data-part-id]').value = ''; refreshSuggestion(); }
+                e.target.classList.remove('is-picked');
+                show(tr);
             });
             body.addEventListener('keydown', function (e) {
-                if (!e.target.matches('[data-part-filter]') || e.key !== 'Enter') return;
-                e.preventDefault(); // jangan kirim form
-                const select = e.target.parentElement.querySelector('select');
-                select.focus();
-                if (typeof select.showPicker === 'function') { try { select.showPicker(); } catch (_) {} }
+                if (!e.target.matches('[data-part-input]')) return;
+                const tr = e.target.closest('tr');
+                const items = [...tr.querySelectorAll('[data-part-results] li[data-id]')];
+                let i = items.findIndex(li => li.classList.contains('is-active'));
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    items[i] && items[i].classList.remove('is-active');
+                    i = (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+                    items[i] && items[i].classList.add('is-active');
+                } else if (e.key === 'Enter') {
+                    e.preventDefault(); // jangan kirim form
+                    if (items[i]) pick(tr, items[i].dataset.id);
+                } else if (e.key === 'Escape') {
+                    tr.querySelector('[data-part-results]').hidden = true;
+                }
+            });
+            body.addEventListener('mousedown', function (e) {
+                const li = e.target.closest('[data-part-results] li[data-id]');
+                if (li) { e.preventDefault(); pick(li.closest('tr'), li.dataset.id); }
+            });
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.part-combo')) body.querySelectorAll('[data-part-results]').forEach(l => { l.hidden = true; });
             });
             body.addEventListener('input', function (e) { if (e.target.type === 'number') refreshSuggestion(); });
             refreshSuggestion();
+            syncWalk();
             form.addEventListener('submit', () => { submitting = true; });
             window.addEventListener('beforeunload', function (event) {
                 if (dirty && !submitting) { event.preventDefault(); event.returnValue = ''; }

@@ -1,8 +1,18 @@
-{{-- Panel perbaikan akun Teknisi (Slice 5B). Data dari RepairsServiceProvider. Hanya penugasan aktif. --}}
-@php($repairing = $order->service_status === \App\Modules\Orders\Enums\ServiceStatus::DalamPerbaikan)
+{{-- Panel perbaikan akun Teknisi (Slice 5B; CR-UJI-19 dibuat bertahap untuk orang awam):
+     ① sparepart yang dipakai → ② tandai selesai → (bila perlu) lapor kerusakan lain. Hanya penugasan aktif. --}}
+@php
+    $repairing = $order->service_status === \App\Modules\Orders\Enums\ServiceStatus::DalamPerbaikan;
+    $tzP = config('orders.number_timezone');
+    $canWork = $repairing && ! $awaitingCheck;
+@endphp
 @if ($repairing || $usages->isNotEmpty() || $repairLogs->isNotEmpty())
-    <section class="customers-card customer-form-card" id="perbaikan">
-        <p class="field-label">PERBAIKAN</p>
+    <section class="customers-card customer-form-card repair-steps" id="perbaikan">
+        <div class="repair-steps-head">
+            <p class="field-label">PERBAIKAN</p>
+            @if ($canWork)
+                <p class="repair-steps-intro">Ikuti dari atas: catat sparepart yang dipakai, lalu tandai selesai.</p>
+            @endif
+        </div>
 
         @if ($errors->hasAny(['items', 'items.*', 'repair', 'note']))
             <div class="customer-alert" role="alert">{{ $errors->first('items') ?: $errors->first('items.*') ?: $errors->first('repair') ?: $errors->first('note') }}</div>
@@ -10,41 +20,73 @@
 
         @if ($awaitingCheck)
             <div class="customer-alert success" role="status" data-awaiting-check>
-                Ditandai selesai{{ $repair?->doneBy ? ' oleh '.$repair->doneBy->name : '' }}. <strong>Menunggu cek Admin.</strong>
+                ✓ Sudah ditandai selesai{{ $repair?->doneBy ? ' oleh '.$repair->doneBy->name : '' }}. <strong>Menunggu cek Admin.</strong>
             </div>
         @elseif ($extraDamage)
-            <div class="customer-alert" role="note">Kerusakan tambahan sudah dilaporkan. Kerjakan tambahan hanya setelah penawaran revisi disetujui pelanggan.</div>
+            <div class="customer-alert" role="note"><strong>Kerusakan lain sudah dilaporkan.</strong> Tunggu Admin dapat persetujuan pelanggan dulu sebelum mengerjakan tambahan.</div>
         @endif
 
-        @include('repairs._usages-table', ['showCost' => false, 'canReturn' => false])
+        {{-- ① Sparepart --}}
+        <div class="repair-step">
+            <span class="repair-step-no" aria-hidden="true">1</span>
+            <div class="repair-step-body">
+                <h3>Sparepart yang dipakai</h3>
+                @if ($usages->isEmpty())
+                    <p class="repair-step-hint">Belum ada. {{ $canWork ? 'Kalau memakai sparepart, catat di bawah. Tidak pakai sparepart? Langsung ke langkah 2.' : '' }}</p>
+                @else
+                    <ul class="repair-used">
+                        @foreach ($usages as $usage)
+                            <li data-usage="{{ $usage->id }}">
+                                <i data-lucide="check" aria-hidden="true"></i>
+                                <span class="repair-used-name">{{ $usage->sparePart->name }}</span>
+                                <b>{{ $usage->netQuantity() }} pcs</b>
+                                <small>{{ $usage->created_at->copy()->setTimezone($tzP)->locale('id')->translatedFormat('j M, H:i') }}@if ($usage->returned_quantity) · {{ $usage->returned_quantity }} dikembalikan @endif</small>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
 
-        @if ($repairing && ! $awaitingCheck)
-            @include('repairs._usage-form', ['usageRoute' => route('teknisi.pesanan.pemakaian', $order)])
+                @if ($canWork)
+                    @include('repairs._usage-form', ['usageRoute' => route('teknisi.pesanan.pemakaian', $order), 'usageTitle' => $usages->isEmpty() ? null : 'TAMBAH SPAREPART LAIN'])
+                    <p class="repair-step-hint">Stok toko langsung berkurang setelah disimpan. Salah catat? Bilang ke Admin.</p>
+                @endif
+            </div>
+        </div>
 
-            <p class="field-label" style="margin-top:20px">PERBAIKAN SELESAI</p>
-            <form method="POST" action="{{ route('teknisi.pesanan.selesai', $order) }}" class="lookup-form">
-                @csrf
-                <div class="form-field" style="flex:1">
-                    <label for="done_note">Catatan hasil (opsional)</label>
-                    <input type="text" id="done_note" name="note" maxlength="1000" placeholder="Contoh: LCD diganti, sudah dites touchscreen dan kamera">
+        @if ($canWork)
+            {{-- ② Selesai --}}
+            <div class="repair-step">
+                <span class="repair-step-no" aria-hidden="true">2</span>
+                <div class="repair-step-body">
+                    <h3>Sudah selesai diperbaiki?</h3>
+                    <form method="POST" action="{{ route('teknisi.pesanan.selesai', $order) }}" class="repair-done">
+                        @csrf
+                        <label for="done_note" class="repair-step-hint">Catatan untuk Admin (boleh kosong)</label>
+                        <input type="text" id="done_note" name="note" maxlength="1000" placeholder="mis. LCD sudah diganti, layar & kamera sudah dicek">
+                        <button type="submit" class="customer-btn primary repair-done-btn" data-confirm="Tandai selesai? HP jadi Siap Diambil dan keluar dari antrean.">
+                            <i data-lucide="check-circle-2"></i><span>Selesai — HP siap diambil</span>
+                        </button>
+                    </form>
                 </div>
-                <button type="submit" class="customer-btn primary" data-confirm="Tandai perbaikan selesai? Status langsung jadi Siap Diambil dan pesanan keluar dari antrean.">
-                    <i data-lucide="check-circle-2"></i><span>Perbaikan Selesai</span>
-                </button>
-            </form>
+            </div>
 
-            <p class="field-label" style="margin-top:20px">LAPOR KERUSAKAN TAMBAHAN</p>
-            <form method="POST" action="{{ route('teknisi.pesanan.kerusakan', $order) }}" class="lookup-form">
-                @csrf
-                <div class="form-field" style="flex:1">
-                    <label for="extra_note">Kerusakan yang ditemukan</label>
-                    <input type="text" id="extra_note" name="note" maxlength="1000" required placeholder="Contoh: konektor cas juga longgar, perlu ganti">
-                </div>
-                <button type="submit" class="customer-btn">Kirim ke Admin</button>
-            </form>
-            <p class="form-hint">Admin akan mengirim penawaran revisi ke pelanggan. Jangan kerjakan tambahan sebelum disetujui.</p>
+            {{-- Kerusakan lain (jarang) --}}
+            <details class="repair-extra" @if ($errors->has('note') && old('note')) open @endif>
+                <summary><i data-lucide="triangle-alert" aria-hidden="true"></i> Ketemu kerusakan lain? Lapor ke Admin</summary>
+                <form method="POST" action="{{ route('teknisi.pesanan.kerusakan', $order) }}" class="repair-extra-form">
+                    @csrf
+                    <label for="extra_note" class="repair-step-hint">Tulis kerusakan yang ditemukan. Admin akan tanya pelanggan dulu — <strong>jangan dikerjakan sebelum disetujui.</strong></label>
+                    <input type="text" id="extra_note" name="note" maxlength="1000" required placeholder="mis. konektor cas juga longgar, perlu ganti">
+                    <button type="submit" class="customer-btn">Kirim ke Admin</button>
+                </form>
+            </details>
         @endif
 
-        @include('repairs._logs')
+        @if ($repairLogs->isNotEmpty())
+            <details class="repair-history">
+                <summary>Riwayat perbaikan ({{ $repairLogs->count() }})</summary>
+                @include('repairs._logs')
+            </details>
+        @endif
     </section>
 @endif

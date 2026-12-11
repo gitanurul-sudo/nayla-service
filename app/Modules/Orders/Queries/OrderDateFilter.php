@@ -28,9 +28,15 @@ final class OrderDateFilter
         public readonly ?CarbonImmutable $to = null,
     ) {}
 
-    public static function fromRequest(Request $request): self
+    /**
+     * @param  string  $default  preset bila tidak/salah diisi (Dashboard Teknisi: 7_hari).
+     * @param  list<string>|null  $allowed  preset yang boleh (null = semua PRESETS).
+     */
+    public static function fromRequest(Request $request, string $default = 'semua', ?array $allowed = null): self
     {
-        $preset = (string) $request->query('periode', 'semua');
+        $allowed ??= array_keys(self::PRESETS);
+        $preset = (string) $request->query('periode', $default);
+        $preset = $preset === 'rentang' || in_array($preset, $allowed, true) ? $preset : $default;
         $today = CarbonImmutable::now(self::timezone())->startOfDay();
 
         if ($preset === 'rentang') {
@@ -39,6 +45,7 @@ final class OrderDateFilter
             if ($from !== null && $to !== null && $from->lte($to) && $from->diffInDays($to) < self::MAX_RANGE_DAYS) {
                 return new self('rentang', $from, $to);
             }
+            $preset = $default; // rentang tidak valid → bawaan halaman
         }
 
         return match ($preset) {
@@ -69,6 +76,40 @@ final class OrderDateFilter
         $fmt = fn (CarbonImmutable $d) => $d->locale('id')->translatedFormat('j M Y');
 
         return $this->from->eq($this->to) ? $fmt($this->from) : $fmt($this->from).' – '.$fmt($this->to);
+    }
+
+    /**
+     * Saring koleksi pesanan menurut tanggal diterima (created_at).
+     *
+     * @template T of \Illuminate\Support\Collection
+     *
+     * @param  T  $orders
+     * @return T
+     */
+    public function filterReceived($orders)
+    {
+        $range = $this->utcRange();
+
+        return $range === null ? $orders->values() : $orders->filter(fn ($order) => $order->created_at->gte($range[0]) && $order->created_at->lt($range[1]))->values();
+    }
+
+    /** Jumlah hari dalam rentang (null untuk semua tanggal). */
+    public function days(): ?int
+    {
+        return $this->isAll() ? null : (int) $this->from->diffInDays($this->to) + 1;
+    }
+
+    /** Kalimat pendek: "hari ini", "kemarin", "7 hari terakhir", atau tanggal. */
+    public function phrase(): string
+    {
+        return match ($this->preset) {
+            'semua' => 'semua tanggal',
+            'hari_ini' => 'hari ini',
+            'kemarin' => 'kemarin',
+            '7_hari' => '7 hari terakhir',
+            '30_hari' => '30 hari terakhir',
+            default => $this->label(),
+        };
     }
 
     /** @return array<string, string> */

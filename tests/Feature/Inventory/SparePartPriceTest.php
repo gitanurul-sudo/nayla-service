@@ -152,19 +152,22 @@ class SparePartPriceTest extends TestCase
         $this->assertSame(ServiceStatus::DalamPemeriksaan, $order->fresh()->service_status);
 
         $html = $this->actingAs($technician)->get(route('teknisi.diagnosis.show', $order))->assertOk()
-            ->assertSee('data-price="200000" data-price-min="180000"', false)
             ->assertSee('data-price-suggest', false)
-            ->assertSee('data-part-filter', false)
-            ->assertSee('— Rp 200.000')
+            ->assertSee('data-part-input', false)
             ->getContent();
 
-        // Sparepart yang cocok dengan HP pesanan ada di grup atas, yang lain di bawah.
-        $top = substr($html, (int) strpos($html, 'data-compatible'));
-        $group = substr($top, 0, (int) strpos($top, '</optgroup>'));
-        $this->assertStringContainsString('Cocok untuk oppo A15', $html);
-        $this->assertStringContainsString('value="'.$part->id.'"', $group);
-        $this->assertStringNotContainsString('value="'.$other->id.'"', $group);
-        $this->assertStringContainsString('data-search="lcd opp a15 · meetoo oppo a15"', $html);
+        // CR-UJI-21: data sparepart dikirim sebagai JSON untuk kotak ketik-lalu-klik.
+        preg_match('/<script type="application\/json"[^>]*id="part-data"[^>]*>(.*?)<\/script>/s', $html, $m);
+        $parts = collect(json_decode($m[1], true))->keyBy('id');
+        $mine = $parts[$part->id];
+        $this->assertSame(200000, (int) $mine['price']);
+        $this->assertSame(180000, (int) $mine['min']);
+        $this->assertStringContainsString('Rp 200.000', $mine['meta']);
+        // Yang cocok dengan HP pesanan ditandai (tampil paling atas).
+        $this->assertTrue($mine['ok']);
+        $this->assertFalse($parts[$other->id]['ok']);
+        $this->assertSame('lcd opp a15 · meetoo oppo a15', $mine['search']);
+        $this->assertStringContainsString('data-device="oppo A15"', $html);
     }
 
     public function test_quick_price_edit_from_catalog_row_returns_to_same_list(): void

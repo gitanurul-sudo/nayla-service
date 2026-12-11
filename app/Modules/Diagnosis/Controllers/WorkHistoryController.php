@@ -3,6 +3,7 @@
 namespace App\Modules\Diagnosis\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Orders\Queries\OrderDateFilter;
 use App\Modules\Orders\Queries\TechnicianWorkload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -15,8 +16,12 @@ class WorkHistoryController extends Controller
 {
     public function index(Request $request, TechnicianWorkload $workload): View
     {
+        // CR-UJI-18: filter tanggal berakhirnya penugasan.
+        $period = OrderDateFilter::fromRequest($request);
+
         return view('teknisi.riwayat', [
-            'assignments' => $workload->history($request->user()),
+            'assignments' => $workload->history($request->user(), $period->utcRange()),
+            'period' => $period,
         ]);
     }
 }

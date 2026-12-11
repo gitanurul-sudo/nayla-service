@@ -111,7 +111,7 @@ class RepairFlowTest extends TestCase
         $this->assertSame(3, $this->stock()->available);
 
         $page = $this->actingAs($this->technician)->get(route('teknisi.pesanan.show', $order))->assertOk()
-            ->assertSee('Simpan Pemakaian')->assertSee('★ LCD iPhone 11', false);
+            ->assertSee('Simpan sparepart')->assertSee('"name":"LCD iPhone 11","stock":3,"needed":true', false);
         $this->assertStringNotContainsString('450.000', $page->getContent(), 'Teknisi tidak melihat harga modal (AT-31).');
 
         $token = (string) Str::uuid();
@@ -184,6 +184,26 @@ class RepairFlowTest extends TestCase
         $usage->fresh()->delete();
     }
 
+    public function test_usage_form_lists_only_stocked_parts_with_search_and_repair_section_first(): void
+    {
+        // CR-UJI-17: barang tanpa stok di cabang ini tidak ikut di pilihan (katalog bisa 2.000+ barang).
+        $noStock = SparePart::query()->create([
+            'spare_part_category_id' => $this->lcd->spare_part_category_id, 'name' => 'LCD Tanpa Stok', 'min_stock' => 0, 'is_active' => true,
+        ]);
+        $order = $this->orderInRepair();
+
+        $html = $this->actingAs($this->technician)->get(route('teknisi.pesanan.show', $order))->assertOk()
+            ->assertSee('data-usage-input', false)
+            ->assertSee('"name":"LCD iPhone 11","stock":3,"needed":true', false)
+            ->assertSee('Sudah selesai diperbaiki?')
+            ->assertSee('Ketemu kerusakan lain?')
+            ->assertDontSee('LCD Tanpa Stok')
+            ->getContent();
+        // Saat Dalam Perbaikan, panel Perbaikan di atas data perangkat.
+        $this->assertLessThan(strpos($html, 'HP &amp; KELUHAN'), strpos($html, 'id="perbaikan"'));
+        $this->assertNotNull($noStock->id);
+    }
+
     public function test_technician_completion_goes_straight_to_ready_for_pickup(): void
     {
         $order = $this->orderInRepair();
@@ -203,6 +223,9 @@ class RepairFlowTest extends TestCase
         $this->assertSame($this->technician->id, (int) $order->statusHistories()->latest('id')->value('changed_by'));
 
         // Penugasan berakhir: teknisi kehilangan akses aksi & data sensitif (G1b).
+        // Pesan sukses tampil (CR-UJI-17), tapi pesanan sudah keluar dari tabel antrean.
+        $this->get(route('teknisi.antrean'))->assertSee('selesai. Status: Siap Diambil.')
+            ->assertDontSee('data-row-link="'.route('teknisi.pesanan.show', $order).'"', false);
         $this->get(route('teknisi.antrean'))->assertDontSee($order->order_number);
         $this->post(route('teknisi.pesanan.pemakaian', $order), ['items' => [['spare_part_id' => $this->lcd->id, 'quantity' => 1]], 'batch_token' => (string) Str::uuid()])->assertNotFound();
         $this->get(route('teknisi.dashboard'))->assertSee('data-count="finished">1<', false);

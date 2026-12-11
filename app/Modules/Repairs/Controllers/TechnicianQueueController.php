@@ -3,6 +3,7 @@
 namespace App\Modules\Repairs\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Orders\Queries\OrderDateFilter;
 use App\Modules\Orders\Queries\TechnicianWorkload;
 use App\Modules\Repairs\Queries\RepairBoard;
 use Illuminate\Contracts\View\View;
@@ -17,8 +18,13 @@ class TechnicianQueueController extends Controller
 {
     public function index(Request $request, TechnicianWorkload $workload, RepairBoard $board): View
     {
+        // CR-UJI-18: filter tanggal diterima (bawaan semua tanggal: pesanan lama yang belum selesai tetap tampil).
+        $period = OrderDateFilter::fromRequest($request);
+
         return view('teknisi.antrean', [
-            'orders' => $workload->queue($request->user()),
+            'orders' => $period->filterReceived($workload->queue($request->user())),
+            'ready' => $period->filterReceived($workload->readyForPickup($request->user())),
+            'period' => $period,
             'awaitingCheck' => $board->awaitingCheckIds(),
         ]);
     }

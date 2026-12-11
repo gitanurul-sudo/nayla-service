@@ -1,4 +1,5 @@
-{{-- Layout halaman Teknisi dari database (Fase 3.2.7). Akun Teknisi dipakai bersama (D8): tidak ada sapaan personal. --}}
+{{-- Layout halaman Teknisi (Fase 3.2.7; CR-UJI-17 disamakan dengan Admin: tema gelap/terang, pesan status).
+     Akun Teknisi dipakai bersama (D8): tidak ada sapaan personal. --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>@yield('title', 'Teknisi') | Nayla Service</title>
+
+    @include('layouts.partials.theme-init')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +49,7 @@
                 <a href="{{ route('teknisi.antrean') }}" @class(['nav-item', 'active' => $section === 'antrean']) @if ($section === 'antrean') aria-current="page" @endif>
                     <i data-lucide="list-checks" class="nav-icon"></i>
                     <span>Antrean</span>
-                    @if ($queueCount > 0) <span class="badge-dot" aria-label="{{ $queueCount }} pesanan aktif">{{ $queueCount }}</span> @endif
+                    @if ($queueCount > 0) <span class="nav-badge" aria-label="{{ $queueCount }} pesanan aktif">{{ $queueCount }}</span> @endif
                 </a>
 
                 <a href="{{ route('teknisi.riwayat') }}" @class(['nav-item', 'active' => $section === 'riwayat']) @if ($section === 'riwayat') aria-current="page" @endif>
@@ -89,10 +92,17 @@
                 </div>
             </div>
 
-            <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
+            <div class="topbar-right">
+                @include('layouts.partials.theme-toggle')
+                <span class="profile-avatar">{{ auth()->user()->initials() }}</span>
+            </div>
         </header>
 
-        <main class="customers-page">
+        <main class="customers-page tech-page">
+            @if (session('status') && ! ($hideFlash ?? false))
+                <div class="customer-alert success" role="status">{{ session('status') }}</div>
+            @endif
+
             @yield('content')
         </main>
 
@@ -115,6 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     menuButton.addEventListener('click', () => setSidebar(!sidebar.classList.contains('open')));
     overlay.addEventListener('click', () => setSidebar(false));
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') setSidebar(false); });
 
     function initializeIcons() {
         if (window.lucide) window.lucide.createIcons();

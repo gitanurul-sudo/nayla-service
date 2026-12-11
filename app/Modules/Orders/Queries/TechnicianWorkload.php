@@ -3,8 +3,11 @@
 namespace App\Modules\Orders\Queries;
 
 use App\Modules\Orders\Enums\Priority;
+use App\Modules\Orders\Enums\ServiceMode;
+use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderAssignment;
+use App\Modules\Orders\Services\AssignmentService;
 use App\Modules\Users\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,20 +29,41 @@ final class TechnicianWorkload
     public const DASHBOARD_PREVIEW = 5;
 
     /**
-     * Antrean: penugasan aktif akun ini, Tinggi dulu lalu terlama dibuat (AC-15).
+     * Antrean: penugasan aktif akun ini (AC-15). Yang bisa dikerjakan dulu (Menunggu Persetujuan
+     * di bawah, CR-UJI-17), lalu Tinggi, pelanggan ditunggu, dan terlama dibuat.
      *
      * @return Collection<int, Order>
      */
     public function queue(User $technician, ?int $limit = null): Collection
     {
         return $this->activeOrders($technician)
+            ->orderByRaw('CASE WHEN service_status = ? THEN 1 ELSE 0 END', [ServiceStatus::MenungguPersetujuan->value])
             // 'tinggi' > 'normal' secara leksikal: desc = Tinggi dulu (diuji di AC-15).
             ->orderByDesc('priority')
+            ->orderByRaw('CASE WHEN service_mode = ? THEN 0 ELSE 1 END', [ServiceMode::Ditunggu->value])
             ->oldest('created_at')
             ->oldest('id')
             ->with('activeAssignment:id,order_id,started_at')
             ->when($limit !== null, fn (Builder $query) => $query->limit($limit))
-            ->get(['id', 'order_number', 'device_brand', 'device_model', 'complaint', 'priority', 'service_status', 'created_at']);
+            ->get(['id', 'order_number', 'device_brand', 'device_model', 'complaint', 'priority', 'service_status', 'service_mode', 'created_at']);
+    }
+
+    /**
+     * Sudah diperbaiki akun ini, belum diambil pelanggan (CR-UJI-20): status Siap Diambil dan
+     * penugasan akun ini berakhir karena perbaikan selesai. Terlama dulu.
+     *
+     * @return Collection<int, Order>
+     */
+    public function readyForPickup(User $technician): Collection
+    {
+        return Order::query()
+            ->where('service_status', ServiceStatus::SiapDiambil)
+            ->whereHas('assignments', fn (Builder $query) => $query
+                ->where('technician_id', $technician->getKey())
+                ->where('end_reason', AssignmentService::END_REPAIR_DONE))
+            ->oldest('created_at')
+            ->oldest('id')
+            ->get(['id', 'order_number', 'device_brand', 'device_model', 'complaint', 'priority', 'service_status', 'service_mode', 'created_at']);
     }
 
     /**
@@ -66,13 +90,16 @@ final class TechnicianWorkload
      *
      * @return LengthAwarePaginator<int, OrderAssignment>
      */
-    public function history(User $technician): LengthAwarePaginator
+    /** @param  array{0: \Carbon\CarbonImmutable, 1: \Carbon\CarbonImmutable}|null  $range  rentang UTC berakhirnya penugasan */
+    public function history(User $technician, ?array $range = null): LengthAwarePaginator
     {
         return $this->endedAssignments($technician)
+            ->when($range, fn (Builder $query) => $query->where('ended_at', '>=', $range[0])->where('ended_at', '<', $range[1]))
             ->with('order:id,order_number,device_brand,device_model,service_status')
             ->latest('ended_at')
             ->latest('id')
-            ->paginate(self::HISTORY_PER_PAGE, ['id', 'order_id', 'started_at', 'ended_at', 'end_reason']);
+            ->paginate(self::HISTORY_PER_PAGE, ['id', 'order_id', 'started_at', 'ended_at', 'end_reason'])
+            ->withQueryString();
     }
 
     /**

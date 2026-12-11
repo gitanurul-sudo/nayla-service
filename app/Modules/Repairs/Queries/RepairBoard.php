@@ -58,13 +58,13 @@ final class RepairBoard
     }
 
     /** Selesai Minggu Ini (FR-TEK-DSH-03): perbaikan teknis selesai, bukan pembayaran/penyerahan. */
-    public function finishedThisWeek(User $technician): int
+    /** Perbaikan teknis selesai oleh akun ini dalam rentang UTC [start, end) (CR-UJI-18). */
+    public function finishedBetween(User $technician, CarbonImmutable $start, CarbonImmutable $end): int
     {
-        $start = CarbonImmutable::now(config('orders.number_timezone'))->startOfWeek()->utc();
-
         return Repair::query()
             ->where('technical_done_by', $technician->getKey())
             ->where('technical_done_at', '>=', $start)
+            ->where('technical_done_at', '<', $end)
             ->whereHas('order')
             ->count();
     }
@@ -109,8 +109,12 @@ final class RepairBoard
             ?->latestVersion()->with('partNeeds:id,diagnosis_version_id,spare_part_id')->first()
             ?->partNeeds->pluck('spare_part_id')->filter()->map(fn ($id) => (int) $id)->unique()->values()->all() ?? [];
 
+        // Hanya barang yang ada stoknya di cabang ini + kebutuhan diagnosis (CR-UJI-17): bukan 2.000+ katalog.
         return SparePart::query()->active()
             ->with('branchBalance:id,spare_part_id,available')
+            ->where(fn ($query) => $query
+                ->whereHas('branchBalance', fn ($q) => $q->where('available', '>', 0))
+                ->orWhereIn('spare_parts.id', $needed))
             ->orderBy('name')
             ->get(['id', 'name', 'sku'])
             ->sortByDesc(fn (SparePart $part) => in_array($part->id, $needed, true))

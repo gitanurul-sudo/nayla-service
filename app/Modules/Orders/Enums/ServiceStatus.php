@@ -84,6 +84,18 @@ enum ServiceStatus: string
         };
     }
 
+    /** Langkah berikutnya untuk akun Teknisi di antrean (CR-UJI-17). */
+    public function technicianStep(): ?string
+    {
+        return match ($this) {
+            self::BaruDicatat => 'Mulai diagnosis',
+            self::DalamPemeriksaan => 'Selesaikan & kirim diagnosis',
+            self::MenungguPersetujuan => 'Tunggu persetujuan pelanggan — jangan dikerjakan dulu',
+            self::DalamPerbaikan => 'Kerjakan, catat sparepart, tandai selesai',
+            self::SiapDiambil, self::Selesai, self::Dibatalkan => null,
+        };
+    }
+
     /** Status terminal: nilai akses perangkat dikosongkan saat masuk (G1). */
     public function isTerminal(): bool
     {

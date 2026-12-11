@@ -40,7 +40,7 @@
         @include('repairs._usages-table', ['showCost' => true, 'canReturn' => true])
 
         @if ($repairing && ! $awaitingCheck)
-            @include('repairs._usage-form', ['usageRoute' => route('admin.pesanan.pemakaian', $order)])
+            @include('repairs._usage-form', ['usageRoute' => route('admin.pesanan.pemakaian', $order), 'usageTitle' => 'CATAT PEMAKAIAN SPAREPART'])
             <form method="POST" action="{{ route('admin.pesanan.selesai', $order) }}" class="lookup-form" style="margin-top:16px">
                 @csrf
                 <div class="form-field" style="flex:1">

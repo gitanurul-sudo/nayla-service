@@ -31,27 +31,7 @@
     @include('repairs.admin-attention')
 
     {{-- Filter tanggal diterima (CR-UJI-15). Bawaan semua tanggal agar pesanan lama yang belum selesai tetap terlihat. --}}
-    <section class="period-bar" aria-label="Filter tanggal diterima" data-order-period>
-        <nav class="period-tabs" aria-label="Pilih tanggal">
-            @foreach (\App\Modules\Orders\Queries\OrderDateFilter::PRESETS as $key => $label)
-                <a href="{{ route('admin.pesanan', ($key === 'semua' ? [] : ['periode' => $key]) + $periodCarry) }}"
-                   @class(['period-tab', 'is-active' => $period->preset === $key])
-                   @if ($period->preset === $key) aria-current="true" @endif>{{ $label }}</a>
-            @endforeach
-        </nav>
-        <form method="GET" action="{{ route('admin.pesanan') }}" @class(['period-range', 'is-active' => $period->preset === 'rentang'])>
-            <input type="hidden" name="periode" value="rentang">
-            @foreach ($periodCarry as $name => $value)
-                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
-            @endforeach
-            <label class="sr-only" for="dari">Dari tanggal</label>
-            <input type="date" id="dari" name="dari" value="{{ $period->from?->toDateString() ?? $now->toDateString() }}" max="{{ $now->toDateString() }}" required>
-            <span class="period-range-sep" aria-hidden="true">–</span>
-            <label class="sr-only" for="sampai">Sampai tanggal</label>
-            <input type="date" id="sampai" name="sampai" value="{{ $period->to?->toDateString() ?? $now->toDateString() }}" max="{{ $now->toDateString() }}" required>
-            <button type="submit" class="period-apply">Terapkan</button>
-        </form>
-    </section>
+    @include('partials.date-filter-bar', ['period' => $period, 'route' => 'admin.pesanan', 'carry' => $periodCarry, 'attr' => 'data-order-period'])
 
     <nav class="status-chips" aria-label="Filter status">
         <a href="{{ route('admin.pesanan', $carry) }}" @class(['status-chip', 'is-active' => ! $status]) @if (! $status) aria-current="true" @endif>

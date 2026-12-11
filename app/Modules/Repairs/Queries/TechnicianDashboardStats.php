@@ -40,32 +40,41 @@ final class TechnicianDashboardStats
     }
 
     /**
-     * Diagnosis yang dikirim akun ini per hari, Senin–Minggu minggu berjalan (FR-TEK-DSH-07).
-     * Satu versi final = satu kali kirim (revisi yang dikirim ulang dihitung lagi).
+     * Diagnosis yang dikirim akun ini per hari dalam rentang lokal [from, to] (FR-TEK-DSH-07; CR-UJI-18).
+     * Satu versi final = satu kali kirim (revisi yang dikirim ulang dihitung lagi). Maksimal 31 batang:
+     * rentang lebih panjang dikelompokkan per minggu (label = tanggal Senin).
      *
      * @return list<array{label: string, date: string, count: int}>
      */
-    public function weeklyDiagnoses(User $technician, ?CarbonImmutable $now = null): array
+    public function diagnosesPerDay(User $technician, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $tz = (string) config('orders.number_timezone');
-        $monday = ($now ?? CarbonImmutable::now($tz))->setTimezone($tz)->startOfWeek();
+        $from = $from->setTimezone($tz)->startOfDay();
+        $to = $to->setTimezone($tz)->startOfDay();
+        $weekly = $from->diffInDays($to) + 1 > 31;
+        $bucket = fn (CarbonImmutable $d) => ($weekly ? $d->startOfWeek() : $d)->toDateString();
 
-        $perDay = DiagnosisVersion::query()
+        $counts = DiagnosisVersion::query()
             ->where('is_draft', false)
             ->where('source', DiagnosisVersion::SOURCE_TECHNICIAN)
             ->where('edited_by', $technician->getKey())
-            ->where('updated_at', '>=', $monday->utc())
-            ->where('updated_at', '<', $monday->addWeek()->utc())
+            ->where('updated_at', '>=', $from->utc())
+            ->where('updated_at', '<', $to->addDay()->utc())
             ->whereIn('diagnosis_id', Diagnosis::query()->select('id')->whereHas('order'))
             ->pluck('updated_at')
-            ->countBy(fn ($at) => CarbonImmutable::parse($at)->setTimezone($tz)->toDateString());
+            ->countBy(fn ($at) => $bucket(CarbonImmutable::parse($at)->setTimezone($tz)));
 
-        $labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+        $days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        $bars = [];
+        for ($d = $weekly ? $from->startOfWeek() : $from; $d->lte($to); $d = $weekly ? $d->addWeek() : $d->addDay()) {
+            $key = $d->toDateString();
+            $bars[] = [
+                'label' => $weekly || $from->diffInDays($to) >= 7 ? $d->locale('id')->translatedFormat('j M') : $days[$d->dayOfWeek],
+                'date' => $key,
+                'count' => (int) ($counts[$key] ?? 0),
+            ];
+        }
 
-        return array_map(function (int $i) use ($monday, $labels, $perDay) {
-            $date = $monday->addDays($i)->toDateString();
-
-            return ['label' => $labels[$i], 'date' => $date, 'count' => (int) ($perDay[$date] ?? 0)];
-        }, range(0, 6));
+        return $bars;
     }
 }

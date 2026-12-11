@@ -4,6 +4,7 @@ namespace Tests\Feature\Orders;
 
 use App\Modules\Orders\Enums\DeviceAccessMethod;
 use App\Modules\Orders\Enums\Priority;
+use App\Modules\Orders\Enums\ServiceMode;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Services\AssignmentService;
@@ -84,6 +85,62 @@ class TechnicianOrderAccessTest extends TestCase
             ->assertDontSee($otherTech->order_number)
             // Daftar antrean tidak memuat data pelanggan.
             ->assertDontSee($oldHigh->customer->name);
+    }
+
+    public function test_queue_puts_workable_first_shows_next_step_stage_tabs_and_theme_toggle(): void
+    {
+        // CR-UJI-17: menunggu persetujuan di bawah; pelanggan ditunggu didahulukan; langkah berikutnya per status.
+        $approval = $this->order(['service_status' => ServiceStatus::MenungguPersetujuan, 'created_at' => Carbon::parse('2026-11-01 08:00')], $this->technician);
+        $old = $this->order(['created_at' => Carbon::parse('2026-11-02 08:00')], $this->technician);
+        $waiting = $this->order(['service_mode' => ServiceMode::Ditunggu, 'created_at' => Carbon::parse('2026-11-10 08:00')], $this->technician);
+
+        $this->asTechnician()->get(route('teknisi.antrean'))->assertOk()
+            ->assertSeeInOrder([$waiting->order_number, $old->order_number, $approval->order_number])
+            ->assertSee('data-waiting', false)
+            ->assertSee('jangan dikerjakan dulu')
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('class="nav-badge"', false);
+
+        $this->get(route('teknisi.antrean', ['tahap' => 'tunggu']))
+            ->assertSee('data-row-link="'.route('teknisi.pesanan.show', $approval).'"', false)
+            ->assertDontSee('data-row-link="'.route('teknisi.pesanan.show', $old).'"', false);
+    }
+
+    public function test_ready_for_pickup_tab_lists_orders_finished_by_this_account(): void
+    {
+        // CR-UJI-20: selesai dikerjakan akun ini, menunggu pelanggan.
+        $done = $this->order(['service_status' => ServiceStatus::SiapDiambil], $this->technician);
+        app(AssignmentService::class)->endActive($done, $this->admin, AssignmentService::END_REPAIR_DONE);
+        $active = $this->order([], $this->technician);
+
+        $this->asTechnician()->get(route('teknisi.antrean'))->assertOk()
+            ->assertSee('data-stage="siap"', false)
+            ->assertDontSee('data-row-link="'.route('teknisi.pesanan.show', $done).'"', false);
+        $this->get(route('teknisi.antrean', ['tahap' => 'siap']))
+            ->assertSee('data-row-link="'.route('teknisi.pesanan.show', $done).'"', false)
+            ->assertDontSee('data-row-link="'.route('teknisi.pesanan.show', $active).'"', false)
+            ->assertSee('menunggu pelanggan ambil');
+    }
+
+    public function test_technician_pages_filter_by_date(): void
+    {
+        // CR-UJI-18: Hari Ini / Kemarin / rentang di antrean, diagnosis, riwayat, dashboard.
+        Carbon::setTestNow(Carbon::parse('2026-12-11 05:00', 'UTC')); // 12:00 WIB
+        $today = $this->order(['created_at' => Carbon::parse('2026-12-11 02:00', 'UTC')], $this->technician);
+        $old = $this->order(['created_at' => Carbon::parse('2026-12-01 02:00', 'UTC')], $this->technician);
+
+        $this->asTechnician()->get(route('teknisi.antrean', ['periode' => 'hari_ini']))->assertOk()
+            ->assertSee('data-date-filter', false)
+            ->assertSee($today->order_number)->assertDontSee($old->order_number);
+        $this->get(route('teknisi.antrean', ['periode' => 'rentang', 'dari' => '2026-12-01', 'sampai' => '2026-12-02']))
+            ->assertSee($old->order_number)->assertDontSee($today->order_number);
+        $this->get(route('teknisi.antrean'))->assertSee($today->order_number)->assertSee($old->order_number);
+        $this->get(route('teknisi.diagnosis', ['periode' => 'kemarin']))->assertOk()->assertDontSee($today->order_number);
+        $this->get(route('teknisi.riwayat', ['periode' => 'hari_ini']))->assertOk()->assertSee('data-date-filter', false);
+        $this->get(route('teknisi.dashboard'))->assertOk()->assertSee('SELESAI · 7 HARI TERAKHIR');
+        $this->get(route('teknisi.dashboard', ['periode' => 'semua']))->assertOk()->assertSee('SELESAI · 7 HARI TERAKHIR');
+        $this->get(route('teknisi.dashboard', ['periode' => 'hari_ini']))->assertSee('SELESAI · HARI INI');
+        Carbon::setTestNow();
     }
 
     public function test_dashboard_cards_are_counted_from_database(): void
