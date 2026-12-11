@@ -1115,3 +1115,34 @@ details.tech-assign:not([open]) > summary { border-bottom: 0; }
     .part-rows td:nth-child(3)::before { content: 'Jumlah'; display: block; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
     .walkin-actions .customer-btn { width: 100%; justify-content: center; }
 }
+
+/* CR-UJI-23: panel Perbaikan Admin bertahap */
+.repair-check { margin: 0 0 18px; padding: 16px 18px; border: 2px solid var(--success, #15803d); border-radius: 14px; background: color-mix(in srgb, var(--success, #15803d) 8%, var(--surface)); }
+.repair-check-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-weight: 700; font-size: 15px; color: var(--text); }
+.repair-check-title i { width: 18px; height: 18px; color: var(--success, #15803d); }
+.repair-check-note { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.repair-check-actions { display: grid; gap: 10px; }
+.repair-check-actions .repair-done-btn { justify-self: start; }
+.repair-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 4px 0 10px; font-size: 15px; font-weight: 700; color: var(--text); }
+.repair-sub small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.repair-used-admin li { grid-template-columns: 18px minmax(0, 1fr) auto auto auto; align-items: start; }
+.repair-used-admin li > i { margin-top: 2px; }
+.repair-used-name small { display: block; margin-top: 2px; font-weight: 400; }
+.repair-returned { color: var(--warning, #b45309) !important; white-space: normal !important; }
+.repair-return { position: relative; }
+.repair-return > summary { list-style: none; cursor: pointer; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); background: var(--surface); white-space: nowrap; }
+.repair-return > summary::-webkit-details-marker { display: none; }
+.repair-return[open] > summary { border-color: var(--accent); color: var(--accent); }
+.repair-return-form { position: absolute; z-index: 20; right: 0; top: calc(100% + 6px); width: 340px; display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 28px rgba(0,0,0,.16); }
+.repair-return-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.repair-return-form label.wide, .repair-return-form button { grid-column: 1 / -1; }
+.repair-return-form input, .repair-return-form select { width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--sidebar); color: var(--text); font-family: inherit; font-size: 13.5px; }
+.customers-card:has(.repair-return[open]) { overflow: visible; position: relative; z-index: 5; }
+.repair-steps .repair-extra { margin-top: 14px; }
+.repair-buy { margin-top: 14px; }
+@media (max-width: 760px) {
+    .repair-used-admin li { grid-template-columns: 18px minmax(0, 1fr) auto; }
+    .repair-used-admin li > small, .repair-used-admin li > .repair-return { grid-column: 2 / -1; }
+    .repair-return-form { position: static; width: auto; margin-top: 8px; box-shadow: none; }
+    .repair-check-actions .repair-done-btn { justify-self: stretch; }
+}
