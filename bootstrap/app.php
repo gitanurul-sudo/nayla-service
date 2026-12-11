@@ -8,6 +8,8 @@ use App\Modules\Users\Console\ResetStaffPasswordCommand;
 use App\Support\Backup\Console\BackupCommand;
 use App\Support\Backup\Console\BackupKeyCommand;
 use App\Support\Backup\Console\BackupRestoreCommand;
+use App\Support\MasterData\Console\MasterExportCommand;
+use App\Support\MasterData\Console\MasterImportCommand;
 use App\Support\Branches\Console\ActivateBranchCommand;
 use App\Support\Branches\Console\CreateBranchCommand;
 use App\Support\Branches\Console\SetBranchAddressCommand;
@@ -36,6 +38,8 @@ return Application::configure(basePath: dirname(__DIR__))
         BackupCommand::class,
         BackupKeyCommand::class,
         BackupRestoreCommand::class,
+        MasterExportCommand::class,
+        MasterImportCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {
         // Slice 11A: header keamanan dasar di semua respons.

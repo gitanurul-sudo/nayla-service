@@ -143,22 +143,50 @@ cPanel → *Cron Jobs*. Nimbus Go hanya boleh **tiap 6 menit**, jadi isi: menit 
 Tugas otomatis harian (WIB): 02:00 backup + kirim ke R2, 03:00 & 03:30 bersih foto yatim, 23:00 tandai kas
 belum ditutup.
 
-## 8. Buat akun & data awal
+## 8. Data master & akun
+
+### 8a. Bawa data master dari laptop
+
+Data master = cabang, kategori layanan, kategori sparepart, model HP, sparepart + harga, pasangan
+sparepart–model HP. **Tidak ikut:** akun, pelanggan, pesanan, konsultasi, stok, supplier.
+
+**Di laptop:**
 
 ```bash
-php artisan nayla:staff-create --role=owner --name="Owner" --email=owner@naylaservice.id
-php artisan nayla:staff-create --role=admin --name="Admin ITC" --email=itc@naylaservice.id --branch=NS01
-php artisan nayla:staff-create --role=teknisi --name="Teknisi ITC" --email=teknisi.itc@naylaservice.id --branch=NS01
+php artisan nayla:master-export
 ```
 
-Lalu login sebagai owner/admin:
-1. Buat kategori sparepart (sama seperti di laptop).
-2. Sparepart → **Import Excel** (mode *Stok awal*): file `storage/app/import/import-server-1-dari-3.xlsx`,
-   lalu 2, lalu 3.
-3. Atur harga dan stok awal per cabang.
-4. NS02 Serpong & NS03 Cisauk: buat akun Admin cabang dulu, baru *Aktifkan* di menu Cabang.
+File muncul di `storage/app/master-data-<tanggal>.json`. Upload ke server, mis. `~/nayla-service/storage/app/`.
 
-Data demo (20 pesanan dummy + 8 konsultasi) hanya ada di laptop — **jangan** dipindah ke server.
+**Di server (production, setelah `migrate`):**
+
+```bash
+php artisan nayla:master-import storage/app/master-data-<tanggal>.json
+```
+
+- Hanya jalan di database **baru** (belum ada pesanan, pelanggan, sparepart, stok). Kalau sudah
+  dipakai, ditolak tanpa mengubah apa pun.
+- Kategori bawaan diganti isi file. NS01 tidak diubah; NS02 & NS03 masuk **nonaktif**.
+- File yang diedit/rusak ditolak (sha256).
+- Setelah selesai, hapus file `.json` dari server.
+
+### 8b. Akun owner (sekali, lewat Terminal)
+
+```bash
+php artisan nayla:staff-create --role=owner --name="Nama Owner" --email=emailowner@gmail.com
+```
+
+Password diketik dua kali, tidak tampil di layar. Lalu owner login → menu **Keamanan** → aktifkan
+**2FA** (Google Authenticator di HP owner) → simpan kode cadangan di password manager.
+
+### 8c. Akun toko & stok (lewat web, oleh owner)
+
+1. Menu **Akun Toko** → buat Admin NS01 dan Teknisi NS01 (email mis. `itc@naylaservice.com`,
+   bisa dibuat gratis di cPanel → *Email Accounts*).
+2. Isi stok asli NS01 lewat **Stok Masuk** (stok tidak ikut dari laptop).
+3. NS02 & NS03 nanti: buat akun admin cabang dulu, isi stok, baru **Aktifkan** di menu Cabang.
+
+Data demo (pesanan dummy, konsultasi, akun laptop) hanya untuk **staging** — jangan ke production.
 
 ## 9. Cek setelah deploy
 
