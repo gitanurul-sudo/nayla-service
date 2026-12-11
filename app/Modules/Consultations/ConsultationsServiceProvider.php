@@ -16,13 +16,14 @@ use Illuminate\Support\ServiceProvider;
  *
  * - Rate limiter `consultations` untuk POST form publik (§9.3): default 5 per
  *   10 menit per IP. IP hanya kunci limiter, tidak disimpan di database.
- * - Pembersihan foto konsultasi yatim harian 03:15 WIB (setelah foto pesanan 03:00).
+ * - Pembersihan foto konsultasi yatim harian 03:30 WIB (setelah foto pesanan 03:00;
+ *   menit kelipatan 6 karena cron hosting tiap 6 menit).
  */
 class ConsultationsServiceProvider extends ServiceProvider
 {
     public const RATE_LIMITER = 'consultations';
 
-    public const PRUNE_PHOTOS_AT = '03:15';
+    public const PRUNE_PHOTOS_AT = '03:30';
 
     public function boot(): void
     {

@@ -130,15 +130,18 @@ Setiap kali `.env` diubah: jalankan `php artisan config:cache` lagi.
 
 ## 7. Pasang cron (satu baris)
 
-cPanel → *Cron Jobs* → *Once Per Minute* (`* * * * *`):
+cPanel → *Cron Jobs*. Nimbus Go hanya boleh **tiap 6 menit**, jadi isi: menit `*/6`, jam/hari/bulan/hari-minggu `*`.
 
 ```
-cd /home/nayla/nayla-service && php artisan schedule:run >> /dev/null 2>&1
+*/6 * * * * cd /home/nayla/nayla-service && /opt/alt/php85/usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Kalau `php` bukan versi 8.4+, pakai path lengkap dari hosting, mis. `/usr/local/bin/ea-php84`.
+- Path PHP harus versi 8.4+ (cek di Terminal: `ls /opt/alt/` atau tanya CS "path PHP 8.5 untuk cron").
+- Semua jadwal aplikasi sengaja di menit kelipatan 6 (00, 30), jadi tidak ada yang terlewat.
+  Kalau nanti pindah ke paket yang boleh per menit, cukup ganti `*/6` jadi `*`.
 
-Tugas otomatis harian (WIB): 02:00 backup + kirim ke R2, 03:00 & 03:15 bersih foto yatim, tutup kas.
+Tugas otomatis harian (WIB): 02:00 backup + kirim ke R2, 03:00 & 03:30 bersih foto yatim, 23:00 tandai kas
+belum ditutup.
 
 ## 8. Buat akun & data awal
 

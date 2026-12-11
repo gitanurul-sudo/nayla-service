@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
  * File di `consultations/` pada disk privat yang berumur > 24 jam dan tidak dirujuk
  * consultations.photo_path dihapus. Query tanpa scope cabang: pembersihan teknis seluruh disk,
  * tidak menampilkan data apa pun. Output/log hanya jumlah.
- * Dijadwalkan harian 03:15 WIB di ConsultationsServiceProvider.
+ * Dijadwalkan harian 03:30 WIB di ConsultationsServiceProvider.
  */
 class PruneOrphanConsultationPhotosCommand extends Command
 {
