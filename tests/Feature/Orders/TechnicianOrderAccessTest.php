@@ -120,6 +120,11 @@ class TechnicianOrderAccessTest extends TestCase
             ->assertSee('data-row-link="'.route('teknisi.pesanan.show', $done).'"', false)
             ->assertDontSee('data-row-link="'.route('teknisi.pesanan.show', $active).'"', false)
             ->assertSee('menunggu pelanggan ambil');
+
+        // CR-UJI-24: kartu dashboard menghitung HP yang sama dan menuju tab Siap diambil.
+        $this->get(route('teknisi.dashboard'))->assertOk()
+            ->assertSee('data-count="ready">1<', false)
+            ->assertSee(route('teknisi.antrean', ['tahap' => 'siap']), false);
     }
 
     public function test_technician_pages_filter_by_date(): void

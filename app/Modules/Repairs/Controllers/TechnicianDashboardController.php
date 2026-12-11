@@ -29,6 +29,8 @@ class TechnicianDashboardController extends Controller
         $user = $request->user();
         $period = OrderDateFilter::fromRequest($request, '7_hari', self::PRESETS);
         [$start, $end] = $period->utcRange();
+        // CR-UJI-24: HP selesai dikerjakan akun ini yang masih menunggu pelanggan (keadaan sekarang).
+        $ready = $workload->readyForPickup($user);
 
         return view('teknisi.dashboard', [
             'counts' => ['finished' => $board->finishedBetween($user, $start, $end)] + $stats->cards($user) + $workload->counts($user),
@@ -37,6 +39,7 @@ class TechnicianDashboardController extends Controller
             'presets' => self::PRESETS,
             'preview' => $workload->queue($user, TechnicianWorkload::DASHBOARD_PREVIEW),
             'awaitingCheck' => $board->awaitingCheckIds(),
+            'ready' => ['count' => $ready->count(), 'oldest' => $ready->first()?->created_at],
         ]);
     }
 }

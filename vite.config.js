@@ -26,6 +26,7 @@ export default defineConfig({
                 'resources/css/customer-konsultasi.css',
                 'resources/css/customer-konsultasi-sukses.css',
                 'resources/css/customer-status.css',
+                'resources/css/customer-status-hasil.css',
 
                 // Halaman admin Nayla Service
                 'resources/css/admin-dashboard.css',

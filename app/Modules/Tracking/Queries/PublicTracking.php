@@ -67,7 +67,7 @@ final class PublicTracking
             ->withoutGlobalScope(StaffBranchScope::class)
             ->whereKey($orderId)
             ->whereIn('branch_id', Branch::query()->active()->select('id'))
-            ->first(['id', 'branch_id', 'order_number', 'device_brand', 'device_model', 'service_status', 'cancellation_fee', 'created_at']);
+            ->first(['id', 'branch_id', 'customer_id', 'order_number', 'device_brand', 'device_model', 'service_status', 'cancellation_fee', 'created_at']);
 
         if ($order === null) {
             return null;
@@ -94,6 +94,8 @@ final class PublicTracking
         return [
             'orderNumber' => $order->order_number,
             'device' => trim($order->device_brand.' '.$order->device_model),
+            // CR-UJI-26: nama pelanggan (hanya setelah nota + 4 digit WA cocok); nomor HP tetap tidak ditampilkan.
+            'customerName' => $order->customer()->value('name'),
             'receivedAt' => $order->created_at,
             'branchName' => $branch?->name,
             'branchAddress' => $branch?->address,

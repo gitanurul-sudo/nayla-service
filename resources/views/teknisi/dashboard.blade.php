@@ -33,6 +33,12 @@
             <strong data-count="in_repair">{{ $counts['in_repair'] }}</strong>
             <span>dalam perbaikan</span>
         </a>
+        <a href="{{ route('teknisi.antrean', ['tahap' => 'siap']) }}" class="customer-stat-card is-link" data-ready-card>
+            <div class="stat-head"><span class="stat-label">SIAP DIAMBIL</span><span class="stat-glyph tone-warning"><i data-lucide="package-check"></i></span></div>
+            <strong data-count="ready">{{ $ready['count'] }}</strong>
+            @php($readyDays = $ready['oldest'] ? (int) $ready['oldest']->copy()->startOfDay()->diffInDays(now()->startOfDay()) : 0)
+            <span @class(['is-late' => $readyDays >= 3])>{{ $ready['count'] ? ($readyDays >= 1 ? "terlama {$readyDays} hari di toko" : 'menunggu pelanggan ambil') : 'tidak ada HP menunggu' }}</span>
+        </a>
         <a href="{{ route('teknisi.riwayat') }}" class="customer-stat-card is-link">
             <div class="stat-head"><span class="stat-label">SELESAI · {{ mb_strtoupper($period->phrase()) }}</span><span class="stat-glyph tone-success"><i data-lucide="circle-check"></i></span></div>
             <strong data-count="finished">{{ $counts['finished'] }}</strong>

@@ -1146,3 +1146,4 @@ details.tech-assign:not([open]) > summary { border-bottom: 0; }
     .repair-return-form { position: static; width: auto; margin-top: 8px; box-shadow: none; }
     .repair-check-actions .repair-done-btn { justify-self: stretch; }
 }
+.customer-stat-card .is-late { color: var(--danger); font-weight: 600; }

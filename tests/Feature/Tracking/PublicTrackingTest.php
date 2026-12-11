@@ -88,7 +88,8 @@ class PublicTrackingTest extends TestCase
             ->assertSee('iPhone 11')
             ->assertSee('Jl. Contoh No. 1, ITC BSD')
             ->assertDontSee('Dalam Pemeriksaan')
-            ->assertDontSee($order->customer->name)
+            // CR-UJI-26 (keputusan pemilik): nama pelanggan tampil setelah nota + 4 digit WA cocok; nomor HP tetap tidak.
+            ->assertSee('data-customer-name>'.e($order->customer->name).'<', false)
             ->assertDontSee($order->customer->phone)
             ->assertDontSee('739184')
             ->assertDontSee('Teknisi Rahasia')
@@ -110,12 +111,30 @@ class PublicTrackingTest extends TestCase
                 ->assertSessionHasErrors(['tracking' => PublicTrackingController::FAILED_MESSAGE]);
         }
 
-        $this->check($order->order_number, '12')->assertSessionHasErrors('wa4');
+        $this->check($order->order_number, '12')->assertRedirect(route('customer.home').'#cek-status')->assertSessionHasErrors('tracking');
         $this->get(route('customer.status.hasil'))->assertRedirect(route('customer.home').'#cek-status');
 
         // 4 digit WA tidak dikembalikan ke form / session.
         $this->check($order->order_number, $wrong);
         $this->assertArrayNotHasKey('wa4', (array) session()->getOldInput());
+    }
+
+    public function test_lookup_by_fetch_answers_json_without_reload(): void
+    {
+        // CR-UJI-26: salah nota/WA → 422 + pesan (tetap di bagian Cek Status); benar → alamat hasil.
+        $order = $this->order();
+        $wrong = $this->last4($order) === '0000' ? '1111' : '0000';
+        auth()->logout();
+
+        $this->postJson(route('customer.status.cek'), ['nomor_nota' => $order->order_number, 'wa4' => $wrong])
+            ->assertStatus(422)->assertExactJson(['message' => PublicTrackingController::FAILED_MESSAGE]);
+        $this->postJson(route('customer.status.cek'), ['nomor_nota' => $order->order_number, 'wa4' => '12'])
+            ->assertStatus(422)->assertJson(['message' => 'Isi tepat 4 angka terakhir nomor WhatsApp.']);
+        $this->postJson(route('customer.status.cek'), ['nomor_nota' => $order->order_number, 'wa4' => $this->last4($order)])
+            ->assertOk()->assertExactJson(['redirect' => route('customer.status.hasil')]);
+        $this->get(route('customer.status.hasil'))->assertOk()->assertSee($order->order_number);
+
+        $this->get(route('customer.home'))->assertSee('data-tracking-form', false)->assertSee('data-tracking-error', false);
     }
 
     public function test_number_is_case_and_space_insensitive_and_session_can_be_cleared(): void

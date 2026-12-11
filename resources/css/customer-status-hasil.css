@@ -1,0 +1,156 @@
+/* =====================================================
+   NAYLA SERVICE — HASIL CEK STATUS (CR-UJI-25)
+   Satu kolom rapi: ringkasan + tahapan, kartu biaya/bayar/lokasi, riwayat.
+===================================================== */
+
+.track-page {
+    --t-bg: #0e0f0e;
+    --t-card: #161616;
+    --t-card-2: #1d1d1d;
+    --t-gold: #e6b574;
+    --t-text: #f7f7f5;
+    --t-muted: #a1a1a7;
+    --t-border: #2a2a2a;
+    --t-ok: #65c993;
+    --t-warn: #f0b45a;
+    --t-bad: #ef7a6f;
+    --t-info: #8fb8ff;
+    padding: 48px 20px 72px;
+    color: var(--t-text);
+    font-family: "DM Sans", Arial, sans-serif;
+}
+
+.track-page *, .track-page *::before, .track-page *::after { box-sizing: border-box; }
+.track-page p, .track-page h1, .track-page dl, .track-page ol { margin: 0; }
+
+.track-wrap { width: min(100%, 780px); margin: 0 auto; display: grid; gap: 16px; }
+
+.track-label {
+    margin-bottom: 8px !important;
+    color: var(--t-gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+/* ---------- Ringkasan ---------- */
+.track-hero {
+    --tone: var(--t-info);
+    padding: 28px;
+    border: 1px solid var(--t-border);
+    border-top: 3px solid var(--tone);
+    border-radius: 18px;
+    background: var(--t-card);
+}
+.track-hero.tone-ok { --tone: var(--t-ok); }
+.track-hero.tone-warn { --tone: var(--t-warn); }
+.track-hero.tone-bad { --tone: var(--t-bad); }
+
+.track-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.track-number { font-family: "Manrope", sans-serif; font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.track-device { margin-top: 6px !important; color: var(--t-muted); font-size: 14px; }
+
+.track-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tone) 16%, transparent);
+    color: var(--tone);
+    font-size: 14px; font-weight: 700;
+    white-space: nowrap;
+}
+.track-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.track-message { margin-top: 22px !important; font-size: 18px; font-weight: 600; line-height: 1.5; }
+.track-note {
+    margin-top: 12px !important;
+    padding: 12px 14px;
+    border-left: 3px solid var(--t-gold);
+    border-radius: 0 10px 10px 0;
+    background: var(--t-card-2);
+    font-size: 15px; line-height: 1.55;
+}
+.track-note span { display: block; margin-bottom: 2px; color: var(--t-muted); font-size: 12px; font-weight: 600; }
+.track-updated { margin-top: 10px !important; color: var(--t-muted); font-size: 13px; }
+
+/* Tahapan */
+.track-steps {
+    list-style: none; padding: 0;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-top: 26px !important;
+}
+.track-steps li { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; }
+.track-steps li + li::before {
+    content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px;
+    background: var(--t-border); z-index: 0;
+}
+.track-steps li.is-done::before, .track-steps li.is-now::before { background: var(--t-gold); }
+.track-step-dot {
+    position: relative; z-index: 1;
+    width: 32px; height: 32px; display: grid; place-items: center;
+    border: 2px solid var(--t-border); border-radius: 50%;
+    background: var(--t-card); color: var(--t-muted);
+    font-size: 13px; font-weight: 700;
+}
+.track-step-dot svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.track-steps li.is-done .track-step-dot { border-color: var(--t-gold); background: var(--t-gold); color: #1a1408; }
+.track-steps li.is-now .track-step-dot { border-color: var(--t-gold); color: var(--t-gold); box-shadow: 0 0 0 5px color-mix(in srgb, var(--t-gold) 18%, transparent); }
+.track-step-label { color: var(--t-muted); font-size: 12.5px; line-height: 1.3; }
+.track-steps li.is-done .track-step-label { color: var(--t-text); }
+.track-steps li.is-now .track-step-label { color: var(--t-gold); font-weight: 700; }
+
+/* ---------- Kartu ---------- */
+.track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.track-card { padding: 22px; border: 1px solid var(--t-border); border-radius: 16px; background: var(--t-card); }
+.track-big { font-family: "Manrope", sans-serif; font-size: 24px; font-weight: 700; color: var(--t-text); }
+.track-strong { font-size: 16px; font-weight: 700; }
+.track-rows { display: grid; gap: 8px; margin-top: 14px !important; padding-top: 12px; border-top: 1px solid var(--t-border); }
+.track-rows div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.track-rows dt { color: var(--t-muted); }
+.track-rows dd { margin: 0; text-align: right; font-weight: 600; white-space: nowrap; }
+.track-rows .is-due dd { color: var(--t-warn); }
+.track-warn { color: var(--t-warn); }
+.track-hint { margin-top: 10px !important; color: var(--t-muted); font-size: 13px; line-height: 1.55; }
+.track-link { display: inline-block; margin-top: 10px; color: var(--t-gold); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.track-link:hover { text-decoration: underline; }
+
+/* Riwayat */
+.track-timeline { list-style: none; padding: 0; display: grid; }
+.track-timeline li { position: relative; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 12px 0 12px 22px; }
+.track-timeline li::before { content: ""; position: absolute; left: 4px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--t-border); }
+.track-timeline li::after { content: ""; position: absolute; left: 8px; top: 32px; bottom: -14px; width: 2px; background: var(--t-border); }
+.track-timeline li:last-child::after { display: none; }
+.track-timeline li.is-latest::before { background: var(--t-gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--t-gold) 20%, transparent); }
+.track-time { color: var(--t-muted); font-size: 13px; padding-top: 1px; }
+.track-timeline strong { font-size: 15px; }
+.track-timeline p { margin-top: 4px; color: var(--t-muted); font-size: 14px; line-height: 1.5; }
+
+/* Aksi */
+.track-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.track-actions .track-hint { margin: 0 !important; }
+.track-btn {
+    padding: 12px 22px;
+    border: 1px solid var(--t-gold); border-radius: 10px;
+    background: transparent; color: var(--t-gold);
+    font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.track-btn:hover { background: var(--t-gold); color: #1a1408; }
+
+@media (max-width: 640px) {
+    .track-page { padding: 24px 14px 48px; }
+    .track-hero { padding: 20px; }
+    .track-message { font-size: 16px; }
+    .track-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
+    .track-steps li:nth-child(4)::before { display: none; }
+    .track-timeline li { grid-template-columns: 1fr; gap: 2px; }
+    .track-actions { flex-direction: column; align-items: stretch; text-align: center; }
+}
+
+/* CR-UJI-26: identitas pesanan */
+.track-ident { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 8px 36px; margin-top: 16px !important; padding-top: 16px; border-top: 1px solid var(--t-border); }
+.track-ident dt { color: var(--t-muted); font-size: 12px; margin-bottom: 2px; }
+.track-ident dd { margin: 0; font-size: 15px; font-weight: 600; }
+@media (max-width: 640px) {
+    .track-ident { grid-template-columns: 1fr; gap: 10px; }
+}

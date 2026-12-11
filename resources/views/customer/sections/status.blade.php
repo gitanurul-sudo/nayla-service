@@ -13,7 +13,7 @@
     </section>
 
     {{-- Slice 4: nomor nota + 4 digit WA (keputusan 1a). Simulasi localStorage & tombol setuju/tolak dihapus (OD-33). --}}
-    <form class="search-card" method="POST" action="{{ route('customer.status.cek') }}" novalidate>
+    <form class="search-card" method="POST" action="{{ route('customer.status.cek') }}" novalidate data-tracking-form>
         @csrf
 
         <label for="orderInput">Nomor Nota</label>
@@ -57,12 +57,45 @@
             Nomor nota tertera di bukti penerimaan servis. Butuh bantuan? Hubungi toko lewat WhatsApp.
         </small>
 
-        @if ($errors->has('tracking') || $errors->has('nomor_nota') || $errors->has('wa4'))
-            <p class="search-error" role="alert">
-                {{ $errors->first('tracking') ?: ($errors->first('nomor_nota') ?: $errors->first('wa4')) }}
-            </p>
-        @endif
+        @php($trackingError = $errors->first('tracking') ?: ($errors->first('nomor_nota') ?: $errors->first('wa4')))
+        <p class="search-error" role="alert" data-tracking-error @if (! $trackingError) hidden @endif>{{ $trackingError }}</p>
     </form>
+
+    {{-- CR-UJI-26: kirim tanpa muat ulang; salah nota/WA langsung tampil di bawah form. --}}
+    <script @nonce>
+    (function () {
+        const form = document.querySelector('[data-tracking-form]');
+        if (!form || !window.fetch) return;
+        const error = form.querySelector('[data-tracking-error]');
+        const button = form.querySelector('button[type=submit]');
+        const wa4 = form.querySelector('[name=wa4]');
+        const show = (text) => { error.textContent = text; error.hidden = false; };
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            error.hidden = true;
+            button.disabled = true;
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.ok && data.redirect) { window.location.assign(data.redirect); return; }
+                if (response.status === 429) show('Terlalu banyak percobaan. Tunggu 1 menit, lalu coba lagi.');
+                else if (response.status === 419) { form.submit(); return; } // sesi kedaluwarsa → kirim biasa
+                else show(data.message || 'Gagal mengecek. Coba lagi.');
+                wa4.value = '';
+                wa4.focus();
+            } catch (e) {
+                show('Koneksi bermasalah. Coba lagi.');
+            } finally {
+                button.disabled = false;
+            }
+        });
+    })();
+    </script>
 
     </div>
 </section>

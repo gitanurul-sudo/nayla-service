@@ -5,8 +5,10 @@ namespace App\Modules\Tracking\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Tracking\Queries\PublicTracking;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -23,9 +25,9 @@ class PublicTrackingController extends Controller
 
     public const FAILED_MESSAGE = 'Nomor nota atau 4 digit terakhir nomor WhatsApp tidak cocok.';
 
-    public function lookup(Request $request, PublicTracking $tracking): RedirectResponse
+    public function lookup(Request $request, PublicTracking $tracking): RedirectResponse|JsonResponse
     {
-        $data = $request->validate([
+        $validator = Validator::make($request->all(), [
             'nomor_nota' => ['required', 'string', 'max:30'],
             'wa4' => ['required', 'digits:4'],
         ], [
@@ -34,17 +36,27 @@ class PublicTrackingController extends Controller
             'wa4.digits' => 'Isi tepat 4 angka terakhir nomor WhatsApp.',
         ]);
 
-        $orderId = $tracking->verify($data['nomor_nota'], $data['wa4']);
+        $orderId = $validator->fails() ? null : $tracking->verify($request->string('nomor_nota')->toString(), $request->string('wa4')->toString());
 
         if ($orderId === null) {
+            $message = $validator->fails() ? $validator->errors()->first() : self::FAILED_MESSAGE;
+
+            // CR-UJI-26: form dikirim lewat fetch → pesan salah tampil di tempat, tanpa muat ulang halaman.
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            // Tanpa JavaScript: kembali tepat ke bagian Cek Status (bukan ke atas halaman).
             return redirect()->to(route('customer.home').'#cek-status')
-                ->withErrors(['tracking' => self::FAILED_MESSAGE])
+                ->withErrors(['tracking' => $message])
                 ->withInput($request->only('nomor_nota'));
         }
 
         $request->session()->put(self::SESSION_KEY, $orderId);
 
-        return redirect()->route('customer.status.hasil');
+        return $request->expectsJson()
+            ? response()->json(['redirect' => route('customer.status.hasil')])
+            : redirect()->route('customer.status.hasil');
     }
 
     public function show(Request $request, PublicTracking $tracking): View|RedirectResponse|Response
