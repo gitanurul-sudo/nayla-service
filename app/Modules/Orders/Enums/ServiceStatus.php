@@ -71,6 +71,19 @@ enum ServiceStatus: string
         };
     }
 
+    /** Langkah berikutnya untuk admin di daftar pesanan (CR-UJI-15); null bila sudah selesai/batal. */
+    public function nextStep(): ?string
+    {
+        return match ($this) {
+            self::BaruDicatat => 'Mulai diagnosis',
+            self::DalamPemeriksaan => 'Selesaikan diagnosis',
+            self::MenungguPersetujuan => 'Hubungi pelanggan untuk persetujuan',
+            self::DalamPerbaikan => 'Selesaikan perbaikan',
+            self::SiapDiambil => 'Kabari pelanggan untuk ambil',
+            self::Selesai, self::Dibatalkan => null,
+        };
+    }
+
     /** Status terminal: nilai akses perangkat dikosongkan saat masuk (G1). */
     public function isTerminal(): bool
     {

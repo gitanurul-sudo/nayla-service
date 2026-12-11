@@ -5,10 +5,12 @@ namespace App\Modules\Orders\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Orders\Enums\PhotoStage;
 use App\Modules\Orders\Enums\Priority;
+use App\Modules\Orders\Enums\ServiceMode;
 use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\ServiceCategory;
 use App\Modules\Orders\Queries\ActiveServiceCategories;
+use App\Modules\Orders\Queries\OrderDateFilter;
 use App\Modules\Orders\Services\StatusTransitionService;
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
@@ -30,18 +32,23 @@ class OrderController extends Controller
         $keyword = mb_substr(trim((string) $request->query('q', '')), 0, 100);
         $status = ServiceStatus::tryFrom((string) $request->query('status', ''));
         $category = $categories->parseFilter($request->query('kategori'));
+        $period = OrderDateFilter::fromRequest($request);
+        // Urutan kerja (bawaan): yang dikerjakan dulu di atas. Filter Selesai/Batal → terbaru dulu.
+        $sort = $request->query('urut') === 'terbaru' || $status?->isTerminal() ? 'terbaru' : 'kerja';
+        $range = $period->utcRange();
 
         $orders = Order::query()
             ->with(['customer:id,name,phone', 'serviceCategory:id,name'])
             ->when($status, fn (Builder $query) => $query->where('service_status', $status))
+            ->when($range, fn (Builder $query) => $query->where('created_at', '>=', $range[0])->where('created_at', '<', $range[1]))
             ->inCategory($category)
             ->search($keyword)
-            ->latest('created_at')
-            ->latest('id')
+            ->when($sort === 'kerja', fn (Builder $query) => $this->workOrder($query), fn (Builder $query) => $query->latest('created_at')->latest('id'))
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         $counts = Order::query()
+            ->when($range, fn (Builder $query) => $query->where('created_at', '>=', $range[0])->where('created_at', '<', $range[1]))
             ->selectRaw('service_status, COUNT(*) AS total')
             ->groupBy('service_status')
             ->pluck('total', 'service_status')
@@ -56,7 +63,25 @@ class OrderController extends Controller
             'categories' => $categories->withInactive(),
             'counts' => $counts,
             'total' => $counts->sum(),
+            'period' => $period,
+            'sort' => $sort,
         ]);
+    }
+
+    /**
+     * Urutan kerja (CR-UJI-15): masih dikerjakan → siap diambil → selesai/batal;
+     * lalu prioritas Tinggi, pelanggan ditunggu di toko, dan yang paling lama masuk.
+     */
+    private function workOrder(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw('CASE WHEN service_status IN (?, ?) THEN 2 WHEN service_status = ? THEN 1 ELSE 0 END', [
+                ServiceStatus::Selesai->value, ServiceStatus::Dibatalkan->value, ServiceStatus::SiapDiambil->value,
+            ])
+            ->orderByRaw('CASE WHEN priority = ? THEN 0 ELSE 1 END', [Priority::Tinggi->value])
+            ->orderByRaw('CASE WHEN service_mode = ? THEN 0 ELSE 1 END', [ServiceMode::Ditunggu->value])
+            ->oldest('created_at')
+            ->oldest('id');
     }
 
     public function show(Order $order): View
