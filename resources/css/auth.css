@@ -243,6 +243,9 @@ a { text-decoration: none; color: inherit; }
     accent-color: var(--gold);
 }
 .muted-link { color: #778178; font-size: 11px; }
+.form-options:has(.remember-hint) { flex-direction: column; align-items: flex-start; gap: 4px; }
+.remember-me { font-size: 12px; }
+.remember-hint { margin: 0 0 0 22px; color: #778178; font-size: 11px; line-height: 1.4; }
 .agreement { align-items: flex-start; margin: 3px 0 10px; line-height: 1.45; }
 .auth-submit {
     display: flex;

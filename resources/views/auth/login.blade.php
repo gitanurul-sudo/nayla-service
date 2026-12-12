@@ -101,9 +101,10 @@
 
                     <div class="form-options">
                         <label class="remember-me">
-                            <input type="checkbox" id="rememberMe">
-                            <span>Ingat email saya</span>
+                            <input type="checkbox" id="rememberMe" name="remember" value="1" @checked(old('remember'))>
+                            <span>Ingat saya di perangkat ini (30 hari)</span>
                         </label>
+                        <p class="remember-hint">Untuk PC/HP toko yang terkunci. Akun Owner selalu login ulang.</p>
                     </div>
 
                     <button type="submit" class="auth-submit">

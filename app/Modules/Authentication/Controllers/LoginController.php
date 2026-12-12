@@ -37,7 +37,8 @@ class LoginController extends Controller
             return redirect()->route('two-factor.challenge');
         }
 
-        Auth::guard('web')->login($user);
+        // "Ingat saya" hanya untuk akun toko (admin/teknisi). Owner selalu login ulang + 2FA.
+        Auth::guard('web')->login($user, $request->boolean('remember') && ! $user->requiresTwoFactor());
 
         $intended = $request->session()->pull('url.intended');
 
@@ -46,7 +47,9 @@ class LoginController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        // Akun toko dipakai bersama di PC & HP toko: keluar di satu perangkat tidak membatalkan
+        // "ingat saya" di perangkat lain (logout() biasa mengganti remember_token semua perangkat).
+        Auth::guard('web')->logoutCurrentDevice();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

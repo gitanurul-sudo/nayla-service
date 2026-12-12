@@ -39,6 +39,9 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Ingat saya di perangkat ini" (admin & teknisi di PC/HP toko): 30 hari, dalam menit.
+            // Batal di semua perangkat bila Owner mereset password atau menonaktifkan akun.
+            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 60 * 24 * 30),
         ],
     ],
 

@@ -200,4 +200,87 @@ class LoginTest extends TestCase
         $this->assertSame(['POST logout'], $byUri('logout'));
         $this->assertSame(['GET|HEAD register'], $byUri('register'));
     }
+
+    private function rememberCookieName(): string
+    {
+        return auth()->guard('web')->getRecallerName();
+    }
+
+    public function test_store_account_can_stay_signed_in_on_this_device_for_30_days(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->post('/login', ['email' => $admin->email, 'password' => self::PASSWORD, 'remember' => '1'])
+            ->assertRedirect(route('admin.dashboard'));
+
+        $cookie = collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === $this->rememberCookieName());
+        $this->assertNotNull($cookie, 'Cookie "ingat saya" harus dibuat untuk akun toko.');
+        $days = ($cookie->getExpiresTime() - time()) / 86400;
+        $this->assertEqualsWithDelta(30, $days, 1);
+        $this->assertNotNull($admin->fresh()->remember_token);
+    }
+
+    public function test_without_ticking_remember_no_long_lived_cookie_is_set(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+
+        $response = $this->post('/login', ['email' => $teknisi->email, 'password' => self::PASSWORD]);
+
+        $this->assertNull(collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === $this->rememberCookieName()));
+    }
+
+    public function test_logging_out_one_device_keeps_remember_me_on_the_other_store_device(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->post('/login', ['email' => $admin->email, 'password' => self::PASSWORD, 'remember' => '1']);
+        $token = $admin->fresh()->remember_token;
+
+        $this->post(route('logout'))->assertRedirect('/');
+
+        $this->assertGuest();
+        $this->assertSame($token, $admin->fresh()->remember_token);
+    }
+
+    public function test_remembered_device_signs_in_again_after_the_session_ends(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $response = $this->post('/login', ['email' => $admin->email, 'password' => self::PASSWORD, 'remember' => '1']);
+        $cookie = collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === $this->rememberCookieName());
+
+        // Sesi habis (browser ditutup / 2 jam diam): cookie "ingat saya" memasukkan lagi tanpa password.
+        $this->flushSession();
+        $this->app['auth']->forgetGuards(); // seperti request baru dari browser tanpa sesi
+        $this->assertGuest();
+
+        $this->withUnencryptedCookie($cookie->getName(), $cookie->getValue())
+            ->get(route('admin.dashboard'))
+            ->assertOk();
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_owner_is_never_remembered_even_when_ticked(): void
+    {
+        $owner = User::factory()->owner()->create();
+
+        $response = $this->post('/login', ['email' => $owner->email, 'password' => self::PASSWORD, 'remember' => '1']);
+
+        $this->assertNull(collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === $this->rememberCookieName()));
+    }
+
+    public function test_owner_password_reset_cancels_remember_me_on_a_stolen_device(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $admin = User::factory()->admin()->create();
+        $response = $this->post('/login', ['email' => $admin->email, 'password' => self::PASSWORD, 'remember' => '1']);
+        $cookie = collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === $this->rememberCookieName());
+        $this->flushSession();
+        $this->app['auth']->forgetGuards(); // seperti request baru dari browser tanpa sesi
+
+        app(\App\Modules\Users\Services\StoreAccountService::class)->resetPassword($admin->fresh(), $owner);
+
+        $this->withUnencryptedCookie($cookie->getName(), $cookie->getValue())
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
 }

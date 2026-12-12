@@ -186,6 +186,16 @@ Password diketik dua kali, tidak tampil di layar. Lalu owner login → menu **Ke
 2. Isi stok asli NS01 lewat **Stok Masuk** (stok tidak ikut dari laptop).
 3. NS02 & NS03 nanti: buat akun admin cabang dulu, isi stok, baru **Aktifkan** di menu Cabang.
 
+### 8d. Perangkat toko
+
+- Saat login di PC/HP toko, centang **"Ingat saya di perangkat ini (30 hari)"**: tidak perlu login
+  ulang tiap hari. Owner tidak bisa diingat (selalu password + 2FA).
+- **Wajib:** PC kasir pakai password Windows + kunci layar otomatis 5 menit; HP toko pakai PIN/pola.
+  Simpan password di browser boleh asal perangkat terkunci.
+- Pasang ikon di layar HP: buka `/login` di Chrome → ⋮ → *Tambahkan ke layar utama*.
+- **Perangkat hilang/dicuri:** owner login dari HP sendiri → *Akun Toko* → **Reset password** akun
+  admin & teknisi cabang itu. Semua perangkat (termasuk yang "diingat") langsung keluar.
+
 Data demo (pesanan dummy, konsultasi, akun laptop) hanya untuk **staging** — jangan ke production.
 
 ## 9. Cek setelah deploy
