@@ -169,6 +169,12 @@ php artisan nayla:master-import storage/app/master-data-<tanggal>.json
 - Kategori bawaan diganti isi file. NS01 tidak diubah; NS02 & NS03 masuk **nonaktif**.
 - File yang diedit/rusak ditolak (sha256).
 - Setelah selesai, hapus file `.json` dari server.
+- Ikut terbawa: kunci penghubung tiap sparepart ke baris Excel supplier, jadi menu
+  **Sparepart → Harga Supplier** langsung bisa dipakai di server.
+
+**Update harga berikutnya (Excel baru dari supplier):** Owner/Admin buka Sparepart → Harga Supplier,
+unggah Excel apa adanya, cek pratinjau (naik / turun / barang baru), lalu Simpan. Perubahan satu-dua
+barang cukup diubah langsung dari baris katalog.
 
 ### 8b. Akun owner (sekali, lewat Terminal)
 

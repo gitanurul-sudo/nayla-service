@@ -10,6 +10,7 @@ use App\Modules\Inventory\Controllers\CatalogMasterController;
 use App\Modules\Inventory\Controllers\SparePartController;
 use App\Modules\Inventory\Controllers\StockMovementController;
 use App\Modules\Inventory\Controllers\StockTransferController;
+use App\Modules\Inventory\Controllers\SupplierPriceListController;
 use App\Modules\Purchases\Controllers\PurchaseController;
 use App\Modules\Purchases\Controllers\StockImportController;
 use App\Modules\Purchases\Controllers\SupplierController;
@@ -35,6 +36,17 @@ Route::get('/sparepart/import/{token}', [StockImportController::class, 'preview'
     ->whereUuid('token')->name('sparepart.import.preview');
 Route::post('/sparepart/import/{token}', [StockImportController::class, 'store'])
     ->whereUuid('token')->name('sparepart.import.store');
+// CR-UJI-31 — update harga dari Excel daftar harga supplier: unggah → pratinjau → simpan.
+Route::get('/sparepart/harga-supplier', [SupplierPriceListController::class, 'create'])
+    ->name('sparepart.harga-supplier');
+Route::post('/sparepart/harga-supplier', [SupplierPriceListController::class, 'upload'])
+    ->middleware('throttle:stock-import')->name('sparepart.harga-supplier.upload');
+Route::get('/sparepart/harga-supplier/{token}', [SupplierPriceListController::class, 'preview'])
+    ->whereUuid('token')->name('sparepart.harga-supplier.preview');
+Route::post('/sparepart/harga-supplier/{token}', [SupplierPriceListController::class, 'store'])
+    ->whereUuid('token')->name('sparepart.harga-supplier.store');
+Route::post('/sparepart/harga-supplier/{token}/arti-angka', [SupplierPriceListController::class, 'choose'])
+    ->whereUuid('token')->name('sparepart.harga-supplier.choose');
 Route::get('/sparepart/{sparePart}', [SparePartController::class, 'show'])
     ->whereNumber('sparePart')->name('sparepart.show');
 Route::get('/sparepart/{sparePart}/edit', [SparePartController::class, 'edit'])

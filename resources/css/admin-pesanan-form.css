@@ -837,3 +837,70 @@
 .category-table tbody th em { color: var(--muted); }
 .category-table tfoot th,
 .category-table tfoot td { border-top: 1px solid var(--border-strong); border-bottom: 0; color: var(--text); font-weight: 700; }
+
+/* Harga Supplier (CR-UJI-31) */
+.price-list-rules { margin: 6px 0 0; padding-left: 18px; color: var(--text-2); font-size: 13px; line-height: 1.7; }
+.price-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.price-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--surface-3); border-radius: 12px; background: var(--surface); }
+.price-steps li > span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--accent-soft, var(--surface-3)); color: var(--accent, var(--text)); font-size: 12px; font-weight: 800; }
+.price-steps li.is-done > span { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+.price-steps strong { display: block; font-size: 13px; color: var(--text); }
+.price-steps small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.price-list-summary { margin-bottom: 14px; }
+.price-list-summary > div { padding: 10px 14px; }
+.price-list-summary dd { font-size: 18px; }
+.price-list-section { margin-bottom: 14px; padding: 12px 0 8px; }
+.price-list-section > summary { margin: 0 16px; cursor: pointer; list-style-position: inside; }
+.price-list-section > summary h3 { display: inline; margin: 0; font-size: 16px; }
+.price-list-section > .price-list-hint, .price-list-section > .price-list-missing { margin: 8px 16px 10px; }
+.price-list-hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.price-list-scroll { max-height: 440px; overflow: auto; margin: 0 16px 8px; border: 1px solid var(--surface-3); border-radius: 10px; }
+.price-list-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+.price-list-price, .price-list-change { display: block; font-size: 13px; white-space: nowrap; }
+.price-list-change.is-up strong { color: var(--danger); }
+.price-list-change.is-down strong { color: var(--success); }
+.price-list-table td { padding-top: 8px; padding-bottom: 8px; }
+.price-list-table td:first-child { overflow-wrap: anywhere; }
+.price-list-table select, .price-unclear-quick select {
+    min-width: 190px;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--sidebar);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+.price-list-warning { border-color: color-mix(in srgb, var(--warning, #d97706) 55%, transparent); background: color-mix(in srgb, var(--warning, #d97706) 6%, var(--surface)); }
+.price-list-warning > summary h3 { color: var(--warning, #d97706); }
+.price-unclear-help { margin: 8px 16px 12px; }
+.price-unclear-help p { margin: 0 0 4px; }
+.price-unclear-help ol { margin: 0 0 6px; padding-left: 20px; }
+.price-unclear-help li { margin: 2px 0; }
+.price-unclear-tabs, .price-unclear-pages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 16px 10px; align-items: center; }
+.price-unclear-pages { margin: 10px 12px 2px; font-size: 12px; color: var(--muted); }
+.price-unclear-tab { padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.price-unclear-tab span { margin-left: 4px; color: var(--muted); font-weight: 500; }
+.price-unclear-tab.is-open { border-color: var(--accent, #f5b942); color: var(--accent, #f5b942); }
+.price-unclear-empty { margin: 0 16px 6px; }
+.price-unclear-sheet { margin: 0 16px 10px; padding: 10px 0 8px; border: 1px solid var(--surface-3); border-radius: 10px; background: var(--surface); }
+.price-unclear-sheet > summary { padding: 10px 12px; cursor: pointer; font-size: 14px; }
+.price-unclear-sheet > summary span { margin-left: 6px; color: var(--muted); font-size: 12px; }
+.price-unclear-sheet .price-list-scroll { margin: 0 10px 10px; max-height: 420px; }
+.price-unclear-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 12px 10px; font-size: 12px; color: var(--muted); }
+.price-unclear-quick label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.price-unclear-quick select { min-width: 170px; }
+.price-unclear-raw span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.price-unclear-raw span.is-unclear { color: var(--warning, #d97706); }
+.price-unclear-raw b { color: var(--text); }
+.price-unclear-table input { width: 104px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--sidebar); color: var(--text); font: inherit; font-size: 13px; text-align: right; }
+.price-unclear-table input:focus { outline: 2px solid var(--accent, #f5b942); outline-offset: 0; }
+.price-unclear-table td.num, .price-unclear-table th.num { width: 1%; white-space: nowrap; }
+.price-list-actions { display: flex; justify-content: flex-end; padding: 10px 16px 4px; }
+.price-save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--success) 40%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--success) 8%, var(--surface)); box-shadow: 0 -6px 18px rgb(0 0 0 / 18%); }
+.price-save-bar p { margin: 0; color: var(--text-2); font-size: 13px; }
+.price-list-choice { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.price-list-choice + .price-list-choice { border-top: 1px dashed var(--border, rgba(0, 0, 0, .12)); }
+.price-list-choice input { margin-top: 3px; accent-color: var(--gold, #b8862b); }
+.price-list-missing { padding-left: 18px; columns: 2; column-gap: 32px; font-size: 13px; line-height: 1.7; }
+@media (max-width: 900px) { .price-list-missing { columns: 1; } .price-save-bar { flex-direction: column; align-items: stretch; } }

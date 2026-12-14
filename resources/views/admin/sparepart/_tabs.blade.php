@@ -7,6 +7,7 @@
     ['Transfer Stok', 'transfer-stok', 'arrow-left-right', ['transfer-stok*']],
     ['Kategori & Model HP', 'master-sparepart', 'tags', ['master-sparepart*']],
     ['Import Excel', 'sparepart.import', 'file-spreadsheet', ['sparepart.import*']],
+    ['Harga Supplier', 'sparepart.harga-supplier', 'badge-percent', ['sparepart.harga-supplier*']],
 ])
 <nav class="sub-tabs" aria-label="Menu sparepart">
     @foreach ($tabs as [$label, $route, $icon, $patterns])

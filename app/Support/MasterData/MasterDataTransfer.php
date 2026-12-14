@@ -30,7 +30,7 @@ final class MasterDataTransfer
         'spare_part_categories' => ['id', 'name', 'warranty_days', 'is_active', 'created_at', 'updated_at'],
         'device_models' => ['id', 'brand', 'name', 'is_active', 'created_at', 'updated_at'],
         'spare_parts' => [
-            'id', 'spare_part_category_id', 'name', 'variant', 'sku', 'min_stock',
+            'id', 'spare_part_category_id', 'name', 'variant', 'sku', 'price_list_key', 'min_stock',
             'cost_price', 'shop_price', 'install_price', 'install_price_min', 'prices_updated_at',
             'is_active', 'created_at', 'updated_at',
         ],
