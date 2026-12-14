@@ -30,6 +30,8 @@
 
 @section('content')
 
+    @include('owner._tabs', ['group' => 'stok'])
+
     <header class="owner-head">
         <div>
             <p>Lihat stok tiap toko tanpa perlu tanya karyawan. Perkiraan habis dihitung dari pemakaian {{ OwnerStock::USAGE_DAYS }} hari terakhir.</p>

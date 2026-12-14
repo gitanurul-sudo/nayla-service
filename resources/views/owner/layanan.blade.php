@@ -13,10 +13,12 @@
     $tz = 'Asia/Jakarta';
 @endphp
 
-@section('title', 'Laporan Service')
-@section('heading', 'Laporan Service')
+@section('title', 'Laporan · Pesanan Servis')
+@section('heading', 'Laporan')
 
 @section('content')
+
+    @include('owner._tabs', ['group' => 'laporan'])
 
     <header class="owner-head">
         <div>

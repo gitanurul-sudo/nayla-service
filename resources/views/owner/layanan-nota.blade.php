@@ -9,13 +9,13 @@
 @endphp
 
 @section('title', $order->order_number)
-@section('heading', 'Laporan Service')
+@section('heading', 'Laporan')
 
 @section('content')
 
     <header class="owner-head">
         <div>
-            <a href="{{ route('owner.layanan', ['cabang' => $branch->code]) }}" class="owner-back"><i data-lucide="arrow-left"></i> Laporan Service · {{ $branch->code }}</a>
+            <a href="{{ route('owner.layanan', ['cabang' => $branch->code]) }}" class="owner-back"><i data-lucide="arrow-left"></i> Pesanan Servis · {{ $branch->code }}</a>
             <h2>{{ $order->order_number }}</h2>
             <p>{{ $branch->name }} · masuk {{ $order->created_at->timezone($tz)->format('d/m/Y H:i') }} · status <strong data-order-status>{{ $order->service_status->label() }}</strong></p>
         </div>

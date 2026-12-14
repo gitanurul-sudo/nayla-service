@@ -1890,3 +1890,89 @@ a.owner-kpi.is-link strong { margin-top: auto; }
 .stock-legend li { display: flex; align-items: center; gap: 6px; }
 .stock-legend b { color: var(--text); font-weight: 600; }
 .stock-table th.num, .stock-table td.num { width: 90px; }
+
+/* ===== Stok Masuk & Bagi ke Toko (CR-UJI-32) ===== */
+.split-page { max-width: 1320px; }
+.split-head { margin-bottom: 18px; align-items: flex-end; }
+
+.split-steps { display: flex; gap: 6px; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.split-steps li { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.split-steps li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3); font-size: 12px; }
+.split-steps li.is-current { background: var(--accent-soft); color: var(--text); }
+.split-steps li.is-current span { background: var(--accent); color: var(--on-accent); }
+
+/* Langkah 1: nota di atas, lalu pilih barang (kiri) + barang datang (kanan) */
+.stockin .split-nota { margin-bottom: 16px; }
+.stockin .split-grid .customers-card + .customers-card { margin-top: 0; }
+.split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); gap: 16px; align-items: start; }
+.split-pick .stockin-filter { padding: 0 0 14px; grid-template-columns: 76px 1fr; }
+.split-pick .stockin-picker { max-height: 560px; }
+.split-pick .stockin-picker:empty { display: none; }
+
+.split-cart { position: sticky; top: 16px; display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+.split-cart .stockin-list { margin-top: 0; overflow-y: auto; min-height: 0; flex: 1 1 auto; padding-right: 2px; }
+.split-cart .stockin-empty { margin-top: 0; padding: 28px 16px; line-height: 1.6; }
+.split-cart .stockin-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "name name remove" "qty cost sub";
+    gap: 10px 12px; padding: 12px; background: var(--surface-2);
+}
+.split-cart .stockin-name { grid-area: name; min-width: 0; }
+.split-cart .stockin-qty { grid-area: qty; }
+.split-cart .stockin-cost { grid-area: cost; min-width: 0; }
+.split-cart .stockin-subtotal { grid-area: sub; min-width: 92px; font-size: 13.5px; }
+.split-cart .stockin-remove { grid-area: remove; align-self: start; margin: -4px -4px 0 0; }
+.split-cart .qty-btn { width: 32px; height: 34px; }
+.split-cart .stockin-qty input { width: 46px; }
+.split-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; }
+.split-meta .cell-sub { font-size: 12px; color: var(--muted); }
+.split-cart-foot { flex: none; margin-top: 4px; }
+.split-cart-foot .stockin-total { margin-top: 12px; }
+.split-next { width: 100%; justify-content: center; margin-top: 12px; }
+.split-next svg, .split-actions svg { width: 16px; height: 16px; }
+
+/* Langkah 2: tabel barang × toko */
+.split-hint { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+.split-hint b { color: var(--text); }
+.split-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.split-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.split-table th, .split-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.split-table thead th { background: var(--surface-2); color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.split-table tbody th { font-weight: 400; min-width: 220px; }
+.split-table tbody th strong { display: block; margin-bottom: 4px; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.split-table .num { width: 84px; text-align: center; font-variant-numeric: tabular-nums; }
+.split-table .split-col-store { width: 150px; text-align: center; }
+.split-code { display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 6px; background: var(--surface-3); color: var(--text); font-size: 11px; letter-spacing: 0; }
+.split-came { font-size: 15px; font-weight: 700; color: var(--text); }
+.split-store .stockin-qty { background: var(--surface); }
+.split-store .qty-btn { width: 32px; height: 32px; font-size: 16px; }
+.split-store output { min-width: 34px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.split-store.has-qty output { color: var(--accent); }
+.split-store.has-qty .stockin-qty { border-color: var(--accent); }
+.split-store small { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+.split-store .qty-btn:disabled { opacity: .3; cursor: not-allowed; background: var(--surface-3); color: var(--text); }
+.split-left { display: inline-block; min-width: 46px; padding: 5px 10px; border-radius: 999px; background: var(--warning-soft); color: var(--warning); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.split-left.is-done { background: var(--success-soft); color: var(--success); }
+.split-item { transition: background .15s; }
+.split-item.is-missing { background: var(--danger-soft); }
+.split-item.is-missing .split-left { background: var(--danger); color: #fff; }
+.split-table tfoot th, .split-table tfoot td { border-bottom: 0; background: var(--surface-2); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.split-table tfoot .is-done { color: var(--success); }
+
+.split-foot { display: flex; align-items: flex-end; gap: 16px; margin-top: 18px; }
+.split-note { flex: 1; margin: 0; }
+.split-note textarea { width: 100%; resize: vertical; }
+.split-actions { display: flex; gap: 10px; flex: none; }
+.split-actions .customer-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (max-width: 1100px) {
+    .split-grid { grid-template-columns: 1fr; }
+    .split-cart { position: static; max-height: none; }
+}
+@media (max-width: 700px) {
+    .split-foot { flex-direction: column; align-items: stretch; }
+    .split-actions { justify-content: space-between; }
+}
+
+.split-toast { position: fixed; top: 16px; left: 50%; z-index: 50; transform: translateX(-50%); max-width: min(680px, calc(100vw - 32px)); padding: 12px 18px; border: 1px solid var(--danger); border-radius: 12px; background: color-mix(in srgb, var(--danger) 16%, var(--surface)); color: var(--text); font-weight: 600; box-shadow: 0 10px 30px rgb(0 0 0 / 25%); }
+.split-toast[hidden] { display: none; }

@@ -18,10 +18,12 @@
     $totalCompleted = $stores->sum(fn ($s) => $s['figures']['completed']);
 @endphp
 
-@section('title', 'Laporan Harian')
-@section('heading', 'Laporan Harian')
+@section('title', 'Laporan · Keuangan Harian')
+@section('heading', 'Laporan')
 
 @section('content')
+
+    @include('owner._tabs', ['group' => 'laporan'])
 
     <header class="owner-head daily-head">
         <div>

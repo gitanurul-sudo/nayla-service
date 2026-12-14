@@ -45,17 +45,12 @@
                     <i data-lucide="layout-grid" class="nav-icon"></i>
                     <span>Ringkasan Cabang</span>
                 </a>
-                @php($onService = request()->routeIs('owner.layanan*'))
-                <a href="{{ route('owner.layanan') }}" @class(['nav-item', 'active' => $onService]) @if ($onService) aria-current="page" @endif>
+                @php($onReports = request()->routeIs('owner.layanan*', 'owner.laporan-harian'))
+                <a href="{{ route('owner.layanan') }}" @class(['nav-item', 'active' => $onReports]) @if ($onReports) aria-current="page" @endif>
                     <i data-lucide="clipboard-list" class="nav-icon"></i>
-                    <span>Laporan Service</span>
+                    <span>Laporan</span>
                 </a>
-                @php($onDaily = request()->routeIs('owner.laporan-harian'))
-                <a href="{{ route('owner.laporan-harian') }}" @class(['nav-item', 'active' => $onDaily]) @if ($onDaily) aria-current="page" @endif>
-                    <i data-lucide="calendar-check" class="nav-icon"></i>
-                    <span>Laporan Harian</span>
-                </a>
-                @php($onStock = request()->routeIs('owner.stok*'))
+                @php($onStock = request()->routeIs('owner.stok*', 'owner.bagi-stok*'))
                 <a href="{{ route('owner.stok') }}" @class(['nav-item', 'active' => $onStock]) @if ($onStock) aria-current="page" @endif>
                     <i data-lucide="package" class="nav-icon"></i>
                     <span>Stok Sparepart</span>

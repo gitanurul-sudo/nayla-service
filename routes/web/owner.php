@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Authentication\Controllers\TwoFactorSettingsController;
+use App\Modules\Purchases\Controllers\OwnerStockInController;
 use App\Modules\Reports\Controllers\OwnerController;
 use App\Modules\Reports\Controllers\OwnerDailyReportController;
 use App\Modules\Reports\Controllers\OwnerNotificationController;
@@ -46,6 +47,9 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/stok', [OwnerStockController::class, 'index'])->name('stok');
     Route::get('/stok/daftar-belanja', [OwnerStockController::class, 'export'])->name('stok.ekspor');
     Route::get('/stok/{part}', [OwnerStockController::class, 'show'])->whereNumber('part')->name('stok.part');
+    // CR-UJI-32: barang datang dicatat sekali lalu dibagi ke toko dengan + / −.
+    Route::get('/bagi-stok', [OwnerStockInController::class, 'create'])->name('bagi-stok');
+    Route::post('/bagi-stok', [OwnerStockInController::class, 'store'])->name('bagi-stok.store');
     // Slice 13A: masuk ke kelola stok toko aktif pertama (pilih toko lain di sidebar).
     Route::get('/kelola-stok', [OwnerStockController::class, 'manage'])->name('kelola-stok');
 
