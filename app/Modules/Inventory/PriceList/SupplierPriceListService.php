@@ -39,6 +39,11 @@ final class SupplierPriceListService
                 }
             }
 
+            // Barang dobel: ingat sheet yang dipakai + harga tiap sheet, untuk dibandingkan dengan file berikutnya.
+            foreach ($plan['memories'] as $partId => $memory) {
+                SparePart::query()->whereKey($partId)->update(['price_list_doubles' => json_encode($memory)]);
+            }
+
             foreach ($plan['new'] as $row) {
                 $decision = $decisions[$row['key']] ?? $row['default'];
 

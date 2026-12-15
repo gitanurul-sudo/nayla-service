@@ -88,6 +88,14 @@ class SupplierPriceListTest extends TestCase
         return $m[1];
     }
 
+    /** Baris "Harga berubah" yang tampil (baris pilihan sheet lain ada di halaman tapi hidden). */
+    private function visibleChange(TestResponse $response, int $partId): bool
+    {
+        preg_match_all('#<tr data-price-changed-row="'.$partId.'"[^>]*>#', (string) $response->getContent(), $m);
+
+        return collect($m[0])->contains(fn (string $tag) => ! preg_match('#\shidden\b#', $tag));
+    }
+
     public function test_numbers_and_install_prices_follow_the_owner_rules(): void
     {
         $this->assertSame(110000, SupplierPriceListReader::number('110'));
@@ -365,12 +373,23 @@ class SupplierPriceListTest extends TestCase
         $this->get($preview)->assertOk()
             ->assertSee('data-price-doubles="3"', false)->assertSee('data-price-doubles-pick="1"', false)
             ->assertSee('data-price-new>0<', false)->assertDontSee('data-price-twins=', false)
-            ->assertSee('name="twin['.$elevenId.']" value="'.$macKey('BATT IPHONE 11').'"  required', false);
+            ->assertSee('name="twin['.$elevenId.']" value="'.$macKey('BATT IPHONE 11').'" data-sheet="BATRE MAC+"  required', false);
 
         // Belum dipilih: harga BATT IPHONE 11 tidak diubah, yang lain tetap disimpan.
         $this->post(route('admin.sparepart.harga-supplier.choose', ['token' => $token]))->assertRedirect();
-        $this->get($preview)->assertDontSee('data-price-changed-row="'.$eleven->id.'"', false)
-            ->assertSee('data-price-changed-row="'.$six->id.'"', false)->assertSee('data-price-changed-row="'.$eight->id.'"', false);
+        $page = $this->get($preview)->assertSee('data-price-changed-count>2<', false);
+        $this->assertFalse($this->visibleChange($page, $eleven->id));
+        $this->assertTrue($this->visibleChange($page, $six->id));
+        $this->assertTrue($this->visibleChange($page, $eight->id));
+        // Baris kedua pilihan BATT IPHONE 11 sudah disiapkan (hidden) untuk ditukar di layar tanpa reload.
+        $page->assertSee('data-double-alt="'.$elevenId.'" data-option="'.$macKey('BATT IPHONE 11').'"', false)
+            ->assertSee('data-double-alt="'.$elevenId.'" data-option="'.$this->key('BATRE IPHONE', 'BATT IPHONE 11 · MAC+').'"', false);
+
+        // Ganti pilihan di pratinjau (radio → hitung ulang): daftar Harga berubah ikut pilihan.
+        $this->post(route('admin.sparepart.harga-supplier.choose', ['token' => $token]), ['twin' => [$elevenId => $this->key('BATRE IPHONE', 'BATT IPHONE 11 · MAC+')]])->assertRedirect();
+        $page = $this->get($preview)->assertSee('data-price-doubles-pick="1"', false)->assertSee('data-price-changed-count>3<', false)
+            ->assertSee('value="'.$this->key('BATRE IPHONE', 'BATT IPHONE 11 · MAC+').'" data-sheet="BATRE IPHONE" checked', false);
+        $this->assertTrue($this->visibleChange($page, $eleven->id));
 
         $this->post(route('admin.sparepart.harga-supplier.store', ['token' => $token]), ['twin' => [$elevenId => $this->key('BATRE IPHONE', 'BATT IPHONE 11 · MAC+')]])
             ->assertRedirect()->assertSessionHas('status', 'Harga supplier disimpan: 3 harga berubah, 0 dihubungkan ke barang lama, 0 barang baru.');
@@ -380,6 +399,59 @@ class SupplierPriceListTest extends TestCase
         $this->assertSame([80000, 95000, 170000], $prices($eight));
         $this->assertSame([120000, 135000, 280000], $prices($eleven), 'pilihan pengguna');
         $this->assertSame(3, SparePart::query()->count());
+    }
+
+    public function test_reupload_keeps_the_pick_and_compares_with_the_previous_file(): void
+    {
+        $iphoneKey = fn (string $name) => $this->key('BATRE IPHONE', $name.' · MAC+');
+        $macKey = fn (string $name) => $this->key('BATRE MAC+', $name.' · MAC+');
+        $pro = $this->part('Baterai', 'BATT IPHONE 11 PRO', 'MAC+', ['cost_price' => 150000, 'shop_price' => 160000, 'install_price' => 300000], $macKey('BATT IPHONE 11 PRO'));
+        $max = $this->part('Baterai', 'BATT IPHONE 11 PRO MAX', 'MAC+', ['cost_price' => 170000, 'shop_price' => 180000, 'install_price' => 320000], $macKey('BATT IPHONE 11 PRO MAX'));
+        $file = fn (array $mac, array $iphone) => $this->xlsx([
+            'BATRE MAC+' => [
+                ['BATT MAC+', 'HARGA', 'HARGA 1', 'HARGA 2', 'USER'],
+                ['BATT IPHONE 11 PRO ORI 100% MAC+', ...$mac[0]],
+                ['BATT IPHONE 11 PRO MAX ORI 100% MAC+', ...$mac[1]],
+            ],
+            'BATRE IPHONE' => [
+                [null, null, 'GROSIR', 'TOKO ITC', 'USER'],
+                ['BATT IPHONE 11 PRO ORI 100% MAC+', 'MAC+', ...$iphone[0]],
+                ['BATT IPHONE 11 PRO MAX ORI 100% MAC+', 'MAC+', ...$iphone[1]],
+            ],
+        ]);
+        $mac12 = [[157000, 175, null, 300], [179500, 200, null, 350]];
+        $iphone12 = [[175, 185, 350], [200, 200, 400]];
+        $save = function (UploadedFile $upload, array $picks = []) {
+            $token = $this->tokenFrom($this->upload($upload));
+            $this->post(route('admin.sparepart.harga-supplier.store', ['token' => $token]), ['twin' => $picks])->assertRedirect();
+
+            return $token;
+        };
+        $prices = fn (SparePart $part) => array_slice(array_values($part->refresh()->only(SparePart::PRICE_FIELDS)), 0, 3);
+        $ids = [sha1('batt iphone 11 pro · mac+') => $iphoneKey('BATT IPHONE 11 PRO'), sha1('batt iphone 11 pro max · mac+') => $iphoneKey('BATT IPHONE 11 PRO MAX')];
+
+        // File 12 Des: dua sheet beda dengan katalog → pengguna memilih BATRE IPHONE.
+        $save($file($mac12, $iphone12), $ids);
+        $this->assertSame([175000, 185000, 350000], $prices($pro));
+        $this->assertSame([200000, 200000, 400000], $prices($max));
+        $this->assertSame($iphoneKey('BATT IPHONE 11 PRO'), $pro->price_list_doubles['pick']);
+
+        // File yang sama di-upload lagi (mis. dari akun Owner): tidak ada yang berubah, pilihan tetap.
+        $token = $this->tokenFrom($this->upload($file($mac12, $iphone12)));
+        $this->get(route('admin.sparepart.harga-supplier.preview', ['token' => $token]))->assertOk()
+            ->assertSee('data-price-doubles-pick="0"', false)
+            ->assertSee('value="'.$iphoneKey('BATT IPHONE 11 PRO').'" data-sheet="BATRE IPHONE" checked', false)
+            ->assertSee('data-price-changed-count>0<', false);
+        $this->post(route('admin.sparepart.harga-supplier.store', ['token' => $token]))->assertRedirect()
+            ->assertSessionHas('status', 'Harga supplier disimpan: 0 harga berubah, 0 dihubungkan ke barang lama, 0 barang baru.');
+        $this->assertSame([175000, 185000, 350000], $prices($pro));
+
+        // File berikutnya: papa hanya mengubah BATRE MAC+ untuk 11 PRO → sheet itu yang dipakai;
+        // 11 PRO MAX tidak berubah di sheet mana pun → tetap BATRE IPHONE.
+        $save($file([[160000, 180, null, 330], $mac12[1]], $iphone12));
+        $this->assertSame([160000, 180000, 330000], $prices($pro), 'sheet yang berubah dari file lalu dipakai');
+        $this->assertSame([200000, 200000, 400000], $prices($max), 'tidak ada yang berubah: sheet terakhir dipakai');
+        $this->assertSame($macKey('BATT IPHONE 11 PRO'), $pro->price_list_doubles['pick']);
     }
 
     public function test_shop_price_is_only_shown_to_the_branch_that_sells_parts(): void

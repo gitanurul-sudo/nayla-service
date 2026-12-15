@@ -172,7 +172,16 @@
         @if ($plan['doubles'] !== [])
             <details @class(['customers-card', 'price-list-section', 'price-list-warning' => $needPick > 0]) open data-price-doubles="{{ count($plan['doubles']) }}" data-price-doubles-pick="{{ $needPick }}">
                 <summary><h3>Barang dobel di Excel ({{ count($plan['doubles']) }}){{ $needPick > 0 ? ' · '.$needPick.' perlu dipilih' : '' }}</h3></summary>
-                <p class="price-list-hint">Barang ini ada di beberapa sheet dengan harga beda, padahal di katalog cuma satu. Yang dipakai otomatis: harga dari sheet yang <strong>berubah</strong> dibanding katalog (berarti baru diperbarui, naik atau turun). Kalau dua-duanya berubah, pilih sendiri. Pilihan bisa diganti.</p>
+                <p class="price-list-hint">Barang ini ada di beberapa sheet dengan harga beda, padahal di katalog cuma satu. Yang dipakai otomatis: sheet yang harganya <strong>berubah</strong> dibanding file sebelumnya (berarti baru diperbarui papa). Kalau tidak ada yang berubah, tetap pakai sheet yang dipakai terakhir. Kalau dua-duanya berubah, pilih sendiri. Pilihan bisa diganti.</p>
+                @php($doubleSheets = collect($plan['doubles'])->flatMap(fn ($d) => array_column($d['options'], 'sheet'))->unique()->sort()->values())
+                @if ($doubleSheets->count() > 1)
+                    <div class="price-list-bulk" data-price-bulk>
+                        <span>Pakai satu sheet untuk semua:</span>
+                        @foreach ($doubleSheets as $sheet)
+                            <button type="button" class="customer-btn ghost" data-pick-sheet="{{ $sheet }}">{{ $sheet }}</button>
+                        @endforeach
+                    </div>
+                @endif
                 <div class="price-list-scroll">
                     <table class="history-table import-table price-list-table">
                         <thead>
@@ -201,9 +210,9 @@
                                     <td>
                                         @foreach ($double['options'] as $option)
                                             <label class="price-list-choice">
-                                                <input type="radio" name="twin[{{ $double['id'] }}]" value="{{ $option['key'] }}" @checked($double['chosen'] === $option['key']) @required($double['auto'] === null)>
+                                                <input type="radio" name="twin[{{ $double['id'] }}]" value="{{ $option['key'] }}" data-sheet="{{ $option['sheet'] }}" @checked($double['chosen'] === $option['key']) @required($double['auto'] === null)>
                                                 <span>
-                                                    <strong>{{ $option['sheet'] }}</strong> baris {{ $option['line'] }}{{ $option['changed'] && $double['current'] !== null ? ' · berubah' : '' }}
+                                                    <strong>{{ $option['sheet'] }}</strong> baris {{ $option['line'] }}{{ $option['changed'] && $double['current'] !== null ? ($option['since'] === 'file' ? ' · berubah dari file lalu' : ' · beda dengan katalog') : '' }}{{ ($double['remembered'] ?? null) === $option['key'] ? ' · dipakai terakhir' : '' }}
                                                     @forelse (array_intersect_key($option['prices'], $fields) as $field => $value)
                                                         <span class="price-list-price">{{ $fields[$field] }} {{ $money($value) }}</span>
                                                     @empty
@@ -282,13 +291,16 @@
             </details>
         @endif
 
-        <details class="customers-card price-list-section" open>
-            <summary><h3>Harga berubah ({{ count($plan['changed']) }})</h3></summary>
-            @if ($plan['changed'] === [])
-                <p class="price-list-hint">Tidak ada harga yang berubah.</p>
-            @else
-                <p class="price-list-hint">Merah = naik, hijau = turun. Angka salah? Betulkan Excel lalu unggah ulang, atau ubah di katalog setelah disimpan.</p>
-                <div class="price-list-scroll">
+        @php($singleChanges = array_values(array_filter($plan['changed'], fn ($c) => empty($c['double']))))
+        @php($linkedDoubles = array_values(array_filter($plan['doubles'], fn ($d) => $d['linked'])))
+        @php($hasRows = $singleChanges !== [] || collect($linkedDoubles)->contains(fn ($d) => array_filter($d['alternatives']) !== []))
+        <details class="customers-card price-list-section" open data-price-changed-section
+                 data-same-base="{{ $plan['same'] - collect($linkedDoubles)->filter(fn ($d) => $d['chosen'] === null || ($d['alternatives'][$d['chosen']] ?? null) === null)->count() }}">
+            <summary><h3>Harga berubah (<span data-price-changed-count>{{ count($plan['changed']) }}</span>)</h3></summary>
+            <p class="price-list-hint" data-price-changed-empty @if ($plan['changed'] !== []) hidden @endif>Tidak ada harga yang berubah.</p>
+            @if ($hasRows)
+                <p class="price-list-hint" data-price-changed-note @if ($plan['changed'] === []) hidden @endif>Merah = naik, hijau = turun. Angka salah? Betulkan Excel lalu unggah ulang, atau ubah di katalog setelah disimpan.</p>
+                <div class="price-list-scroll" data-price-changed-table @if ($plan['changed'] === []) hidden @endif>
                     <table class="history-table import-table price-list-table">
                         <thead>
                             <tr>
@@ -297,17 +309,13 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($plan['changed'] as $change)
-                                <tr data-price-changed-row="{{ $change['part_id'] }}">
-                                    <td><strong>{{ $change['part_name'] }}</strong><span class="cell-sub">{{ $change['sheet'] }} baris {{ $change['line'] }}</span></td>
-                                    <td>
-                                        @foreach (array_intersect_key($change['after'], $fields) as $field => $value)
-                                            <span @class(['price-list-change', 'is-up' => $value !== null && $change['before'][$field] !== null && $value > $change['before'][$field], 'is-down' => $value !== null && $change['before'][$field] !== null && $value < $change['before'][$field]])>
-                                                {{ $fields[$field] }}: {{ $money($change['before'][$field]) }} → <strong>{{ $money($value) }}</strong>
-                                            </span>
-                                        @endforeach
-                                    </td>
-                                </tr>
+                            @foreach ($singleChanges as $change)
+                                @include('admin.sparepart._harga-supplier-change-row', ['change' => $change])
+                            @endforeach
+                            @foreach ($linkedDoubles as $double)
+                                @foreach (array_filter($double['alternatives']) as $optionKey => $change)
+                                    @include('admin.sparepart._harga-supplier-change-row', ['change' => $change, 'doubleId' => $double['id'], 'optionKey' => $optionKey, 'hidden' => $double['chosen'] !== $optionKey])
+                                @endforeach
                             @endforeach
                         </tbody>
                     </table>
@@ -316,7 +324,7 @@
         </details>
 
         <div class="price-save-bar">
-            <p>{{ count($plan['changed']) }} harga berubah · {{ count($plan['new']) }} barang baru diproses sesuai pilihan. Belum ada yang tersimpan sebelum tombol ini diklik.</p>
+            <p><span data-price-changed-count>{{ count($plan['changed']) }}</span> harga berubah · {{ count($plan['new']) }} barang baru diproses sesuai pilihan. Belum ada yang tersimpan sebelum tombol ini diklik.</p>
             <button type="submit" class="customer-btn primary" data-confirm="Simpan harga sekarang? Harga katalog berubah untuk semua cabang."><i data-lucide="check"></i><span>Simpan harga</span></button>
         </div>
     </form>
@@ -376,5 +384,43 @@
             </ul>
         </details>
     @endif
+
+    @push('scripts')
+        <script @nonce>
+            (() => {
+                // Ganti sheet barang dobel → baris "Harga berubah" dan semua angka ikut, tanpa reload.
+                const section = document.querySelector('[data-price-changed-section]');
+                const refresh = () => {
+                    const rows = document.querySelectorAll('[data-double-alt]');
+                    rows.forEach((row) => {
+                        const radio = document.querySelector(`[data-price-double-row="${row.dataset.doubleAlt}"] input[type=radio]:checked`);
+                        row.hidden = !radio || radio.value !== row.dataset.option;
+                    });
+                    const visible = [...section.querySelectorAll('tr[data-price-changed-row]')].filter((row) => !row.hidden);
+                    const count = (direction) => visible.filter((row) => direction.includes(row.dataset.direction)).length;
+                    const doubles = new Set([...rows].map((row) => row.dataset.doubleAlt));
+                    const sameDoubles = [...doubles].filter((id) => !visible.some((row) => row.dataset.doubleAlt === id)).length;
+                    document.querySelectorAll('[data-price-changed-count]').forEach((el) => { el.textContent = visible.length; });
+                    const set = (selector, value) => { const el = document.querySelector(selector); if (el) el.textContent = value; };
+                    set('[data-price-up]', count(['up']));
+                    set('[data-price-down]', count(['down']));
+                    set('[data-price-other]', count(['other', 'filled']));
+                    set('[data-price-same]', Number(section.dataset.sameBase) + sameDoubles);
+                    section.querySelector('[data-price-changed-empty]').hidden = visible.length > 0;
+                    section.querySelectorAll('[data-price-changed-note], [data-price-changed-table]').forEach((el) => { el.hidden = visible.length === 0; });
+                };
+                document.querySelectorAll('[data-price-double-row] input[type=radio]').forEach((radio) => radio.addEventListener('change', refresh));
+                document.querySelector('[data-price-bulk]')?.addEventListener('click', (e) => {
+                    const button = e.target.closest('[data-pick-sheet]');
+                    if (!button) return;
+                    document.querySelectorAll('[data-price-double-row]').forEach((row) => {
+                        const radio = [...row.querySelectorAll('input[type=radio][data-sheet]')].find((r) => r.dataset.sheet === button.dataset.pickSheet);
+                        if (radio) radio.checked = true;
+                    });
+                    refresh();
+                });
+            })();
+        </script>
+    @endpush
 
 @endsection

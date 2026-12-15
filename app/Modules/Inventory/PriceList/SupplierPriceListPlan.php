@@ -16,8 +16,10 @@ use Illuminate\Support\Collection;
  *   baris baru (hanya dilaporkan);
  * - doubles: barang yang sama di beberapa sheet (BATRE IPHONE & BATRE MAC+) dengan harga beda.
  *   Nama katalog unik, jadi semua baris memakai harga SATU baris (aturan Owner 14 Des 2026):
- *   pilihan pengguna; kalau belum memilih, baris yang harganya berubah dari katalog (= yang baru
- *   diperbarui, naik atau turun). Lebih dari satu baris berubah dengan harga beda = harus dipilih,
+ *   pilihan pengguna; kalau belum memilih, baris yang harganya berubah (= yang baru diperbarui).
+ *   "Berubah" dibanding file sebelumnya (ingatan price_list_doubles, 15 Des 2026) supaya upload
+ *   ulang tidak membalik pilihan; barang tanpa ingatan dibanding katalog. Tidak ada yang berubah =
+ *   sheet yang dipakai terakhir. Lebih dari satu baris berubah dengan harga beda = harus dipilih,
  *   sebelum dipilih harga barang itu tidak diubah;
  * - twins: baris yang tidak dipakai karena namanya sudah dipakai barang lain (lihat splitTwins).
  */
@@ -32,14 +34,14 @@ final class SupplierPriceListPlan
     /**
      * @param  list<array{key: string, sheet: string, line: int, category: string, name: string, variant: ?string, prices: array<string, int>}>  $rows
      * @param  array<string, string>  $picks  id barang dobel → kunci baris yang harganya dipakai
-     * @return array{changed: list<array<string, mixed>>, same: int, new: list<array<string, mixed>>, doubles: list<array<string, mixed>>, twins: list<array<string, mixed>>, missing: list<array{id: int, name: string}>}
+     * @return array{changed: list<array<string, mixed>>, same: int, new: list<array<string, mixed>>, doubles: list<array<string, mixed>>, twins: list<array<string, mixed>>, missing: list<array{id: int, name: string}>, memories: array<int, array<string, mixed>>}
      */
     public function build(array $rows, array $picks = []): array
     {
         $fileKeys = array_flip(array_column($rows, 'key'));
-        $columns = ['id', 'spare_part_category_id', 'name', 'price_list_key', 'is_active', ...SparePart::PRICE_FIELDS];
+        $columns = ['id', 'spare_part_category_id', 'name', 'price_list_key', 'price_list_doubles', 'is_active', ...SparePart::PRICE_FIELDS];
         $linked = SparePart::query()->whereNotNull('price_list_key')->get($columns)->keyBy('price_list_key');
-        [$rows, $doubles] = $this->resolveDoubles($rows, $picks, $linked);
+        [$rows, $doubles, $memories] = $this->resolveDoubles($rows, $picks, $linked);
 
         $changed = $new = [];
         $same = 0;
@@ -51,20 +53,13 @@ final class SupplierPriceListPlan
                 continue;
             }
 
-            $after = self::target($part, $row['prices']);
-            if ($after === []) {
+            $change = self::change($part, $row);
+            if ($change === null) {
                 $same++;
 
                 continue;
             }
-            $changed[] = [
-                'key' => $row['key'], 'sheet' => $row['sheet'], 'line' => $row['line'],
-                'part_id' => $part->id, 'part_name' => $part->name, 'prices' => $row['prices'],
-                'before' => array_intersect_key($part->only(SparePart::PRICE_FIELDS), $after),
-                'current' => $part->only(SparePart::PRICE_FIELDS),
-                'after' => $after,
-                'direction' => self::direction($part, $after),
-            ];
+            $changed[] = $change + ['double' => ! empty($row['double'])];
         }
 
         $missing = $linked->reject(fn (SparePart $part) => isset($fileKeys[$part->price_list_key]) || ! $part->is_active)
@@ -75,7 +70,7 @@ final class SupplierPriceListPlan
         $suggested = array_flip(array_filter(array_map(fn (array $row) => $row['suggestion']['id'] ?? null, $new)));
         $missing = array_values(array_filter($missing, fn (array $part) => ! isset($suggested[$part['id']])));
 
-        return ['changed' => $changed, 'same' => $same, 'new' => $new, 'doubles' => $doubles, 'twins' => $twins, 'missing' => $missing];
+        return ['changed' => $changed, 'same' => $same, 'new' => $new, 'doubles' => $doubles, 'twins' => $twins, 'missing' => $missing, 'memories' => $memories];
     }
 
     /**
@@ -85,7 +80,7 @@ final class SupplierPriceListPlan
      * @param  list<array<string, mixed>>  $rows
      * @param  array<string, string>  $picks
      * @param  Collection<string, SparePart>  $linked
-     * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>}
+     * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>, 2: array<int, array<string, mixed>>}  2 = ingatan baru per barang (disimpan saat harga disimpan)
      */
     private function resolveDoubles(array $rows, array $picks, $linked): array
     {
@@ -95,47 +90,68 @@ final class SupplierPriceListPlan
         }
         $groups = array_filter($groups, fn (array $indexes) => count($indexes) > 1);
         if ($groups === []) {
-            return [$rows, []];
+            return [$rows, [], []];
         }
 
-        $byName = SparePart::query()->whereIn('name', array_keys($groups))->get(['id', 'name', 'price_list_key', ...SparePart::PRICE_FIELDS])
+        $byName = SparePart::query()->whereIn('name', array_keys($groups))->get(['id', 'name', 'price_list_key', 'price_list_doubles', ...SparePart::PRICE_FIELDS])
             ->keyBy(fn (SparePart $part) => mb_strtolower($part->name));
 
-        $doubles = [];
+        $doubles = $memories = [];
         foreach ($groups as $name => $indexes) {
-            $part = null;
+            $part = $linkedRow = null;
             foreach ($indexes as $i) {
-                $part ??= $linked->get($rows[$i]['key']);
+                if ($part === null && ($part = $linked->get($rows[$i]['key'])) !== null) {
+                    $linkedRow = $rows[$i];
+                }
             }
             $part ??= $byName->get($name);
+            // Ingatan dari penyimpanan terakhir: harga tiap sheet di file sebelumnya + sheet yang dipakai.
+            $memory = $part?->price_list_doubles;
+            $seen = is_array($memory['seen'] ?? null) ? $memory['seen'] : [];
 
             $options = [];
             foreach ($indexes as $i) {
-                $prices = $rows[$i]['prices'];
-                ksort($prices);
-                $options[$rows[$i]['key']] = [
-                    'key' => $rows[$i]['key'], 'sheet' => $rows[$i]['sheet'], 'line' => $rows[$i]['line'], 'prices' => $rows[$i]['prices'],
-                    'changed' => $part === null || self::target($part, $rows[$i]['prices']) !== [], 'sig' => serialize($prices),
+                $key = $rows[$i]['key'];
+                $sig = self::signature($rows[$i]['prices']);
+                $options[$key] = [
+                    'key' => $key, 'sheet' => $rows[$i]['sheet'], 'line' => $rows[$i]['line'], 'prices' => $rows[$i]['prices'],
+                    // Ada ingatan: berubah = beda dengan file sebelumnya. Belum ada: beda dengan katalog.
+                    'changed' => isset($seen[$key])
+                        ? self::signature((array) $seen[$key]) !== $sig
+                        : $part === null || self::target($part, $rows[$i]['prices']) !== [],
+                    'since' => isset($seen[$key]) ? 'file' : 'catalog',
+                    'sig' => $sig,
                 ];
             }
 
             $first = array_key_first($options);
+            $id = sha1($name);
             if (count(array_unique(array_column($options, 'sig'))) === 1) {
                 $chosen = $first; // harga sama di semua sheet: tidak perlu ditanya
             } else {
+                $remembered = is_string($memory['pick'] ?? null) && isset($options[$memory['pick']]) ? $memory['pick'] : null;
                 $changed = array_filter($options, fn (array $option) => $option['changed']);
                 $auto = match (true) {
-                    $changed === [] => $part?->price_list_key !== null && isset($options[$part->price_list_key]) ? $part->price_list_key : $first,
+                    $changed === [] => $remembered ?? ($part?->price_list_key !== null && isset($options[$part->price_list_key]) ? $part->price_list_key : $first),
                     count(array_unique(array_column($changed, 'sig'))) === 1 => array_key_first($changed),
                     default => null,
                 };
-                $id = sha1($name);
                 $pick = $picks[$id] ?? null;
                 $chosen = $pick !== null && isset($options[$pick]) ? $pick : $auto;
                 $doubles[] = [
-                    'id' => $id, 'name' => $part->name ?? SparePart::composeName($rows[$indexes[0]]['name'], $rows[$indexes[0]]['variant']),
+                    'id' => $id, 'part_id' => $part?->id, 'name' => $part->name ?? SparePart::composeName($rows[$indexes[0]]['name'], $rows[$indexes[0]]['variant']),
                     'current' => $part?->only(SparePart::PRICE_FIELDS), 'options' => array_values($options), 'auto' => $auto, 'chosen' => $chosen,
+                    'remembered' => $remembered, 'linked' => $linkedRow !== null,
+                    // Perubahan harga kalau sheet ini dipilih (null = sama dengan katalog): pratinjau
+                    // menukar baris "Harga berubah" langsung di layar saat pilihan diganti.
+                    'alternatives' => $linkedRow === null ? [] : array_map(
+                        fn (array $option) => self::change($part, ['key' => $linkedRow['key'], 'sheet' => $option['sheet'], 'line' => $option['line'], 'prices' => $option['prices']]),
+                        $options,
+                    ),
                 ];
+            }
+            if ($part !== null && $chosen !== null) {
+                $memories[$part->id] = ['pick' => $chosen, 'seen' => array_map(fn (array $option) => $option['prices'], $options)];
             }
 
             foreach ($indexes as $i) {
@@ -145,7 +161,7 @@ final class SupplierPriceListPlan
             }
         }
 
-        return [$rows, $doubles];
+        return [$rows, $doubles, $memories];
     }
 
     /**
@@ -198,6 +214,37 @@ final class SupplierPriceListPlan
         }
 
         return array_filter($prices, fn (?int $value, string $field) => $part->getAttribute($field) !== $value, ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
+     * Baris "Harga berubah" untuk satu barang terhubung, atau null bila harganya sama dengan katalog.
+     *
+     * @param  array{key: string, sheet: string, line: int, prices: array<string, ?int>}  $row
+     * @return array<string, mixed>|null
+     */
+    private static function change(SparePart $part, array $row): ?array
+    {
+        $after = self::target($part, $row['prices']);
+        if ($after === []) {
+            return null;
+        }
+
+        return [
+            'key' => $row['key'], 'sheet' => $row['sheet'], 'line' => $row['line'],
+            'part_id' => $part->id, 'part_name' => $part->name, 'prices' => $row['prices'],
+            'before' => array_intersect_key($part->only(SparePart::PRICE_FIELDS), $after),
+            'current' => $part->only(SparePart::PRICE_FIELDS),
+            'after' => $after,
+            'direction' => self::direction($part, $after),
+        ];
+    }
+
+    /** Sidik harga satu baris: urutan kolom tidak berpengaruh. */
+    private static function signature(array $prices): string
+    {
+        ksort($prices);
+
+        return serialize(array_map(fn ($value) => $value === null ? null : (int) $value, $prices));
     }
 
     /** @param array<string, ?int> $after */

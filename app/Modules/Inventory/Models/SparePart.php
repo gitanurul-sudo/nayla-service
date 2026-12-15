@@ -33,6 +33,7 @@ class SparePart extends Model
         return [
             'is_active' => 'boolean',
             'min_stock' => 'integer',
+            'price_list_doubles' => 'array',
             'cost_price' => 'integer',
             'shop_price' => 'integer',
             'install_price' => 'integer',
