@@ -30,20 +30,32 @@ final class DashboardStats
         ServiceStatus::SiapDiambil,
     ];
 
-    /** @return array{received: int, completed: int, snapshot: array<string, int>} */
+    /** @return array{received: int, completed: int, cancelled: int, snapshot: array<string, int>} */
     public function statusCards(ReportPeriod $period): array
     {
         return [
             'received' => Order::query()->where('created_at', '>=', $period->start())->where('created_at', '<', $period->end())->count(),
             'completed' => $this->completed($period),
+            'cancelled' => $this->cancelled($period),
             'snapshot' => $this->snapshot($period),
         ];
     }
 
     public function completed(ReportPeriod $period): int
     {
+        return $this->reached(ServiceStatus::Selesai, $period);
+    }
+
+    /** Pesanan yang dibatalkan dalam periode (kejadian, sama seperti Selesai). */
+    public function cancelled(ReportPeriod $period): int
+    {
+        return $this->reached(ServiceStatus::Dibatalkan, $period);
+    }
+
+    private function reached(ServiceStatus $status, ReportPeriod $period): int
+    {
         return OrderStatusHistory::query()
-            ->where('to_status', ServiceStatus::Selesai)
+            ->where('to_status', $status)
             ->where('created_at', '>=', $period->start())
             ->where('created_at', '<', $period->end())
             ->whereHas('order')

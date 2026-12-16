@@ -29,7 +29,7 @@ final class OwnerOverview
     }
 
     /**
-     * @return array{rows: list<array{branch: Branch, received: int, completed: int, active: int, ready: int, cash: int, revenue: int, cost: int, profit: int, cost_unknown: int, stock_value: int, low_stock: int}>, total: array<string, int>}
+     * @return array{rows: list<array{branch: Branch, received: int, completed: int, cancelled: int, active: int, ready: int, cash: int, revenue: int, cost: int, profit: int, cost_unknown: int, stock_value: int, low_stock: int}>, total: array<string, int>}
      */
     public function summary(ReportPeriod $period): array
     {
@@ -43,6 +43,7 @@ final class OwnerOverview
                 'branch' => $branch,
                 'received' => (int) $cards['received'],
                 'completed' => (int) $cards['completed'],
+                'cancelled' => (int) $cards['cancelled'],
                 'active' => (int) array_sum(array_diff_key($snapshot, ['siap_diambil' => 0])),
                 'ready' => (int) ($snapshot['siap_diambil'] ?? 0),
                 'inspecting' => (int) ($snapshot['dalam_pemeriksaan'] ?? 0),
@@ -60,7 +61,7 @@ final class OwnerOverview
         }))->values()->all();
 
         $total = [];
-        foreach (['received', 'completed', 'active', 'ready', 'inspecting', 'awaiting', 'repairing', 'cash', 'revenue', 'cost', 'profit', 'cost_unknown', 'stock_value', 'low_stock', 'stuck'] as $key) {
+        foreach (['received', 'completed', 'cancelled', 'active', 'ready', 'inspecting', 'awaiting', 'repairing', 'cash', 'revenue', 'cost', 'profit', 'cost_unknown', 'stock_value', 'low_stock', 'stuck'] as $key) {
             $total[$key] = (int) array_sum(array_column($rows, $key));
         }
 

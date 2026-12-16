@@ -1854,10 +1854,10 @@
 }
 
 /* Alur pesanan gabungan: 4 kartu sama lebar, sedikit lebih pendek dari KPI uang */
-.owner-kpis.owner-flow { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+.owner-kpis.owner-flow { grid-template-columns: repeat(5, 1fr); margin-bottom: 8px; }
 .owner-kpis.owner-flow .owner-kpi { min-height: 112px; }
 .owner-kpis.owner-money { grid-template-columns: 1.4fr repeat(2, 1fr); margin-bottom: 14px; }
-@media (max-width: 1100px) { .owner-kpis.owner-flow { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1100px) { .owner-kpis.owner-flow { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 640px) { .owner-kpis.owner-flow, .owner-kpis.owner-money { grid-template-columns: 1fr; } }
 
 /* Stok owner v2: kartu bisa diklik, kolom toko jelas, sel rata */

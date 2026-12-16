@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Owner;
 
+use App\Modules\Orders\Enums\ServiceStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Users\Models\User;
 use App\Support\Audit\AuditLog;
@@ -52,6 +53,11 @@ class OwnerAreaTest extends TestCase
 
     public function test_owner_logs_in_to_overview_of_all_branches(): void
     {
+        $this->actingAs($this->itcAdmin);
+        $cancelled = Order::query()->where('order_number', 'NS01-2612-0002')->first();
+        $cancelled->statusHistories()->create(['from_status' => ServiceStatus::BaruDicatat, 'to_status' => ServiceStatus::Dibatalkan, 'changed_by' => $this->itcAdmin->id]);
+        auth()->logout();
+
         // Slice 11A: Owner lolos password -> wajib kode 2FA dulu.
         $this->post(route('login.attempt'), ['email' => $this->owner->email, 'password' => 'password'])
             ->assertRedirect(route('two-factor.challenge'));
@@ -62,7 +68,8 @@ class OwnerAreaTest extends TestCase
             ->assertSee('data-branch-row="NS01"', false)->assertSee('data-branch-row="NS02"', false)
             ->assertSee('data-branch-row="NS03"', false)->assertSee('NONAKTIF')
             ->assertSee('<strong data-flow="received">3</strong>', false)
-            ->assertSeeInOrder(['data-flow="received"', 'data-flow="in_progress"', 'data-flow="ready"', 'data-flow="completed"'], false)
+            ->assertSeeInOrder(['data-flow="received"', 'data-flow="in_progress"', 'data-flow="ready"', 'data-flow="completed"', 'data-flow="cancelled"'], false)
+            ->assertSee('<strong data-flow="cancelled">1</strong>', false)
             ->assertDontSee('route-admin', false);
 
         $csv = $this->get(route('owner.ekspor', ['periode' => 'hari_ini']))->assertOk()->streamedContent();

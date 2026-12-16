@@ -46,7 +46,7 @@
         </article>
     </section>
 
-    {{-- Alur pesanan gabungan, urutan sama dengan dashboard Admin: masuk → diproses → siap diambil → selesai. --}}
+    {{-- Alur pesanan gabungan, urutan sama dengan dashboard Admin: masuk → diproses → siap diambil → selesai, plus dibatalkan. --}}
     <div class="section-caption">
         <span>ALUR PESANAN · SEMUA TOKO</span>
         <span class="section-caption-meta">{{ $period->label() }}</span>
@@ -71,6 +71,11 @@
             <span class="owner-kpi-label"><i data-lucide="circle-check"></i> SELESAI</span>
             <strong data-flow="completed">{{ $total['completed'] }}</strong>
             <small>lunas &amp; diserahkan</small>
+        </article>
+        <article class="owner-kpi">
+            <span class="owner-kpi-label"><i data-lucide="circle-x"></i> DIBATALKAN</span>
+            <strong data-flow="cancelled">{{ $total['cancelled'] }}</strong>
+            <small>batal dalam periode ini</small>
         </article>
     </section>
 
