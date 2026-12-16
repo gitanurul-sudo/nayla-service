@@ -3,6 +3,8 @@
 namespace Tests\Feature\Security;
 
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Orders\Models\Order;
+use App\Modules\Users\Models\User;
 use App\Support\Backup\BackupManager;
 use App\Support\Backup\OffsiteBackup;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +44,12 @@ class BackupTest extends TestCase
     public function test_backup_is_encrypted_and_restores_database_and_files(): void
     {
         $customer = Customer::factory()->create(['name' => 'Pelanggan Rahasia Backup']);
+        // Kolom generated (order_assignments.active_order_id) tidak boleh ikut di-INSERT saat restore.
+        $order = Order::factory()->create();
+        $order->assignments()->create([
+            'technician_id' => User::factory()->teknisi()->create()->id,
+            'assigned_by' => User::factory()->create()->id, 'started_at' => now(),
+        ]);
         File::ensureDirectoryExists(dirname($this->privateFile));
         File::put($this->privateFile, 'isi-foto-asli');
 
@@ -66,6 +74,7 @@ class BackupTest extends TestCase
             ->assertSuccessful();
 
         $this->assertSame('Pelanggan Rahasia Backup', DB::table('customers')->where('id', $customer->id)->value('name'));
+        $this->assertSame($order->id, (int) DB::table('order_assignments')->where('order_id', $order->id)->value('active_order_id'));
         $this->assertSame('isi-foto-asli', File::get($restoreFiles.'/backup-test/'.basename($this->privateFile)));
     }
 

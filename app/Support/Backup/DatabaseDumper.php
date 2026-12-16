@@ -46,12 +46,15 @@ final class DatabaseDumper
                 fwrite($out, str_replace(["\r\n", "\n"], ' ', $ddl).";\n");
 
                 $counts[$table] = 0;
+                // Kolom generated dihitung ulang database; mengisinya ditolak MariaDB/MySQL saat restore.
+                $generated = array_flip($this->generatedColumns($db, $table));
                 // Tanpa buffer: baris dibaca bertahap, tabel besar tidak dimuat sekaligus ke memori.
                 $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
                 $statement = $pdo->query("SELECT * FROM {$quoted}", PDO::FETCH_ASSOC);
                 $buffer = [];
                 $columns = null;
                 foreach ($statement as $row) {
+                    $row = array_diff_key($row, $generated);
                     $columns ??= '('.implode(',', array_map(fn ($c) => '`'.str_replace('`', '``', $c).'`', array_keys($row))).')';
                     $buffer[] = '('.implode(',', array_map(fn ($v) => $v === null ? 'NULL' : $pdo->quote((string) $v), $row)).')';
                     $counts[$table]++;
@@ -112,6 +115,20 @@ final class DatabaseDumper
         return array_map(
             fn ($row) => (string) array_values((array) $row)[0],
             $db->select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")
+        );
+    }
+
+    /** @return list<string> */
+    private function generatedColumns(Connection $db, string $table): array
+    {
+        // MySQL: "VIRTUAL/STORED GENERATED"; MariaDB: juga "PERSISTENT GENERATED". DEFAULT_GENERATED bukan kolom generated.
+        return array_map(
+            fn ($row) => (string) $row->name,
+            $db->select(
+                "SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND EXTRA REGEXP 'VIRTUAL|STORED|PERSISTENT'",
+                [$table]
+            )
         );
     }
 
