@@ -48,6 +48,11 @@ class SecurityHeaders
             $response->headers->set('Content-Security-Policy', $this->policy($nonce));
         }
 
+        // Staging (web demo) jangan masuk Google, supaya pelanggan tidak nyasar ke sana.
+        if (app()->environment('staging')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         // HSTS hanya lewat HTTPS di production (aman untuk development lokal http).
         if ($request->isSecure() && app()->isProduction()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
