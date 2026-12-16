@@ -112,11 +112,16 @@
                             Pilih Toko
                         </label>
                         <div class="input-wrapper">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 9l1.5-5h15L21 9"/>
+                                <path d="M4 9v11h16V9"/>
+                                <path d="M9 20v-6h6v6"/>
+                            </svg>
                             <select id="cabang" name="cabang" required>
                                 <option value="" disabled @selected(old('cabang') === null)>Pilih toko terdekat</option>
                                 @foreach ($consultationBranches as $branch)
                                     <option value="{{ $branch->code }}" @selected(old('cabang') === $branch->code)>
-                                        {{ $branch->name }}{{ $branch->address ? ' — '.$branch->address : '' }}
+                                        {{ $branch->short_name }}{{ $branch->address ? ' — '.$branch->address : '' }}
                                     </option>
                                 @endforeach
                             </select>

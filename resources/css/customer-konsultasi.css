@@ -341,6 +341,32 @@ button {
     font-size: 14px;
 }
 
+.input-wrapper select {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding-right: 26px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23898b90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right center / 16px;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font: inherit;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.input-wrapper select:invalid {
+    color: #9b9da4;
+}
+
+.input-wrapper select option {
+    background: #1b1c21;
+    color: #fff;
+}
+
 input::placeholder,
 textarea::placeholder {
     color: #9b9da4;
