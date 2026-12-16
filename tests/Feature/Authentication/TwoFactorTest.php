@@ -167,6 +167,15 @@ class TwoFactorTest extends TestCase
             ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
         $this->assertStringContainsString('camera=()', (string) $response->headers->get('Permissions-Policy'));
         $response->assertHeaderMissing('Strict-Transport-Security');
+        $response->assertHeaderMissing('X-Robots-Tag');
+    }
+
+    public function test_staging_asks_search_engines_not_to_index(): void
+    {
+        $this->app['env'] = 'staging';
+
+        $this->get('/')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/login')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function test_owner_resets_two_factor_with_password_and_current_code(): void
