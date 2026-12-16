@@ -5,7 +5,7 @@
         <div class="location-heading">
 
             <p class="section-label">
-                KUNJUNGI WORKSHOP
+                KUNJUNGI TOKO KAMI
             </p>
 
             <h1>
@@ -44,7 +44,7 @@
                         </svg>
                     </div>
 
-                    <p>NAYLA CELLULAR</p>
+                    <p>NAYLA SERVICE</p>
 
                 </div>
 
@@ -57,12 +57,20 @@
                     INFORMASI LOKASI
                 </p>
 
-                <h2>Nayla Cellular</h2>
-
-                <p class="address">
-                    Jl. Raya Pasar Serpong
-                    (Samping Pintu Masuk Pasar)
-                </p>
+                @forelse ($storeBranches as $store)
+                    <div class="store-location" data-store="{{ $store->code }}">
+                        <h2>Nayla Service {{ $store->short_name }}</h2>
+                        <p class="address">{{ $store->address ?: 'Alamat segera diumumkan.' }}</p>
+                        @if ($store->address)
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($store->address) }}"
+                               target="_blank" rel="noopener noreferrer" class="maps-link">
+                                Buka di Google Maps <span aria-hidden="true">→</span>
+                            </a>
+                        @endif
+                    </div>
+                @empty
+                    <h2>Nayla Service</h2>
+                @endforelse
 
                 <!-- JAM OPERASIONAL -->
                 <div class="info-detail">
@@ -86,16 +94,7 @@
 
                 </div>
 
-                <!-- GOOGLE MAPS -->
-                <a
-                    href="https://www.google.com/maps/search/?api=1&amp;query=Nayla+Cellular+Jl.+Raya+Pasar+Serpong"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="maps-button"
-                >
-                    <span>Buka di Google Maps</span>
-                    <span class="arrow" aria-hidden="true">→</span>
-                </a>
+
 
             </div>
 

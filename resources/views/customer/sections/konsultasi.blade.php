@@ -137,7 +137,7 @@
                             <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
                             <path d="m17 8 2 2 3-3"/>
                         </svg>
-                        Nama / WhatsApp
+                        Nama
                     </label>
 
                     <div class="input-wrapper">
@@ -149,7 +149,7 @@
                                id="nama"
                                name="nama"
                                value="{{ old('nama') }}"
-                               placeholder="Contoh: Nayla Ramadhani"
+                               placeholder="Contoh: Budi Santoso"
                                maxlength="100"
                                autocomplete="name"
                                required>

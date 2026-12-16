@@ -244,6 +244,40 @@ button {
     margin-bottom: 27px;
 }
 
+/* DAFTAR TOKO */
+
+.store-location {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #393939;
+}
+
+.store-location:last-of-type {
+    margin-bottom: 8px;
+}
+
+.store-location .address {
+    margin-bottom: 12px;
+}
+
+.maps-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    background: var(--gold);
+    color: #171511;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background .2s;
+}
+
+.maps-link:hover {
+    background: #e7b77b;
+}
+
 /* DETAIL INFORMASI */
 
 .info-detail {

@@ -33,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['admin.sparepart.*', 'admin.pembelian.*', 'admin.supplier.*', 'admin.retur-supplier.*', 'owner.toko-layout'],
             fn (\Illuminate\View\View $view) => $view->with('ws', $this->app->make(Workspace::class)));
 
+        // Halaman Lokasi publik: toko aktif + alamat dari menu Cabang (bukan teks tetap).
+        View::composer('customer.sections.lokasi',
+            fn (\Illuminate\View\View $view) => $view->with('storeBranches', $this->app->make(PublicBranchContext::class)->activeBranches()));
+
         Vite::createAssetPathsUsing(function ($path, $secure) {
             return '/'.ltrim($path, '/');
         });

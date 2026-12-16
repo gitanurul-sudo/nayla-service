@@ -79,6 +79,24 @@ class PublicBranchContextTest extends TestCase
         $this->assertStringNotContainsString('NS01', $response->getContent());
     }
 
+    public function test_location_section_lists_active_stores_with_their_address(): void
+    {
+        Branch::query()->where('code', 'NS01')->firstOrFail()->forceFill(['address' => 'Jl. Uji ITC No. 1'])->save();
+        Branch::factory()->create(['code' => 'NS03', 'name' => 'Nayla Service – Cabang Cisauk', 'address' => 'Jl. Uji Cisauk No. 3']);
+        Branch::factory()->inactive()->create(['code' => 'NS02', 'name' => 'Nayla Service – Cabang Serpong', 'address' => 'Jl. Tutup Serpong']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('KUNJUNGI TOKO KAMI')
+            ->assertSee('Nayla Service Cisauk')
+            ->assertSee('Jl. Uji ITC No. 1')
+            ->assertSee('Jl. Uji Cisauk No. 3')
+            ->assertDontSee('Jl. Tutup Serpong')
+            ->assertDontSee('Nayla Cellular')
+            ->assertDontSee('WORKSHOP')
+            ->assertDontSee('Nayla Ramadhani');
+    }
+
     public function test_public_context_does_not_depend_on_a_staff_session(): void
     {
         $inactive = Branch::factory()->inactive()->create();
