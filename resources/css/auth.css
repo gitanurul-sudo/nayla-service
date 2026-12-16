@@ -326,6 +326,11 @@ a { text-decoration: none; color: inherit; }
     transition: background-color 9999s ease-out;
 }
 
+/* Desktop: kartu selalu di tengah layar, berapa pun tinggi layar/zoom browser. */
+@media (min-width: 851px) {
+    body { display: flex; flex-direction: column; justify-content: center; }
+}
+
 /* Pada layar rendah, konten tetap utuh dan halaman boleh digulir. */
 @media (min-width: 851px) and (max-height: 720px) {
     .auth-layout { min-height: 0; }
