@@ -87,11 +87,11 @@ class OwnerStockTest extends TestCase
         // Antigores ITC: stok 5 > min 2 tapi habis ±6 hari lagi → "segera"; saran beli 25 − 5 = 20.
         $html = $response->getContent();
         $this->assertMatchesRegularExpression('/data-stock-row="'.$this->screenGuard->id.'".*?data-cell="NS01" data-status="segera"/s', $html);
-        $this->assertMatchesRegularExpression('/data-shopping="NS01".*?data-shopping-item="'.$this->screenGuard->id.'".*?Beli 20/s', $html);
+        $this->assertMatchesRegularExpression('/data-shopping="NS01".*?data-shopping-item="'.$this->screenGuard->id.'".*?Saran beli 20 pcs/s', $html);
         $this->assertStringContainsString('Rp 100.000', $html); // 20 × Rp 5.000
 
         // Serpong: semua habis; tanpa harga modal di cabang itu → dicatat "belum punya harga modal".
-        $this->assertMatchesRegularExpression('/data-shopping="NS02".*?data-shopping-item="'.$this->battery->id.'".*?Beli 4/s', $html);
+        $this->assertMatchesRegularExpression('/data-shopping="NS02".*?data-shopping-item="'.$this->battery->id.'".*?Saran beli 4 pcs/s', $html);
         $response->assertSee('2 item belum punya harga modal');
 
         // Filter default "perlu belanja" + kategori + cari.

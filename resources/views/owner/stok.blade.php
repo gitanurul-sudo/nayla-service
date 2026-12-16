@@ -101,7 +101,7 @@
                                     </div>
                                     <div class="shopping-qty">
                                         <span class="pill no-dot {{ $pill[$item['status']][0] }}">{{ $pill[$item['status']][1] }}</span>
-                                        <b data-suggest>Beli {{ $item['suggest'] }}</b>
+                                        <b data-suggest>Saran beli {{ $item['suggest'] }} pcs</b>
                                     </div>
                                 </li>
                             @endforeach
@@ -139,7 +139,7 @@
             <li><span class="pill no-dot is-danger">Habis</span> pernah ada stok, sekarang 0</li>
             <li><span class="pill no-dot is-warning">Menipis</span> stok sudah di batas minimum</li>
             <li><span class="pill no-dot is-gold">Segera habis</span> diperkirakan habis ≤ {{ OwnerStock::SOON_DAYS }} hari</li>
-            <li><b>beli N</b> saran jumlah yang dibeli</li>
+            <li><b>saran beli N pcs</b> jumlah yang sebaiknya dibeli</li>
             <li><b>±N hari lagi</b> perkiraan stok cukup sampai</li>
             <li><b class="muted">0 abu-abu</b> belum pernah distok di toko itu</li>
         </ul>
@@ -198,7 +198,7 @@
                                         @if ($cell['available'] > 0)
                                             <small>{{ $cell['days_left'] !== null ? '±'.$cell['days_left'].' hari lagi' : 'belum terpakai 30 hari' }}</small>
                                         @elseif ($cell['suggest'] > 0)
-                                            <small>beli {{ $cell['suggest'] }}</small>
+                                            <small>saran beli {{ $cell['suggest'] }} pcs</small>
                                         @endif
                                     </div>
                                 </td>

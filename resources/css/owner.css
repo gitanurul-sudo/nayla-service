@@ -1631,10 +1631,10 @@
 .owner-table.is-text th[scope="row"] a { color: var(--accent-strong); font-weight: 700; }
 .owner-table .nota-text { white-space: pre-line; min-width: 240px; }
 
-.service-filters { grid-template-columns: minmax(160px, 200px) minmax(160px, 220px) minmax(200px, 1fr) auto; }
+.stock-filters.service-filters { grid-template-columns: minmax(160px, 200px) minmax(160px, 220px) minmax(200px, 1fr) auto; }
 
 @media (max-width: 900px) {
-    .service-filters { grid-template-columns: 1fr; }
+    .stock-filters.service-filters { grid-template-columns: 1fr; }
 }
 .owner-table.is-text.all-left th:last-child,
 .owner-table.is-text.all-left td:last-child { text-align: left; }
@@ -1872,6 +1872,7 @@ a.owner-kpi.is-link small { color: var(--muted); }
 .stock-status-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px 0; }
 .stock-table { table-layout: fixed; width: 100%; }
 .stock-table th:first-child { width: auto; }
+.stock-table tbody th[scope="row"] { white-space: normal; overflow-wrap: anywhere; }
 .stock-table th.num, .stock-table td.num { width: 70px; text-align: center; }
 .stock-table .stock-branch-col { width: 170px; text-align: left; }
 .stock-branch-col .branch-code { display: inline-block; padding: 2px 6px; margin-right: 6px; border-radius: 6px; background: var(--accent-soft, rgba(168,101,15,.1)); color: var(--accent-strong); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
