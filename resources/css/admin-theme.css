@@ -718,6 +718,9 @@ summary.field-label { display: list-item; cursor: pointer; }
 .model-table form { display: inline; }
 .model-table .inline-form { display: flex; gap: 6px; align-items: center; }
 .model-table .inline-form .toolbar-select { height: 34px; padding: 0 12px; color: var(--text); font-size: 13px; min-width: 140px; }
+.model-table .min-stock-bulk { flex-wrap: wrap; }
+.model-table .min-stock-bulk input[type="number"] { width: 72px; min-width: 0; }
+.min-stock-only { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 
 /* Dashboard: 4 kartu alur pesanan */
 .customer-stats.dash-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }

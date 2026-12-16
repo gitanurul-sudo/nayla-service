@@ -245,6 +245,30 @@ class InventoryBasicsTest extends TestCase
         $this->assertSame(5, $part->fresh()->min_stock);
     }
 
+    public function test_bulk_min_stock_per_category_only_touches_unset_parts_by_default(): void
+    {
+        $lcd = SparePartCategory::query()->where('name', 'LCD/Layar')->value('id');
+        $other = SparePartCategory::query()->where('name', '!=', 'LCD/Layar')->value('id');
+        $unset = SparePart::query()->create(['spare_part_category_id' => $lcd, 'name' => 'LCD A', 'min_stock' => 0, 'is_active' => true]);
+        $manual = SparePart::query()->create(['spare_part_category_id' => $lcd, 'name' => 'LCD B', 'min_stock' => 5, 'is_active' => true]);
+        $elsewhere = SparePart::query()->create(['spare_part_category_id' => $other, 'name' => 'Lain C', 'min_stock' => 0, 'is_active' => true]);
+
+        $this->get(route('admin.master-sparepart'))->assertOk()->assertSee('data-min-stock-bulk="'.$lcd.'"', false)->assertSee('hanya yang masih 0 (1/2)');
+
+        $this->patch(route('admin.master-sparepart.kategori.stok-minimum', $lcd), ['min_stock' => 2, 'only_unset' => '1'])
+            ->assertSessionHas('status', fn ($m) => str_contains($m, 'ke 1 sparepart'));
+        $this->assertSame([2, 5, 0], [$unset->fresh()->min_stock, $manual->fresh()->min_stock, $elsewhere->fresh()->min_stock]);
+
+        // Tanpa centang: semua sparepart kategori itu ikut, kategori lain tidak.
+        $this->patch(route('admin.master-sparepart.kategori.stok-minimum', $lcd), ['min_stock' => 3]);
+        $this->assertSame([3, 3, 0], [$unset->fresh()->min_stock, $manual->fresh()->min_stock, $elsewhere->fresh()->min_stock]);
+
+        $this->patch(route('admin.master-sparepart.kategori.stok-minimum', $lcd), ['min_stock' => -1])->assertSessionHasErrors('min_stock');
+        $this->actingAs(User::factory()->teknisi()->create());
+        $this->patch(route('admin.master-sparepart.kategori.stok-minimum', $lcd), ['min_stock' => 9])->assertForbidden();
+        $this->assertSame(3, $unset->fresh()->min_stock);
+    }
+
     public function test_teknisi_and_guest_cannot_open_inventory_admin(): void
     {
         $part = $this->part();

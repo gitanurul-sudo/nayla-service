@@ -26,7 +26,7 @@
             <button type="submit" class="customer-btn">Tambah</button>
         </form>
         <table class="history-table model-table">
-            <thead><tr><th>Nama</th><th>Status</th><th>Garansi default</th><th class="cell-action">Aksi</th></tr></thead>
+            <thead><tr><th>Nama</th><th>Status</th><th>Garansi default</th><th>Stok minimum massal</th><th class="cell-action">Aksi</th></tr></thead>
             <tbody>
                 @foreach ($categories as $category)
                     <tr>
@@ -43,6 +43,21 @@
                                 <button type="submit" class="customer-btn ghost small" data-warranty-submit>Simpan</button>
                                 <span class="warranty-saved" data-warranty-status aria-live="polite"></span>
                             </form>
+                        </td>
+                        <td>
+                            @php($count = $partCounts[$category->id] ?? null)
+                            @if ($count && $count->total > 0)
+                                <form method="POST" action="{{ $ws->route('master-sparepart.kategori.stok-minimum', $category) }}" class="inline-form min-stock-bulk"
+                                      data-min-stock-bulk="{{ $category->id }}"
+                                      data-confirm="Pasang stok minimum ke sparepart kategori {{ $category->name }}?">
+                                    @csrf @method('PATCH')
+                                    <input type="number" name="min_stock" min="0" max="100000" value="2" required class="toolbar-select" aria-label="Stok minimum untuk {{ $category->name }}">
+                                    <label class="min-stock-only"><input type="checkbox" name="only_unset" value="1" checked> hanya yang masih 0 ({{ (int) $count->unset }}/{{ (int) $count->total }})</label>
+                                    <button type="submit" class="customer-btn ghost small">Terapkan</button>
+                                </form>
+                            @else
+                                <span class="muted">Belum ada sparepart</span>
+                            @endif
                         </td>
                         <td class="cell-action">
                             <form method="POST" action="{{ $ws->route('master-sparepart.kategori.toggle', $category) }}">

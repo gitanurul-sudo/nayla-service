@@ -70,6 +70,9 @@ Route::post('/master-sparepart/kategori', [CatalogMasterController::class, 'stor
     ->name('master-sparepart.kategori.store');
 Route::patch('/master-sparepart/kategori/{category}', [CatalogMasterController::class, 'toggleCategory'])
     ->whereNumber('category')->name('master-sparepart.kategori.toggle');
+// Stok minimum massal per kategori (default hanya sparepart yang masih 0).
+Route::patch('/master-sparepart/kategori/{category}/stok-minimum', [CatalogMasterController::class, 'categoryMinStock'])
+    ->whereNumber('category')->name('master-sparepart.kategori.stok-minimum');
 // Slice 7B (OD-18): masa garansi default per kategori sparepart.
 Route::patch('/master-sparepart/kategori/{category}/garansi', [CatalogMasterController::class, 'categoryWarranty'])
     ->whereNumber('category')->name('master-sparepart.kategori.garansi');

@@ -75,7 +75,7 @@
                 @endforeach
             </tbody>
         </table>
-        <p class="form-hint">Stok cabang lain hanya bisa dilihat. Pindah stok antar cabang belum tersedia.</p>
+        <p class="form-hint">Stok cabang lain hanya bisa dilihat. Kirim stok ke cabang lain lewat <a href="{{ $ws->route('transfer-stok') }}">Transfer Stok</a>.</p>
         <form method="POST" action="{{ $ws->route('sparepart.stok-minimum', $part) }}" class="lookup-form" style="flex-wrap:wrap;align-items:flex-end;margin-top:12px" data-min-stock-form>
             @csrf
             @method('PATCH')

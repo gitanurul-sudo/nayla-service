@@ -4,6 +4,7 @@ namespace App\Modules\Inventory\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Inventory\Models\DeviceModel;
+use App\Modules\Inventory\Models\SparePart;
 use App\Modules\Inventory\Models\SparePartCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,9 @@ class CatalogMasterController extends Controller
 
         return view('admin.sparepart.master', [
             'categories' => SparePartCategory::query()->orderByDesc('is_active')->orderBy('name')->get(),
+            // Jumlah sparepart per kategori dan yang stok minimumnya masih 0 (untuk isi massal).
+            'partCounts' => SparePart::query()->selectRaw('spare_part_category_id, count(*) as total, sum(case when min_stock = 0 then 1 else 0 end) as unset')
+                ->groupBy('spare_part_category_id')->get()->keyBy('spare_part_category_id'),
             'deviceModels' => DeviceModel::query()
                 ->when($brand, fn ($q) => $q->where('brand', $brand))
                 ->orderByDesc('is_active')->orderBy('brand')->orderByRaw('length(name)')->orderBy('name')->get(),
@@ -65,6 +69,24 @@ class CatalogMasterController extends Controller
         return $request->expectsJson()
             ? response()->json(['message' => $message, 'warranty_days' => $category->warranty_days])
             : back()->with('status', $message);
+    }
+
+    /** Isi stok minimum semua sparepart satu kategori sekaligus; default hanya yang masih 0. */
+    public function categoryMinStock(Request $request, SparePartCategory $category): RedirectResponse
+    {
+        $data = $request->validate(
+            ['min_stock' => ['required', 'integer', 'min:0', 'max:100000'], 'only_unset' => ['nullable', 'boolean']],
+            ['min_stock.*' => 'Stok minimum harus angka 0 sampai 100.000.'],
+        );
+        $onlyUnset = $request->boolean('only_unset');
+
+        $changed = SparePart::query()
+            ->where('spare_part_category_id', $category->id)
+            ->when($onlyUnset, fn ($q) => $q->where('min_stock', 0))
+            ->where('min_stock', '!=', (int) $data['min_stock'])
+            ->update(['min_stock' => (int) $data['min_stock'], 'updated_at' => now()]);
+
+        return back()->with('status', "Stok minimum {$data['min_stock']} dipasang ke {$changed} sparepart \"{$category->name}\"".($onlyUnset ? ' (yang masih 0).' : '.'));
     }
 
     public function storeDeviceModel(Request $request): RedirectResponse
