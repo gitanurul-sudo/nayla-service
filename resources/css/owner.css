@@ -547,6 +547,15 @@
     white-space: nowrap;
 }
 
+.account-devices { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.account-devices li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); }
+.account-devices li > i, .account-devices li > svg { width: 14px; height: 14px; color: var(--muted); }
+.account-main .account-device-text { margin: 0; color: var(--muted); font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.account-device-text b { color: var(--text); font-weight: 600; }
+.account-device-out { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); border-radius: 999px; background: transparent; color: var(--danger); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.account-device-out:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.account-main .account-devices-empty { margin-top: 4px; color: var(--muted); font-size: 11.5px; font-style: italic; }
+
 .account-row.is-inactive .account-main strong,
 .account-row.is-inactive .account-avatar {
     opacity: .55;
@@ -1331,6 +1340,13 @@
 
 .security-list dt { color: var(--muted); font-size: 13px; }
 .security-list dd { margin: 0; color: var(--text); font-size: 13px; font-weight: 700; }
+
+.session-list { display: grid; margin: 0 0 14px; padding: 0; list-style: none; }
+.session-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.session-list li > i, .session-list li > svg { width: 18px; height: 18px; color: var(--muted); }
+.session-list strong { display: block; color: var(--text); font-size: 13px; font-weight: 700; }
+.session-list small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.session-list li.is-current > i, .session-list li.is-current > svg { color: var(--success); }
 
 .security-text {
     margin-bottom: 14px;

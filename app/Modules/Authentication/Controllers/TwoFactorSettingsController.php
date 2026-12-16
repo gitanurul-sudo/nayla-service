@@ -4,11 +4,13 @@ namespace App\Modules\Authentication\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Authentication\TwoFactor\TwoFactorAuthenticator;
+use App\Modules\Users\Queries\ActiveSessions;
 use App\Support\Audit\SecurityAudit;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -20,14 +22,37 @@ class TwoFactorSettingsController extends Controller
 {
     public function __construct(private readonly TwoFactorAuthenticator $twoFactor) {}
 
-    public function show(Request $request): View
+    public function show(Request $request, ActiveSessions $sessions): View
     {
         $user = $request->user();
 
         return view('owner.keamanan', [
             'enabledAt' => $user->two_factor_confirmed_at,
             'remaining' => $this->twoFactor->remainingRecoveryCodes($user),
+            'sessions' => $sessions->forUser((int) $user->id, $request->session()->getId()),
         ]);
+    }
+
+    /**
+     * Keluarkan semua perangkat lain (mis. HP hilang). Butuh password. Hash password diperbarui
+     * sehingga middleware auth.session memutus sesi lain, lalu baris sesinya ikut dihapus.
+     */
+    public function endOtherSessions(Request $request, ActiveSessions $sessions): RedirectResponse
+    {
+        $data = $request->validateWithBag('sessions', [
+            'current_password' => ['required', 'string', 'current_password:web'],
+        ], [
+            'current_password.current_password' => 'Password salah.',
+            'current_password.required' => 'Masukkan password.',
+        ]);
+
+        $user = $request->user();
+        Auth::guard('web')->logoutOtherDevices($data['current_password']);
+        $ended = $sessions->endOthers((int) $user->id, $request->session()->getId());
+        app(SecurityAudit::class)->record('account.other_sessions_ended', 'user', (int) $user->id, $user->branch_id, $user);
+
+        return redirect()->route('owner.keamanan')
+            ->with('status', $ended > 0 ? "{$ended} perangkat lain sudah dikeluarkan." : 'Perangkat lain sudah dikeluarkan.');
     }
 
     /**

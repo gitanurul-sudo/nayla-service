@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Users\Console\StaffPassword;
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
+use App\Modules\Users\Queries\ActiveSessions;
 use App\Modules\Users\Services\StoreAccountService;
 use App\Support\Branches\Branch;
 use Illuminate\Contracts\View\View;
@@ -20,12 +21,15 @@ use Illuminate\Validation\Rule;
  */
 class StoreAccountController extends Controller
 {
-    public function index(): View
+    public function index(ActiveSessions $sessions): View
     {
+        $accounts = User::query()->where('role', '!=', Role::Owner->value)->orderBy('branch_id')->orderBy('role')->orderBy('name')
+            ->get(['id', 'name', 'email', 'role', 'branch_id', 'is_active', 'must_change_password']);
+
         return view('owner.akun', [
             'branches' => Branch::query()->orderBy('code')->get(['id', 'code', 'name', 'is_active']),
-            'accounts' => User::query()->where('role', '!=', Role::Owner->value)->orderBy('branch_id')->orderBy('role')->orderBy('name')
-                ->get(['id', 'name', 'email', 'role', 'branch_id', 'is_active', 'must_change_password'])->groupBy('branch_id'),
+            'accounts' => $accounts->groupBy('branch_id'),
+            'devices' => $sessions->forUsers($accounts->modelKeys()),
             'roles' => [Role::Admin, Role::Teknisi],
             'minLength' => StaffPassword::MIN_LENGTH,
         ]);
@@ -62,6 +66,18 @@ class StoreAccountController extends Controller
         return redirect()->route('owner.akun')->with('status', $data['active']
             ? "Akun {$account->email} diaktifkan."
             : "Akun {$account->email} dinonaktifkan. Sesi yang sedang terbuka langsung berakhir.");
+    }
+
+    /** Keluarkan satu perangkat akun toko (Owner curiga). */
+    public function endSession(Request $request, User $account, StoreAccountService $service, ActiveSessions $sessions): RedirectResponse
+    {
+        $data = $request->validate(['device' => ['required', 'string', 'size:32', 'regex:/^[0-9a-f]+$/']]);
+
+        $ended = $service->endSession($account, $data['device'], $request->user(), $sessions);
+
+        return redirect()->route('owner.akun')->with('status', $ended
+            ? "Perangkat dikeluarkan dari {$account->email}. Perangkat toko lain akun ini perlu login sekali lagi nanti."
+            : 'Perangkat itu sudah tidak login.');
     }
 
     private function showPassword(User $account, string $password, string $title): Response

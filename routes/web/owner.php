@@ -29,6 +29,8 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::post('/akun', [StoreAccountController::class, 'store'])->name('akun.store');
     Route::post('/akun/{account}/reset-password', [StoreAccountController::class, 'resetPassword'])
         ->whereNumber('account')->name('akun.reset');
+    Route::post('/akun/{account}/keluarkan-perangkat', [StoreAccountController::class, 'endSession'])
+        ->whereNumber('account')->middleware('throttle:20,1')->name('akun.perangkat');
     Route::patch('/akun/{account}/status', [StoreAccountController::class, 'status'])
         ->whereNumber('account')->name('akun.status');
     Route::get('/cabang', [StoreBranchController::class, 'index'])->name('cabang');
@@ -57,6 +59,8 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'auth.session', 'rol
     Route::get('/keamanan', [TwoFactorSettingsController::class, 'show'])->name('keamanan');
     Route::post('/keamanan/atur-ulang-2fa', [TwoFactorSettingsController::class, 'reset'])
         ->middleware('throttle:5,1')->name('keamanan.reset');
+    Route::post('/keamanan/keluarkan-perangkat-lain', [TwoFactorSettingsController::class, 'endOtherSessions'])
+        ->middleware('throttle:5,1')->name('keamanan.sesi');
     Route::post('/keamanan/kode-cadangan', [TwoFactorSettingsController::class, 'regenerate'])
         ->middleware('throttle:5,1')->name('keamanan.kode');
 });

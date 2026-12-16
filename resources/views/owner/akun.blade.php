@@ -64,6 +64,25 @@
                                             @endif
                                         </strong>
                                         <span>{{ $account->email }}</span>
+                                        @php($accountDevices = $devices[$account->id] ?? [])
+                                        @if ($accountDevices !== [])
+                                            <ul class="account-devices" data-devices="{{ $account->email }}">
+                                                @foreach ($accountDevices as $device)
+                                                    <li>
+                                                        <i data-lucide="{{ preg_match('/Android|iPhone|iPad/', $device['device']) ? 'smartphone' : 'laptop' }}" aria-hidden="true"></i>
+                                                        <span class="account-device-text"><b>{{ $device['device'] }}</b> · {{ $device['ip'] ?? 'IP ?' }} · aktif {{ $device['last_active']->locale('id')->diffForHumans() }}</span>
+                                                        <form method="POST" action="{{ route('owner.akun.perangkat', $account) }}"
+                                                              data-confirm="Keluarkan {{ $device['device'] }} dari {{ $account->email }}?&#10;Perangkat toko lain akun ini perlu login sekali lagi nanti (password tetap).">
+                                                            @csrf
+                                                            <input type="hidden" name="device" value="{{ $device['handle'] }}">
+                                                            <button type="submit" class="account-device-out">Keluarkan</button>
+                                                        </form>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @else
+                                            <span class="account-devices-empty">Tidak ada perangkat yang login</span>
+                                        @endif
                                     </div>
                                     <div class="account-actions">
                                         <form method="POST" action="{{ route('owner.akun.reset', $account) }}"

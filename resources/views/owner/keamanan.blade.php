@@ -36,6 +36,45 @@
             <p class="owner-note">HP hilang dan kode cadangan habis? Jalankan <code>php artisan nayla:two-factor-reset email-owner</code> di server, lalu pasang ulang saat login.</p>
         </section>
 
+        <section class="owner-panel security-sessions" aria-labelledby="active-sessions" data-sessions>
+            <div class="owner-panel-head">
+                <h3 id="active-sessions">Perangkat yang sedang login</h3>
+                <span class="pill no-dot">{{ count($sessions) }} perangkat</span>
+            </div>
+            <div class="security-body">
+            @if ($sessions === [])
+                <p class="security-text">Daftar perangkat hanya tersedia di server.</p>
+            @else
+                <ul class="session-list">
+                    @foreach ($sessions as $session)
+                        <li @class(['is-current' => $session['current']])>
+                            <i data-lucide="{{ preg_match('/Android|iPhone|iPad/', $session['device']) ? 'smartphone' : 'laptop' }}" aria-hidden="true"></i>
+                            <div>
+                                <strong>{{ $session['device'] }}</strong>
+                                <small>{{ $session['ip'] ?? 'IP tidak diketahui' }} · {{ $session['current'] ? 'sedang dipakai' : 'aktif '.$session['last_active']->locale('id')->diffForHumans() }}</small>
+                            </div>
+                            @if ($session['current'])<span class="pill is-success no-dot">perangkat ini</span>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            <p class="security-text">Ada perangkat yang tidak dikenal, atau HP hilang? Keluarkan semua perangkat lain. Perangkat ini tetap masuk.</p>
+
+            @if ($errors->sessions->any())
+                <div class="owner-error" role="alert">{{ $errors->sessions->first() }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('owner.keamanan.sesi') }}" class="security-form" data-confirm="Keluarkan semua perangkat lain dari akun Owner?">
+                @csrf
+                <label for="sessions_password">Password kamu</label>
+                <input type="password" id="sessions_password" name="current_password" autocomplete="current-password" required>
+                <button type="submit" class="customer-btn">
+                    <i data-lucide="log-out"></i><span>Keluarkan perangkat lain</span>
+                </button>
+            </form>
+            </div>
+        </section>
+
         <section class="owner-panel" aria-labelledby="twofa-codes">
             <div class="owner-panel-head">
                 <h3 id="twofa-codes">Buat ulang kode cadangan</h3>

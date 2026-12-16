@@ -46,6 +46,8 @@ final class AuditActions
         'account.two_factor_enabled' => '2FA dipasang',
         'account.two_factor_recovery_used' => 'Masuk memakai kode cadangan 2FA',
         'account.two_factor_codes_regenerated' => 'Kode cadangan 2FA dibuat ulang',
+        'account.session_ended' => 'Satu perangkat akun toko dikeluarkan Owner',
+        'account.other_sessions_ended' => 'Perangkat lain dikeluarkan Owner',
         'account.two_factor_reset' => '2FA dimatikan lewat artisan',
     ];
 

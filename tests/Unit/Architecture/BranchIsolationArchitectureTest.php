@@ -100,6 +100,13 @@ class BranchIsolationArchitectureTest extends TestCase
             'reason' => 'Cek keberadaan path foto konsultasi di semua cabang sebelum menghapus file yatim.',
             'branch_scoped' => true,
         ],
+        // 16 Des 2026: Owner melihat & mengeluarkan perangkat yang login (akun sendiri + akun toko).
+        // Tabel sessions tidak ber-cabang; dibatasi user_id, payload tidak dibaca, hanya Owner.
+        // Diuji di Tests\Feature\Authentication\ActiveSessionsTest.
+        'app/Modules/Users/Queries/ActiveSessions.php' => [
+            'reason' => 'Baca/hapus baris tabel sessions per user_id untuk halaman Keamanan dan Akun Toko Owner.',
+            'branch_scoped' => false,
+        ],
     ];
 
     /**

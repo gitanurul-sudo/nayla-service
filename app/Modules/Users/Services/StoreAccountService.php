@@ -4,6 +4,7 @@ namespace App\Modules\Users\Services;
 
 use App\Modules\Users\Enums\Role;
 use App\Modules\Users\Models\User;
+use App\Modules\Users\Queries\ActiveSessions;
 use App\Support\Audit\SecurityAudit;
 use App\Support\Branches\Branch;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +81,24 @@ class StoreAccountService
             $account->forceFill(['is_active' => $active, 'remember_token' => Str::random(60)])->save();
             $this->audit->record($active ? 'account.activated' : 'account.deactivated', 'user', (int) $account->id, $account->branch_id, $owner);
         });
+    }
+
+    /**
+     * Keluarkan satu perangkat akun toko. Kunci "Ingat saya" akun ini ikut diganti, kalau tidak
+     * perangkat itu langsung masuk lagi lewat cookie. Perangkat lain tetap masuk selama sesinya
+     * aktif, lalu login sekali lagi dengan password yang sama.
+     */
+    public function endSession(User $account, string $handle, User $owner, ActiveSessions $sessions): bool
+    {
+        $this->assertStoreAccount($account);
+        if (! $sessions->endByHandle((int) $account->id, $handle)) {
+            return false;
+        }
+
+        $account->forceFill(['remember_token' => Str::random(60)])->save();
+        $this->audit->record('account.session_ended', 'user', (int) $account->id, $account->branch_id, $owner);
+
+        return true;
     }
 
     private function assertStoreAccount(User $account): void
