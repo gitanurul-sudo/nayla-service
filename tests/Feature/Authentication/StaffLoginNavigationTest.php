@@ -4,6 +4,7 @@ namespace Tests\Feature\Authentication;
 
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
@@ -45,6 +46,16 @@ class StaffLoginNavigationTest extends TestCase
             ->assertDontSee('Daftar Sekarang');
     }
 
+    public function test_pages_have_the_brand_favicon(): void
+    {
+        foreach (['/', '/login'] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSee('href="'.asset('favicon.svg').'"', false)
+                ->assertSee('href="'.asset('apple-touch-icon.png').'"', false);
+        }
+        $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
+    }
+
     public function test_login_page_back_button_returns_to_customer_homepage(): void
     {
         $html = $this->get('/login')->assertOk()->getContent();
@@ -57,7 +68,7 @@ class StaffLoginNavigationTest extends TestCase
 
         // Tujuan tombol adalah homepage Customer, bukan halaman pilih-akses.
         $this->get('/')->assertOk()->assertViewIs('customer.home');
-        $this->assertFalse(\Illuminate\Support\Facades\Route::has('pilih-akses'));
+        $this->assertFalse(Route::has('pilih-akses'));
     }
 
     public function test_admin_full_cycle(): void
