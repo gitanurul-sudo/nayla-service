@@ -5,6 +5,7 @@ namespace Tests\Feature\Diagnosis;
 use App\Modules\Diagnosis\Enums\DiagnosisStatus;
 use App\Modules\Diagnosis\Models\Diagnosis;
 use App\Modules\Diagnosis\Models\DiagnosisVersion;
+use App\Modules\Diagnosis\Models\Quote;
 use App\Modules\Inventory\Enums\StockMovementType;
 use App\Modules\Inventory\Models\SparePart;
 use App\Modules\Inventory\Models\SparePartCategory;
@@ -278,8 +279,8 @@ class DiagnosisFlowTest extends TestCase
 
         $html = $this->get(route('admin.diagnosis.show', $order))->getContent();
         preg_match('/id="part-data"[^>]*>(.*?)<\/script>/s', $html, $m);
-        $this->assertSame('Habis · cabang lain: NS02 2', collect(json_decode($m[1], true))->firstWhere('id', $lcd->id)['meta']);
-        $this->actingAs($this->technician)->get(route('teknisi.diagnosis.show', $order))->assertDontSee('NS02');
+        $this->assertSame('Habis · cabang lain: Serpong 2', collect(json_decode($m[1], true))->firstWhere('id', $lcd->id)['meta']);
+        $this->actingAs($this->technician)->get(route('teknisi.diagnosis.show', $order))->assertDontSee('cabang lain: Serpong');
     }
 
     // ---- 4a: foto diagnosis 0–5 ---------------------------------------------------------
@@ -342,7 +343,7 @@ class DiagnosisFlowTest extends TestCase
         $order->refresh();
         $this->assertSame(ServiceStatus::DalamPerbaikan, $order->service_status);
         $this->assertSame(DiagnosisStatus::Disetujui, Diagnosis::query()->where('order_id', $order->id)->sole()->status);
-        $quote = \App\Modules\Diagnosis\Models\Quote::query()->where('order_id', $order->id)->sole();
+        $quote = Quote::query()->where('order_id', $order->id)->sole();
         $this->assertSame(850000, (int) $quote->total);
         $this->assertSame('setuju', $quote->decision->decision);
         $this->assertDatabaseHas('audit_logs', ['action' => 'diagnosis.walk_in_decided', 'subject_id' => $order->id]);

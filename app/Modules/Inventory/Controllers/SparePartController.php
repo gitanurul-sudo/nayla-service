@@ -155,6 +155,19 @@ class SparePartController extends Controller
         ], 201);
     }
 
+    /** Stok minimum dari halaman detail; berlaku untuk semua cabang. */
+    public function updateMinStock(Request $request, SparePart $sparePart): RedirectResponse
+    {
+        $data = $request->validate(
+            ['min_stock' => ['required', 'integer', 'min:0', 'max:100000']],
+            ['min_stock.*' => 'Stok minimum harus angka 0 sampai 100.000.'],
+        );
+        $sparePart->forceFill(['min_stock' => (int) $data['min_stock']])->save();
+
+        return $this->toWorkspace('sparepart.show', $sparePart)
+            ->with('status', "Stok minimum {$sparePart->baseName()} jadi {$sparePart->min_stock} pcs.");
+    }
+
     /** Ubah harga langsung dari baris katalog; kembali ke daftar yang sama (filter tetap). */
     public function updatePrices(UpdatePricesRequest $request, SparePart $sparePart, PriceUpdate $prices): RedirectResponse
     {

@@ -537,7 +537,7 @@
     font-weight: 700;
 }
 
-.account-main span {
+.account-main > span {
     display: block;
     margin-top: 3px;
     color: var(--muted);

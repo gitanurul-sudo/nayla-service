@@ -174,7 +174,8 @@ class StaffBranchContextTest extends TestCase
         // + 1 route ubah harga cepat dari baris katalog (CR-UJI-9).
         // + 1 route kualitas baru dari form Stok Masuk (CR-UJI-12).
         // + 5 route update harga dari Excel supplier (CR-UJI-31).
-        $this->assertSame(122, $checked, 'Seluruh 122 route staf harus diperiksa.');
+        // + 1 route stok minimum dari halaman detail sparepart.
+        $this->assertSame(123, $checked, 'Seluruh 123 route staf harus diperiksa.');
     }
 
     public function test_branch_from_request_input_is_never_used(): void

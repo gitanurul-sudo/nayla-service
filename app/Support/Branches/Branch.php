@@ -4,6 +4,7 @@ namespace App\Support\Branches;
 
 use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,8 +17,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $code
  * @property string $name
+ * @property-read string $short_name  nama pendek untuk tampilan: "Nayla Service – Cabang ITC" → "ITC"
  * @property bool $is_active
- * @property bool $sells_parts  menjual sparepart lepas → pakai harga toko (CR-UJI-9)
+ * @property bool $sells_parts menjual sparepart lepas → pakai harga toko (CR-UJI-9)
  */
 class Branch extends Model
 {
@@ -41,6 +43,14 @@ class Branch extends Model
             'is_active' => 'boolean',
             'sells_parts' => 'boolean',
         ];
+    }
+
+    /** @return Attribute<string, never> */
+    protected function shortName(): Attribute
+    {
+        return Attribute::get(fn (): string => trim((string) preg_replace(
+            ['/^Nayla Service\s*[–-]\s*/u', '/^Cabang\s+/iu'], '', (string) $this->name,
+        )) ?: (string) $this->code);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Inventory;
 
+use App\Modules\Customers\Models\Customer;
 use App\Modules\Inventory\Enums\StockMovementType;
 use App\Modules\Inventory\Models\DeviceModel;
 use App\Modules\Inventory\Models\SparePart;
@@ -121,7 +122,7 @@ class InventoryBasicsTest extends TestCase
     {
         DeviceModel::query()->create(['brand' => 'Samsung', 'name' => 'Galaxy A54']);
         DeviceModel::query()->create(['brand' => 'Nokia', 'name' => '3310'])->forceFill(['is_active' => false])->save();
-        $customer = \App\Modules\Customers\Models\Customer::factory()->create(['phone' => '+6281234567890']);
+        $customer = Customer::factory()->create(['phone' => '+6281234567890']);
 
         $this->get(route('admin.pesanan.create', ['wa' => '081234567890', 'customer' => $customer->id]))
             ->assertOk()
@@ -211,7 +212,7 @@ class InventoryBasicsTest extends TestCase
         $this->assertStringContainsString('data-branch-stock="NS01">1<', $html);
         $this->assertStringContainsString('data-branch-stock="NS02">3<', $html);
 
-        $this->get(route('admin.sparepart'))->assertSee('NS02 3');
+        $this->get(route('admin.sparepart'))->assertSee('Serpong 3');
 
         // Mutasi dari Admin ITC selalu masuk cabang ITC, tidak bisa mengubah Serpong.
         $this->move($part, 'penyesuaian_masuk', 5, 'Tambah', null)->assertSessionHasNoErrors();
@@ -219,6 +220,29 @@ class InventoryBasicsTest extends TestCase
         $this->assertSame(6, $balances[$this->admin->branch_id]);
         $this->assertSame(3, $balances[$serpong->id]);
         unset($closed);
+    }
+
+    public function test_admin_sets_min_stock_from_the_detail_page(): void
+    {
+        $part = $this->part();
+
+        $this->get(route('admin.sparepart.show', $part))
+            ->assertOk()
+            ->assertSee('data-min-stock-form', false)
+            ->assertSee('Stok minimum (semua cabang)');
+
+        $this->patch(route('admin.sparepart.stok-minimum', $part), ['min_stock' => 5])
+            ->assertRedirect(route('admin.sparepart.show', $part))
+            ->assertSessionHas('status');
+        $this->assertSame(5, $part->fresh()->min_stock);
+
+        $this->patch(route('admin.sparepart.stok-minimum', $part), ['min_stock' => -1])->assertSessionHasErrors('min_stock');
+        $this->patch(route('admin.sparepart.stok-minimum', $part), ['min_stock' => 'dua'])->assertSessionHasErrors('min_stock');
+        $this->assertSame(5, $part->fresh()->min_stock);
+
+        $this->actingAs(User::factory()->teknisi()->create());
+        $this->patch(route('admin.sparepart.stok-minimum', $part), ['min_stock' => 9])->assertForbidden();
+        $this->assertSame(5, $part->fresh()->min_stock);
     }
 
     public function test_teknisi_and_guest_cannot_open_inventory_admin(): void

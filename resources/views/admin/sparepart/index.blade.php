@@ -138,7 +138,7 @@
                                         </span>
                                         @php($others = $stockByBranch->get($part->id, collect())->where('branch_id', '!=', $branchId))
                                         @if ($others->isNotEmpty())
-                                            <span class="cell-sub branch-stock">@foreach ($others as $row)<span title="{{ $row['name'] }}">{{ $row['code'] }} {{ $row['available'] }}</span>@endforeach</span>
+                                            <span class="cell-sub branch-stock">@foreach ($others as $row)<span title="{{ $row['name'] }}">{{ $row['short'] }} {{ $row['available'] }}</span>@endforeach</span>
                                         @endif
                                     </td>
                                     <td class="col-action">

@@ -32,7 +32,7 @@
         if ($isAdmin) {
             $others = collect($otherBranchStock->get($part->id, []))
                 ->reject(fn ($row) => $row['branch_id'] === auth()->user()->branch_id || $row['available'] < 1)
-                ->map(fn ($row) => $row['code'].' '.$row['available']);
+                ->map(fn ($row) => $row['short'].' '.$row['available']);
             if ($others->isNotEmpty()) {
                 $label .= ' · cabang lain: '.$others->join(', ');
             }

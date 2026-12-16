@@ -47,6 +47,7 @@ final class CrossBranchStock
                 'branch_id' => $branch->id,
                 'code' => $branch->code,
                 'name' => $branch->name,
+                'short' => $branch->short_name,
                 'available' => (int) ($balances->get($partId)?->firstWhere('branch_id', $branch->id)?->available ?? 0),
             ]),
         ]);

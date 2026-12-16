@@ -69,13 +69,24 @@
             <tbody>
                 @foreach ($branches as $row)
                     <tr>
-                        <td>{{ $row['code'] }} · {{ $row['name'] }} @if ($row['branch_id'] === $branchId)<small>(cabang ini)</small>@endif</td>
+                        <td>{{ $row['short'] }} @if ($row['branch_id'] === $branchId)<small>(cabang ini)</small>@endif</td>
                         <td><strong data-branch-stock="{{ $row['code'] }}">{{ $row['available'] }}</strong> pcs</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
         <p class="form-hint">Stok cabang lain hanya bisa dilihat. Pindah stok antar cabang belum tersedia.</p>
+        <form method="POST" action="{{ $ws->route('sparepart.stok-minimum', $part) }}" class="lookup-form" style="flex-wrap:wrap;align-items:flex-end;margin-top:12px" data-min-stock-form>
+            @csrf
+            @method('PATCH')
+            <div class="form-field">
+                <label for="min_stock">Stok minimum (semua cabang)</label>
+                <input type="number" id="min_stock" name="min_stock" min="0" max="100000" required value="{{ old('min_stock', $part->min_stock) }}">
+            </div>
+            <button type="submit" class="customer-btn">Simpan</button>
+        </form>
+        @error('min_stock') <p class="field-error">{{ $message }}</p> @enderror
+        <p class="form-hint">Stok di bawah atau sama dengan angka ini ditandai menipis dan masuk daftar belanja. 0 = tidak dipantau.</p>
         <p class="customers-description" style="margin-top:8px">
             Cabang ini: stok rusak <strong data-damaged>{{ $damaged }}</strong> pcs (tidak bisa dipakai) ·
             Modal pembelian terakhir <strong data-last-cost>{{ $lastCost === null ? '—' : 'Rp '.number_format($lastCost, 0, ',', '.') }}</strong>
