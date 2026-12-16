@@ -33,46 +33,7 @@
                 </div>
             </dl>
             </div>
-            <p class="owner-note">HP hilang dan kode cadangan habis? Jalankan <code>php artisan nayla:two-factor-reset email-owner</code> di server, lalu pasang ulang saat login.</p>
-        </section>
-
-        <section class="owner-panel security-sessions" aria-labelledby="active-sessions" data-sessions>
-            <div class="owner-panel-head">
-                <h3 id="active-sessions">Perangkat yang sedang login</h3>
-                <span class="pill no-dot">{{ count($sessions) }} perangkat</span>
-            </div>
-            <div class="security-body">
-            @if ($sessions === [])
-                <p class="security-text">Daftar perangkat hanya tersedia di server.</p>
-            @else
-                <ul class="session-list">
-                    @foreach ($sessions as $session)
-                        <li @class(['is-current' => $session['current']])>
-                            <i data-lucide="{{ preg_match('/Android|iPhone|iPad/', $session['device']) ? 'smartphone' : 'laptop' }}" aria-hidden="true"></i>
-                            <div>
-                                <strong>{{ $session['device'] }}</strong>
-                                <small>{{ $session['ip'] ?? 'IP tidak diketahui' }} · {{ $session['current'] ? 'sedang dipakai' : 'aktif '.$session['last_active']->locale('id')->diffForHumans() }}</small>
-                            </div>
-                            @if ($session['current'])<span class="pill is-success no-dot">perangkat ini</span>@endif
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-            <p class="security-text">Ada perangkat yang tidak dikenal, atau HP hilang? Keluarkan semua perangkat lain. Perangkat ini tetap masuk.</p>
-
-            @if ($errors->sessions->any())
-                <div class="owner-error" role="alert">{{ $errors->sessions->first() }}</div>
-            @endif
-
-            <form method="POST" action="{{ route('owner.keamanan.sesi') }}" class="security-form" data-confirm="Keluarkan semua perangkat lain dari akun Owner?">
-                @csrf
-                <label for="sessions_password">Password kamu</label>
-                <input type="password" id="sessions_password" name="current_password" autocomplete="current-password" required>
-                <button type="submit" class="customer-btn">
-                    <i data-lucide="log-out"></i><span>Keluarkan perangkat lain</span>
-                </button>
-            </form>
-            </div>
+            <p class="owner-note">HP hilang dan kode cadangan habis? 2FA bisa di-reset dari server (<code>nayla:two-factor-reset</code>), lalu dipasang ulang saat login.</p>
         </section>
 
         <section class="owner-panel" aria-labelledby="twofa-codes">
@@ -97,12 +58,56 @@
             </div>
         </section>
 
-        <section class="owner-panel" aria-labelledby="twofa-reset">
+        <section class="owner-panel security-wide" aria-labelledby="active-sessions" data-sessions>
+            <div class="owner-panel-head">
+                <h3 id="active-sessions">Perangkat yang sedang login</h3>
+                <span class="pill no-dot">{{ count($sessions) }} perangkat</span>
+            </div>
+            <div class="security-body security-split">
+            <div>
+            @if ($sessions === [])
+                <p class="security-text">Daftar perangkat hanya tersedia di server.</p>
+            @else
+                <ul class="session-list">
+                    @foreach ($sessions as $session)
+                        <li @class(['is-current' => $session['current']])>
+                            <i data-lucide="{{ preg_match('/Android|iPhone|iPad/', $session['device']) ? 'smartphone' : 'laptop' }}" aria-hidden="true"></i>
+                            <div>
+                                <strong>{{ $session['device'] }}</strong>
+                                <small>{{ $session['ip'] ?? 'IP tidak diketahui' }} · {{ $session['current'] ? 'sedang dipakai' : 'aktif '.$session['last_active']->locale('id')->diffForHumans() }}</small>
+                            </div>
+                            @if ($session['current'])<span class="pill is-success no-dot">perangkat ini</span>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            </div>
+            <div class="security-side">
+            <p class="security-text">Ada perangkat yang tidak dikenal, atau HP hilang? Keluarkan semua perangkat lain. Perangkat ini tetap masuk.</p>
+
+            @if ($errors->sessions->any())
+                <div class="owner-error" role="alert">{{ $errors->sessions->first() }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('owner.keamanan.sesi') }}" class="security-form" data-confirm="Keluarkan semua perangkat lain dari akun Owner?">
+                @csrf
+                <label for="sessions_password">Password kamu</label>
+                <input type="password" id="sessions_password" name="current_password" autocomplete="current-password" required>
+                <button type="submit" class="customer-btn">
+                    <i data-lucide="log-out"></i><span>Keluarkan perangkat lain</span>
+                </button>
+            </form>
+            </div>
+            </div>
+        </section>
+
+        <section class="owner-panel security-wide" aria-labelledby="twofa-reset">
             <div class="owner-panel-head">
                 <h3 id="twofa-reset">Atur ulang 2FA</h3>
             </div>
-            <div class="security-body">
+            <div class="security-body security-split">
             <p class="security-text">Ganti ke QR baru, misalnya supaya bisa dipasang di dua HP sekaligus. Setelah ini kamu langsung diminta scan QR baru; kode lama di aplikasi tidak berlaku lagi.</p>
+            <div class="security-side">
 
             @if ($errors->reset->any())
                 <div class="owner-error" role="alert">{{ $errors->reset->first() }}</div>
@@ -118,6 +123,7 @@
                     <i data-lucide="rotate-ccw"></i><span>Atur ulang 2FA</span>
                 </button>
             </form>
+            </div>
             </div>
         </section>
     </div>
